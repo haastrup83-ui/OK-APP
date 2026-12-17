@@ -34,6 +34,7 @@
   $('okPushRegister').disabled=busy;
   const allow=$('okPushAllow');allow.disabled=busy||!state.enabled||!supports()||(ios()&&!standalone());
   allow.textContent=state.subscribed&&supports()&&Notification.permission==='granted'?'Push er tilsluttet · genforbind':'Tillad push på telefonen';
+  $('okPushTest').disabled=busy||!token||!state.enabled||!state.subscribed||!supports()||(ios()&&!standalone())||(supports()&&Notification.permission!=='granted');
   updateBadge(token?state.unread:0);
   const feed=$('okPushFeed');feed.replaceChildren();
   if(!token||!state.events.length){const p=document.createElement('div');p.className='sub';p.textContent=token?'Ingen beskeder endnu.':'Tilknyt denne enhed for at se klubbeskeder.';feed.append(p)}
@@ -55,7 +56,7 @@
  }
  async function refresh(){
   const id=who(), token=getToken(id);
-  if(id!==activeMember){activeMember=id;state={settings:defaultSettings(),enabled:true,subscribed:false,events:[],unread:0};render()}
+  if(id!==activeMember){$('okPushTestFeedback').textContent='';activeMember=id;state={settings:defaultSettings(),enabled:true,subscribed:false,events:[],unread:0};render()}
   if(!id||!token){showStatus();return}
   if(loading||busy)return;loading=true;
   try{
@@ -94,6 +95,17 @@
   }catch(e){status(e.message)}
   finally{busy=false;render()}
  }
+ async function testPush(){
+  if($('okPushTest').disabled||busy)return;
+  const id=who(),token=getToken();if(!id||!token)return;
+  const feedback=$('okPushTestFeedback');
+  busy=true;render();feedback.textContent='Sender om 5 sekunder … du kan låse skærmen nu.';
+  try{
+   await api('test',{},token);
+   if(who()===id&&getToken()===token)feedback.textContent='Test sendt til din enhed. Tjek dine notifikationer.';
+  }catch(e){if(who()===id&&getToken()===token){feedback.textContent=e.message||'Test kunne ikke sendes.';if(e.status===410){state.subscribed=false;showStatus();}}}
+  finally{busy=false;render()}
+ }
  async function save(patch){
   if(!getToken()||busy)return;busy=true;render();
   try{await api('settings',{...patch,theme:theme()});state={...state,...patch};showStatus()}
@@ -121,6 +133,7 @@
  $('okPushRegister').addEventListener('click',()=>register($('okPushPin').value.trim()));
  $('okPushPin').addEventListener('keydown',e=>{if(e.key==='Enter')register($('okPushPin').value.trim())});
  $('okPushAllow').addEventListener('click',allow);
+ $('okPushTest').addEventListener('click',testPush);
  $('okPushEnabled').addEventListener('change',e=>save({enabled:e.target.checked}));
  $('okPushRead').addEventListener('click',read);
  $('profileTheme')?.addEventListener('change',()=>{if(getToken())api('settings',{theme:theme()}).catch(()=>{})});
