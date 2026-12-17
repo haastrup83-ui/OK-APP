@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="oddset-app-version" content="137">
+<meta name="oddset-app-version" content="138">
 <meta name="theme-color" content="#073927">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1989,7 +1989,7 @@ html[data-theme="christmas"] .roundInfoText::after{content:"  ❄️";opacity:.8
 <script>
 /* v102: versioned favicon / apple-touch-icon cache busting. */
 (function(){
-  const ICON_VERSION='137';
+  const ICON_VERSION='138';
   function versionIconLink(link){
     if(!link || !link.href)return;
     const raw=link.getAttribute('href')||'';
@@ -2344,6 +2344,23 @@ html[data-theme="liverpool"] #clubThemeLogo{
 @media(max-width:390px){html[data-theme="liverpool"] #clubThemeLogo{width:43px;height:43px;flex-basis:43px}}
 @media(max-width:340px){html[data-theme="liverpool"] #clubThemeLogo{width:37px;height:37px;flex-basis:37px}}
 </style>
+<style>
+#okPushBell{position:relative;min-width:36px;padding:0 6px}
+#okPushCount{position:absolute;top:-5px;right:-5px;background:#d63849;color:#fff;border-radius:20px;min-width:18px;height:18px;padding:0 3px;font-size:10px;font-weight:800;line-height:18px;text-align:center;z-index:1}
+#okPushCount[hidden],#okPushOverlay [hidden]{display:none!important}
+#okPushOverlay{z-index:285}
+.okPushModal{max-height:85dvh;overscroll-behavior:contain}
+.okPushHead,.okPushFeedHead,.okPushSwitchRow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.okPushHead h3{margin:0 0 4px}.okPushStatus{font-size:13px;line-height:1.45;margin:12px 0;padding:10px;border:1px solid #53675c;border-radius:9px}
+.okPushSwitchRow{font-size:14px;padding:8px 0}.okPushSwitchRow small{display:block;opacity:.76;margin-top:3px}.okPushSwitchRow input,.okPushPrefs input{width:20px;height:20px;accent-color:#2b9c68;flex-shrink:0}
+#okPushAllow,#okPushRegister{width:100%;margin:7px 0}
+.okPushPrefs{margin:8px 0 14px;border:1px solid #53675c;padding:10px;border-radius:9px}.okPushPrefs summary{font-weight:700;cursor:pointer}
+.okPushPrefs label{display:flex;justify-content:space-between;align-items:center;padding:8px 0;font-size:14px}
+.okPushFeedHead{padding:10px 0;border-top:1px solid #53675c}.okPushFeedHead .btn{font-size:12px;padding:7px 9px}
+.okPushFeed article{border-bottom:1px solid #53675c;padding:11px 1px;line-height:1.4;overflow-wrap:anywhere}
+.okPushFeed article strong{display:block;font-size:14px}.okPushFeed article p{margin:5px 0;font-size:14px}.okPushFeed article time{font-size:12px;opacity:.7}
+</style>
+<link rel="manifest" href="./manifest.webmanifest">
 </head>
 <body>
 <div class="snowfall" aria-hidden="true">
@@ -2390,7 +2407,7 @@ html[data-theme="liverpool"] #clubThemeLogo{
 <div class="snowDriftLayer" aria-hidden="true"></div>
 <div class="app overviewMode" id="oddsetApp">
 <div class="stickyShell">
-<header class="top"><div class="brand"><button class="trophyBtn" id="hallOfFameBtn" type="button" title="Hall of Fame" aria-label="Åbn Hall of Fame">🏆</button> <span>ODDSET KLUBBEN</span><img id="clubThemeLogo" alt="" hidden></div><div class="topTools"><select id="season" class="seasonPick"><option>Indlæser…</option></select><div class="toolCluster"><button id="rulesBtn" class="toolChip" type="button"><span class="toolIcon">📖</span><span class="toolLabel">Regler</span></button><button id="adminBtn" class="toolChip toolIconOnly" type="button" title="Administration" style="display:none"><span class="toolIcon">⚙</span></button></div></div><button id="profileBtn" class="profile" type="button" style="background:none;border:0;color:inherit"><img id="topAvatar" class="avatar" alt="Profilbillede"><span><b id="topNickname">…</b><br><span class="small" id="topRole">Ikke logget ind</span></span></button></header>
+<header class="top"><div class="brand"><button class="trophyBtn" id="hallOfFameBtn" type="button" title="Hall of Fame" aria-label="Åbn Hall of Fame">🏆</button> <span>ODDSET KLUBBEN</span><img id="clubThemeLogo" alt="" hidden></div><div class="topTools"><select id="season" class="seasonPick"><option>Indlæser…</option></select><div class="toolCluster"><button id="okPushBell" class="toolChip toolIconOnly" type="button" aria-label="Klubbeskeder" title="Klubbeskeder" style="display:none"><span class="toolIcon">🔔</span><span id="okPushCount" hidden>0</span></button><button id="rulesBtn" class="toolChip" type="button"><span class="toolIcon">📖</span><span class="toolLabel">Regler</span></button><button id="adminBtn" class="toolChip toolIconOnly" type="button" title="Administration" style="display:none"><span class="toolIcon">⚙</span></button></div></div><button id="profileBtn" class="profile" type="button" style="background:none;border:0;color:inherit"><img id="topAvatar" class="avatar" alt="Profilbillede"><span><b id="topNickname">…</b><br><span class="small" id="topRole">Ikke logget ind</span></span></button></header>
 <nav class="mobileNav" aria-label="Hurtig navigation">
   <a href="#overviewSection" data-view="overview" class="active">Overblik</a>
   <a href="#standingsSection" data-view="standings">Stilling</a>
@@ -2518,6 +2535,18 @@ html[data-theme="liverpool"] #clubThemeLogo{
 <div id="closeOverlay" class="overlay"><div class="modal"><h3>Luk runde?</h3><div class="sub">Hele restsaldoen skal fordeles, før runden kan lukkes.</div><div class="confirmValue"><div class="summaryLine"><span>Resterende saldo</span><strong id="closeBalance">0 kr.</strong></div><label class="small" for="closeBank" style="display:block;margin-top:12px">Bank ved lukning</label><div class="bigInput"><input id="closeBank" type="number" min="0" step="0.01" inputmode="decimal" value="0"><span>kr.</span></div><label class="small" for="closeBuffer" style="display:block;margin-top:10px">Flyt til buffer</label><div class="bigInput"><input id="closeBuffer" type="number" min="0" step="0.01" inputmode="decimal" value="0"><span>kr.</span></div><div class="summaryLine" style="margin-top:8px"><span>Fordelt</span><strong id="closeDistributed">0 kr.</strong></div><div id="closeError" class="error"></div></div><label class="checkline"><input id="closeConfirm" type="checkbox"><span>Jeg bekræfter, at fordelingen er korrekt, og at runden skal lukkes.</span></label><div class="modalActions"><button class="btn cancelClose">Annuller</button><button class="btn green confirmClose">Bekræft og luk runde</button></div></div></div>
 
 <div id="profileOverlay" class="overlay"><div class="modal"><h3>Min profil</h3><div class="sub">Profiloplysninger bruges i stillingen og andre steder i klubben.</div><div class="profileGrid" style="margin-top:14px"><div><img id="profilePreview" class="profilePreview" alt="Profilbillede"><label class="btn" id="profileImageLabel" style="display:block;text-align:center;margin-top:8px;cursor:pointer">Skift billede<input id="profileImageInput" type="file" accept="image/*" hidden></label><div id="profileImageStatus" class="hint" role="status" style="text-align:center;margin-top:6px;min-height:16px"></div></div><div><label class="small" for="nicknameInput">Kaldenavn</label><input id="nicknameInput" class="fieldInput" maxlength="30" value=""><div class="hint">Det er dette navn, der vises i stillingen.</div><div style="margin-top:12px"><label class="small" for="profileTheme">Mit tema</label><select class="fieldInput" id="profileTheme"><option value="auto">Auto · juletema 1.–26. december</option><option value="standard">Oddset Classic</option><option value="liverpool">Liverpool</option><option value="brondby">Brøndby</option><option value="barcelona">Barcelona</option><option value="realmadrid">Real Madrid</option><option value="manunited">Manchester United</option><option value="arsenal">Arsenal</option><option value="fck">FCK</option><option value="mancity">Manchester City</option><option value="betis">Real Betis</option><option value="fiorentina">Fiorentina</option><option value="christmas">Jul 🎄</option></select><div class="hint">Skifter med det samme · gemmes på denne enhed.</div></div><div style="margin-top:12px"><div class="small">Logget ind som</div><b id="profileRealName">—</b><div class="profileChairmanNote" id="profileChairmanNote">⭐ Formand</div><div class="memberTitleHistory" id="profileTitleHistory"></div></div><div class="modalActions"><button class="btn" id="logoutBtn" type="button">Skift bruger</button><button class="btn green" id="saveProfileBtn" type="button">Gem profil</button></div></div></div></div></div>
+<div id="okPushOverlay" class="overlay"><div class="modal okPushModal" role="dialog" aria-modal="true" aria-labelledby="okPushTitle">
+ <div class="okPushHead"><div><h3 id="okPushTitle">🔔 Klubbeskeder</h3><div class="sub">Sidste nyt fra klubhuset</div></div><button class="btn" type="button" id="okPushClose" aria-label="Luk beskeder">×</button></div>
+ <div id="okPushStatus" class="okPushStatus" role="status">Indlæser…</div>
+ <div id="okPushAuth" hidden><label class="small" for="okPushPin">Bekræft din PIN for at tilknytte denne enhed</label><input id="okPushPin" type="password" inputmode="numeric" maxlength="4" autocomplete="one-time-code" class="fieldInput" placeholder="4-cifret PIN"><button class="btn green" id="okPushRegister" type="button">Tilknyt enhed</button></div>
+ <div id="okPushControls" hidden>
+  <div class="okPushSwitchRow"><label for="okPushEnabled"><strong>Notifikationer på denne enhed</strong><small>Alle typer er slået til som standard.</small></label><input id="okPushEnabled" type="checkbox" checked></div>
+  <button class="btn green" id="okPushAllow" type="button">Tillad push på telefonen</button>
+  <details class="okPushPrefs"><summary>Vælg beskedtyper</summary><div id="okPushTypes"></div></details>
+ </div>
+ <div class="okPushFeedHead"><strong>Seneste beskeder</strong><button class="btn" type="button" id="okPushRead">Markér alle som læst</button></div>
+ <div id="okPushFeed" aria-live="polite" class="okPushFeed"><div class="sub">Ingen beskeder endnu.</div></div>
+</div></div>
 <div id="loginOverlay" class="overlay"><div class="modal loginModal"><h3>Log ind</h3><div class="sub">Vælg din bruger og indtast PIN. Denne enhed husker dig automatisk efter første login.</div><div class="loginCompact"><label class="small" for="loginUserSelect">Bruger</label><select id="loginUserSelect" class="fieldInput loginSelect"><option value="">Vælg bruger…</option></select><label class="small" for="loginPinInput">PIN</label><input id="loginPinInput" class="fieldInput" type="password" inputmode="numeric" maxlength="4" autocomplete="one-time-code" placeholder="4-cifret PIN"><div id="loginPinError" class="error"></div><button id="loginSubmitBtn" class="btn green" type="button">Log ind</button></div></div></div>
 <div id="adminOverlay" class="overlay"><div class="modal adminModal" style="width:min(820px,96%)">
 <div class="adminTitleRow"><div><h3>⚙ Administration</h3><div class="sub">Kun administratorer kan ændre opsætning og andre medlemmers data.</div></div><button class="btn adminCloseTop closeAdmin" type="button" aria-label="Luk administration" title="Luk">×</button></div>
@@ -3151,6 +3180,7 @@ async function loadDatabase(options={}){
   }
   if(currentUser>=0)overlays.login.classList.remove('open');
   else if(showLoginWhenMissing)overlays.login.classList.add('open');
+  window.okPush?.refresh();
   window.__lastDbError='';
   return true;
  }catch(err){
@@ -3495,14 +3525,15 @@ async function submitLogin(){
  overlays.login.classList.remove('open');
  renderAll();renderRounds();updateRoundPep();
  if(window.matchMedia('(max-width:760px)').matches)setMobileView('overview');
- refreshProfileUI();showToast('Logget ind som '+(p.nick||p.real)+'.');
+ refreshProfileUI();showToast('Logget ind som '+(p.nick||p.real)+'.'); window.okPush?.register(entered);
 }
 document.getElementById('loginSubmitBtn').addEventListener('click',submitLogin);
 document.getElementById('loginPinInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submitLogin()}});
-document.getElementById('profileBtn').onclick=()=>{if(currentUser<0){overlays.login.classList.add('open');return}refreshProfileUI();overlays.profile.classList.add('open')};document.getElementById('logoutBtn').onclick=()=>{
+document.getElementById('profileBtn').onclick=()=>{if(currentUser<0){overlays.login.classList.add('open');return}refreshProfileUI();overlays.profile.classList.add('open')};document.getElementById('logoutBtn').onclick=async()=>{
  if(!confirmDiscardUnsaved())return;
  balanceBufferDirty=false;
  clearTimeout(dbSaveTimer);
+ await window.okPush?.logout();
  clearRememberedMember();
  currentUser=-1;
  overlays.profile.classList.remove('open');
@@ -4112,7 +4143,7 @@ Object.values(overlays).filter(Boolean).forEach(o=>o.addEventListener('click',e=
 <script>
 /* v97: refresh a homescreen installation when the HTML on the server has a newer version. */
 (function(){
-  const CURRENT_VERSION='137';
+  const CURRENT_VERSION='138';
   let lastCheck=0;
   let checking=false;
   async function checkForAppUpdate(){
@@ -4145,5 +4176,6 @@ Object.values(overlays).filter(Boolean).forEach(o=>o.addEventListener('click',e=
 })();
 </script>
 
+<script src="./ok-push.js?v=138"></script>
 </body>
 </html>
