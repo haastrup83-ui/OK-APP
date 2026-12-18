@@ -2,8 +2,11 @@
  const $=id=>document.getElementById(id);
  const types={bank:'Bankninger',leader:'Overhalinger og ny fører',round:'Afsluttede runder',winner:'Rundevindere',season:'Sæsonstart og -afslutning',poll:'Afstemningsresultater'};
  const defaultSettings=()=>Object.fromEntries(Object.keys(types).map(k=>[k,true]));
- let state={settings:defaultSettings(),enabled:true,subscribed:false,events:[],unread:0}, busy=false, loading=false, registration=null, activeMember='';
+ let state={settings:defaultSettings(),enabled:true,subscribed:false,events:[],unread:0}, busy=false, loading=false, registration=null, activeMember='', syncedEndpoint='', syncing=null, loggingOut=false;
  const tokenKey=id=>'oddset_push_token:'+id;
+ const prefsKey=id=>'oddset_push_prefs:'+id;
+ const readPrefs=id=>{try{return JSON.parse(localStorage.getItem(prefsKey(id))||'null')}catch{return null}};
+ const rememberPrefs=(id,value)=>{if(id)try{localStorage.setItem(prefsKey(id),JSON.stringify({enabled:value.enabled!==false,settings:{...defaultSettings(),...value.settings}}))}catch{}};
  const who=()=>String(currentPerson()?.id||'');
  const getToken=(id=who())=>id?localStorage.getItem(tokenKey(id))||'':'';
  const status=t=>{$('okPushStatus').textContent=t};
@@ -56,19 +59,20 @@
  }
  async function refresh(){
   const id=who(), token=getToken(id);
-  if(id!==activeMember){$('okPushTestFeedback').textContent='';activeMember=id;state={settings:defaultSettings(),enabled:true,subscribed:false,events:[],unread:0};render()}
+  if(id!==activeMember){$('okPushTestFeedback').textContent='';activeMember=id;syncedEndpoint='';state={settings:defaultSettings(),enabled:true,subscribed:false,events:[],unread:0};render()}
   if(!id||!token){showStatus();return}
-  if(loading||busy)return;loading=true;
+  if(loading||busy||loggingOut)return;loading=true;
   try{
    const data=await api('history',{},token);
    if(who()!==id||getToken(id)!==token)return;
-   state={...state,...data,settings:{...defaultSettings(),...data.settings}};render();showStatus();
+   state={...state,...data,settings:{...defaultSettings(),...data.settings}};rememberPrefs(id,state);render();showStatus();
+   if(state.enabled&&supports()&&!(ios()&&!standalone())&&Notification.permission==='granted')await restorePush(id,token);
   }catch(e){if(who()!==id)return;if(e.status===401){localStorage.removeItem(tokenKey(id));state={settings:defaultSettings(),enabled:true,subscribed:false,events:[],unread:0};render();showStatus()}else status(e.message)}
   finally{loading=false}
  }
  async function register(pin){
-  const id=who();if(!id||getToken(id)||busy)return;busy=true;render();status('Tilknytter enheden…');
-  try{const data=await api('register',{member_id:id,pin,theme:theme()},'');if(id!==who()){await api('logout',{},data.token).catch(()=>{});return}localStorage.setItem(tokenKey(id),data.token);state={...state,settings:data.settings,enabled:data.enabled};$('okPushPin').value='';}
+  const id=who();if(!id||busy||loggingOut)return;if(getToken(id)){await refresh();return}const prior=readPrefs(id);busy=true;render();status('Tilknytter enheden…');
+  try{const data=await api('register',{member_id:id,pin,theme:theme(),...(prior?{enabled:prior.enabled!==false,settings:prior.settings}:{})},'');if(id!==who()||loggingOut){await api('logout',{},data.token).catch(()=>{});return}localStorage.setItem(tokenKey(id),data.token);state={...state,settings:data.settings,enabled:data.enabled};rememberPrefs(id,state);$('okPushPin').value='';}
   catch(e){status(e.message);return}
   finally{busy=false;render()}
   await refresh();
@@ -79,8 +83,35 @@
   return registration;
  }
  function vapid(key){const b=atob(key.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-key.length%4)%4));return Uint8Array.from(b,c=>c.charCodeAt(0))}
+ async function restorePush(id,token){
+  if(syncing)return syncing;
+  if(loggingOut||busy||!state.enabled||who()!==id||getToken(id)!==token||!supports()||Notification.permission!=='granted')return;
+  const stillCurrent=()=>!loggingOut&&who()===id&&getToken(id)===token&&state.enabled&&Notification.permission==='granted';
+  syncing=(async()=>{
+   try{
+    const reg=await worker();
+    if(!stillCurrent())return;
+    let subscription=await reg.pushManager.getSubscription();
+    if(!stillCurrent())return;
+    // If the server revoked a previously synced subscription, renew the browser endpoint.
+    if(subscription&&!state.subscribed&&syncedEndpoint===subscription.endpoint){await subscription.unsubscribe();subscription=null;syncedEndpoint=''}
+    if(!subscription){
+     const key=(await api('key',{},'')).key;
+     if(!stillCurrent())return;
+     subscription=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:vapid(key)});
+    }
+    if(!stillCurrent())return;
+    if(!state.subscribed||syncedEndpoint!==subscription.endpoint){
+     await api('settings',{subscription:subscription.toJSON(),theme:theme()},token);
+     if(!stillCurrent())return;
+     syncedEndpoint=subscription.endpoint;state.subscribed=true;render();showStatus();
+    }
+   }catch(e){if(stillCurrent()){state.subscribed=false;render();status('Push kunne ikke genforbindes automatisk. Tryk Tillad push på telefonen.');}}
+  })();
+  try{await syncing}finally{syncing=null}
+ }
  async function allow(){
-  if(!getToken()||busy)return;
+  if(!getToken()||busy||loggingOut)return;
   if(!supports()||(ios()&&!standalone()))return showStatus();
   busy=true;render();const id=who(),token=getToken();
   try{
@@ -89,9 +120,9 @@
    const reg=await worker(), key=(await api('key',{},'')).key;
    let subscription=await reg.pushManager.getSubscription();
    if(!subscription)subscription=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:vapid(key)});
-   if(who()!==id||getToken()!==token){await subscription.unsubscribe();return}
+   if(who()!==id||getToken()!==token||loggingOut){await subscription.unsubscribe();return}
    await api('settings',{subscription:subscription.toJSON(),enabled:true,theme:theme()},token);
-   state.enabled=true;state.subscribed=true;showStatus();
+   state.enabled=true;state.subscribed=true;syncedEndpoint=subscription.endpoint;rememberPrefs(id,state);showStatus();
   }catch(e){status(e.message)}
   finally{busy=false;render()}
  }
@@ -107,20 +138,24 @@
   finally{busy=false;render()}
  }
  async function save(patch){
-  if(!getToken()||busy)return;busy=true;render();
-  try{await api('settings',{...patch,theme:theme()});state={...state,...patch};showStatus()}
+  if(!getToken()||busy||loggingOut)return;busy=true;render();
+  try{await api('settings',{...patch,theme:theme()});state={...state,...patch};rememberPrefs(who(),state);showStatus()}
   catch(e){status(e.message)}
   finally{busy=false;render()}
+  if(patch.enabled===true)await refresh();
  }
  async function read(){
   if(!getToken()||busy)return;
   try{await api('read');state.unread=0;render()}catch(e){status(e.message)}
  }
  async function logout(){
-  const id=who(),token=getToken(id);if(!token)return;
-  try{await api('logout',{},token)}catch(e){console.warn('Kunne ikke afmelde på serveren',e)}
+  const id=who();loggingOut=true;
+  if(syncing)await syncing.catch(()=>{});
+  while(busy)await new Promise(resolve=>setTimeout(resolve,30));
+  const token=getToken(id);
+  if(token)try{await api('logout',{},token)}catch(e){console.warn('Kunne ikke afmelde på serveren',e)}
   try{if(supports()){const reg=await navigator.serviceWorker.getRegistration('./');const s=await reg?.pushManager.getSubscription();if(s)await s.unsubscribe()}}catch(e){console.warn('Kunne ikke afmelde browserpush',e)}
-  localStorage.removeItem(tokenKey(id));state={settings:defaultSettings(),enabled:true,subscribed:false,events:[],unread:0};activeMember='';render();updateBadge(0);
+  localStorage.removeItem(tokenKey(id));state={settings:defaultSettings(),enabled:true,subscribed:false,events:[],unread:0};activeMember='';syncedEndpoint='';loggingOut=false;render();updateBadge(0);
  }
  function show(){if(!who()){overlays.login.classList.add('open');return}$('okPushOverlay').classList.add('open');render();showStatus();refresh()}
  for(const [kind,label] of Object.entries(types)){
