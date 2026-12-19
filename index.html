@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="oddset-app-version" content="143">
+<meta name="oddset-app-version" content="144">
 <meta name="theme-color" content="#073927">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2635,7 +2635,14 @@ const SUPABASE_URL="https://yfmmrfqlwblvotitmuqc.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_NgPLOMSWUU4HefQjyvFSvg_CB6T8_cL";
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 let dbSeason=null, dbReady=false;
-let allSeasons=[], selectedSeasonId=localStorage.getItem('oddset_selected_season_id')||'';
+const localFallback=new Map();
+const appStorage={
+ getItem(key){try{return localStorage.getItem(key)??localFallback.get(key)??null}catch{return localFallback.get(key)??null}},
+ setItem(key,value){localFallback.set(key,String(value));try{localStorage.setItem(key,String(value))}catch{}},
+ removeItem(key){localFallback.delete(key);try{localStorage.removeItem(key)}catch{}}
+};
+let allSeasons=[], selectedSeasonId=appStorage.getItem('oddset_selected_season_id')||'';
+let databaseLoads=0;
 let allDbRounds=[], allSeasonMembers=[], allTransactions=[];
 let defendingChampionIds=new Set(), defendingChampionSeasonNumber=null, recordedChampions=[];
 let people=[], memberData=[];
@@ -2644,9 +2651,9 @@ let hallTitlesByMember=new Map();
 
 let currentUser=-1;
 const LOGIN_STORAGE_KEY='oddset_member_id';
-function rememberedMemberId(){return localStorage.getItem(LOGIN_STORAGE_KEY)||''}
-function rememberMemberId(id){if(id)localStorage.setItem(LOGIN_STORAGE_KEY,String(id))}
-function clearRememberedMember(){localStorage.removeItem(LOGIN_STORAGE_KEY);localStorage.removeItem('oddset_remember_login')}
+function rememberedMemberId(){return appStorage.getItem(LOGIN_STORAGE_KEY)||''}
+function rememberMemberId(id){if(id)appStorage.setItem(LOGIN_STORAGE_KEY,String(id))}
+function clearRememberedMember(){appStorage.removeItem(LOGIN_STORAGE_KEY);appStorage.removeItem('oddset_remember_login')}
 function currentRememberedId(){const p=currentPerson?.();return p?.id||rememberedMemberId()}
 let bufferBalance=0, totalBank=0, activeRound=0;
 let currentDbRound=null, currentSeasonMember=null;
@@ -3144,6 +3151,7 @@ function dbErrorText(err){
 async function loadDatabase(options={}){
  const {showLoginWhenMissing=true}=options;
  const stickyId=rememberedMemberId() || (currentUser>=0 && people[currentUser]?.id ? String(people[currentUser].id) : '');
+ databaseLoads++;
  try{
   const seasonsRes=await supabaseClient.from('seasons').select('*').order('season_number',{ascending:false});
   if(seasonsRes.error)throw new Error('seasons: '+dbErrorText(seasonsRes.error));
@@ -3151,10 +3159,10 @@ async function loadDatabase(options={}){
   const requestedId=String(options.seasonId||selectedSeasonId||'');
   const requested=allSeasons.find(s=>String(s.id)===requestedId);
   const latestActive=allSeasons.find(s=>s.active===true);
-  const followActive=!options.seasonId&&localStorage.getItem('oddset_selected_was_active')==='1'&&requested?.active===false&&latestActive;
+  const followActive=!options.seasonId&&appStorage.getItem('oddset_selected_was_active')==='1'&&requested?.active===false&&latestActive;
   const season=followActive?latestActive:requested||latestActive||allSeasons[0];
-  dbSeason=season;selectedSeasonId=String(season.id);localStorage.setItem('oddset_selected_season_id',selectedSeasonId);
-  localStorage.setItem('oddset_selected_was_active',season.active===true?'1':'0');
+  dbSeason=season;selectedSeasonId=String(season.id);appStorage.setItem('oddset_selected_season_id',selectedSeasonId);
+  appStorage.setItem('oddset_selected_was_active',season.active===true?'1':'0');
   const championsRes=await supabaseClient.from('season_champions').select('season_id,member_id,banked,rounds_won,biggest_round');
   if(championsRes.error)throw new Error('Sæsonvindere: '+dbErrorText(championsRes.error));
   recordedChampions=championsRes.data||[];
@@ -3178,14 +3186,16 @@ async function loadDatabase(options={}){
     txRes={data:(fallback.data||[]).map(t=>({...t,from_round:null,from_buffer:null})),error:null};
   }
 
+  const latestMemberId=rememberedMemberId()||currentPerson()?.id||'';
+  const pendingLoginId=document.getElementById('loginUserSelect')?.value||'';
   people=(msRes.data||[]).map(m=>{const initials=(m.full_name||'?').split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();return {id:m.id,real:m.full_name,nick:m.nickname||m.full_name,initials,admin:!!m.is_admin,pin:String(m.pin||''),image:m.avatar_url||avatarSvg(initials)}});
   allSeasonMembers=smRes.data||[];allDbRounds=rsRes.data||[];allTransactions=txRes.data||[];applyTransactionBanked();dbReady=true;
   await loadFavorites(season.id);
   clearTimeout(dbSaveTimer);balanceBufferDirty=false;
-  renderSeasonSelector();renderLogin();
-  const idx=stickyId?people.findIndex(p=>String(p.id)===String(stickyId)):-1;
-  if(idx>=0){currentUser=idx;rememberMemberId(people[idx].id);localStorage.setItem('oddset_remember_login','1')}
-  else if(currentUser<0){currentUser=-1}
+  renderSeasonSelector();renderLogin(pendingLoginId);
+  const idx=latestMemberId?people.findIndex(p=>String(p.id)===String(latestMemberId)):-1;
+  if(idx>=0){currentUser=idx;rememberMemberId(people[idx].id);appStorage.setItem('oddset_remember_login','1')}
+  else {currentUser=-1}
   try{
     renderAll();
   }catch(renderErr){
@@ -3207,7 +3217,7 @@ async function loadDatabase(options={}){
   if(currentUser>=0 || stickyId){overlays.login.classList.remove('open')}
   else if(showLoginWhenMissing)overlays.login.classList.add('open');
   return false;
- }
+ }finally{databaseLoads--}
 }
 async function reloadAfterWrite(){const id=currentPerson()?.id||rememberedMemberId();if(id)rememberMemberId(id);await loadDatabase({showLoginWhenMissing:false});if(id){const idx=people.findIndex(p=>String(p.id)===String(id));if(idx>=0){currentUser=idx;rememberMemberId(id);renderAll()}overlays.login.classList.remove('open')}}
 function applyLocalBalanceBuffer(){
@@ -3514,30 +3524,33 @@ function refreshProfileUI(){
  if(profileTitles){profileTitles.style.display=won.length?'block':'none';profileTitles.textContent=won.length?'🏆 Vundet sæson '+won.join(', '):'';}
  if(adminBtn)adminBtn.style.display=p.admin?'inline-flex':'none';
 }
-let selectedLoginIndex=-1;
-function renderLogin(){
+function renderLogin(previousId=''){
  const sel=document.getElementById('loginUserSelect');
  if(!sel)return;
- sel.innerHTML='<option value="">Vælg bruger…</option>'+people.map((p,i)=>`<option value="${i}">${escapeHtml(p.nick||p.real)}${p.admin?' · Admin':''}</option>`).join('');
- selectedLoginIndex=-1;
- const pin=document.getElementById('loginPinInput'); if(pin)pin.value='';
- const err=document.getElementById('loginPinError'); if(err)err.textContent='';
+ sel.replaceChildren(new Option('Vælg bruger…',''),...people.map(p=>new Option((p.nick||p.real)+(p.admin?' · Admin':''),String(p.id))));
+ if(people.some(p=>String(p.id)===previousId))sel.value=previousId;
+ else{
+  const pin=document.getElementById('loginPinInput');if(pin)pin.value='';
+  const err=document.getElementById('loginPinError');if(err)err.textContent='';
+ }
 }
-document.getElementById('loginUserSelect').addEventListener('change',e=>{
- selectedLoginIndex=e.target.value===''?-1:Number(e.target.value);
- const pin=document.getElementById('loginPinInput');
- if(pin){pin.value=''; if(selectedLoginIndex>=0)setTimeout(()=>pin.focus(),0)}
- const err=document.getElementById('loginPinError'); if(err)err.textContent='';
+document.getElementById('loginUserSelect').addEventListener('change',()=>{
+ const pin=document.getElementById('loginPinInput');if(pin)pin.value='';
+ const err=document.getElementById('loginPinError');if(err)err.textContent='';
 });
 async function submitLogin(){
  const err=document.getElementById('loginPinError');
- if(selectedLoginIndex<0){err.textContent='Vælg først en bruger.';return}
- const p=people[selectedLoginIndex]; if(!p){err.textContent='Brugeren kunne ikke findes.';return}
+ const loginId=document.getElementById('loginUserSelect').value;
+ if(!loginId){err.textContent='Vælg først en bruger.';return}
+ const index=people.findIndex(p=>String(p.id)===loginId);
+ const p=people[index];if(!p){err.textContent='Brugeren kunne ikke findes.';return}
+ if(databaseLoads){err.textContent='Data opdateres. Vent et øjeblik og prøv igen.';return}
  const entered=document.getElementById('loginPinInput').value.trim();
  if(String(entered)!==String(p.pin)){err.textContent='Forkert PIN.';return}
- currentUser=selectedLoginIndex;
+ currentUser=index;
  rememberMemberId(p.id);
- localStorage.setItem('oddset_remember_login','1');
+ appStorage.setItem('oddset_remember_login','1');
+ renderLogin();
  overlays.login.classList.remove('open');
  renderAll();renderRounds();updateRoundPep();
  if(window.matchMedia('(max-width:760px)').matches)setMobileView('overview');
@@ -3880,11 +3893,11 @@ document.getElementById('season')?.addEventListener('change',async e=>{
  balanceBufferDirty=false;
  clearTimeout(dbSaveTimer);
  selectedSeasonId=String(e.target.value||'');
- if(selectedSeasonId)localStorage.setItem('oddset_selected_season_id',selectedSeasonId);
+ if(selectedSeasonId)appStorage.setItem('oddset_selected_season_id',selectedSeasonId);
  await loadDatabase({showLoginWhenMissing:false,seasonId:selectedSeasonId});
 });
 
-let favoriteBallots=[],favoriteSeasonId='',favoriteLoadError='',favoriteBusy=false;
+let favoriteBallots=[],favoriteSeasonId='',favoriteLoadError='',favoriteBusy=false,favoriteConfirmKey='';
 const promptedFavorites=new Set();
 const favOverlay=document.getElementById('favoritesOverlay');
 const favBody=document.getElementById('favoritesBody');
@@ -3954,7 +3967,7 @@ function renderFavoriteDialog(){
  const st=favoriteState(),me=String(currentPerson()?.id||''),voted=st.ballots.some(b=>String(b.voter_id)===me);
  document.getElementById('favoritesSubtitle').textContent='Sæson '+dbSeason?.season_number+' · '+st.count+'/'+st.ids.length+' stemmer';
  document.getElementById('favoritesError').textContent=favoriteLoadError;
- favBody.replaceChildren();favSubmit.hidden=true;
+ favBody.replaceChildren();favSubmit.hidden=true;favoriteConfirmKey='';favSubmit.textContent='Indsend rangering';
  if(favoriteLoadError)return;
  function note(t){const e=document.createElement('div');e.className='sub';e.textContent=t;favBody.append(e)}
  if(st.complete){
@@ -3981,26 +3994,41 @@ function renderFavoriteDialog(){
  const choices=[...favBody.querySelectorAll('select')];
  for(const sel of choices)sel.addEventListener('change',()=>{
   for(const other of choices)for(const opt of other.options)opt.disabled=!!opt.value&&other.value!==opt.value&&choices.some(c=>c!==other&&c.value===opt.value);
-  favSubmit.disabled=choices.some(c=>!c.value);
+  favoriteConfirmKey='';favSubmit.textContent='Indsend rangering';document.getElementById('favoritesError').textContent='';
+   favSubmit.disabled=choices.some(c=>!c.value)||new Set(choices.map(c=>c.value)).size!==choices.length;
  });
  note('Point: '+others.length+' til nr. 1, derefter ét point mindre pr. placering.');
  favSubmit.hidden=false;favSubmit.disabled=true;
 }
-document.getElementById('favoritesOpen').onclick=async()=>{if(!favoriteEligible())return;favOverlay.classList.add('open');await loadFavorites();renderFavoritesBar();renderFavoriteDialog()};
+document.getElementById('favoritesOpen').onclick=async()=>{if(favoriteBusy||!favoriteEligible())return;favOverlay.classList.add('open');await loadFavorites();renderFavoritesBar();renderFavoriteDialog()};
 document.getElementById('favoritesClose').onclick=()=>favOverlay.classList.remove('open');
 favOverlay.addEventListener('click',e=>{if(e.target===favOverlay)favOverlay.classList.remove('open')});
-document.getElementById('favoritesRefresh').onclick=async()=>{await loadFavorites();renderFavoritesBar();renderFavoriteDialog()};
+document.getElementById('favoritesRefresh').onclick=async()=>{if(favoriteBusy)return;await loadFavorites();renderFavoritesBar();renderFavoriteDialog()};
 favSubmit.onclick=async()=>{
  if(favoriteBusy||!favoriteEligible()||isSeasonReadOnly())return;
  const seasonId=dbSeason.id,me=String(currentPerson()?.id||''),ranking=[...favBody.querySelectorAll('select')].map(e=>e.value),st=favoriteState();
- if(!validBallot({voter_id:me,ranked_members:ranking},st.ids))return;
- if(!confirm('Er rangeringen korrekt? Din stemme kan ikke ændres bagefter.'))return;
- favoriteBusy=true;favSubmit.disabled=true;
+ const errorEl=document.getElementById('favoritesError');
+ if(!validBallot({voter_id:me,ranked_members:ranking},st.ids)){errorEl.textContent='Vælg alle de andre spillere én gang hver.';return}
+ const key=JSON.stringify([seasonId,me,ranking]);
+ if(favoriteConfirmKey!==key){
+  favoriteConfirmKey=key;favSubmit.textContent='Bekræft og indsend';
+  errorEl.textContent='Kontrollér rækkefølgen. Din stemme låses, når du trykker Bekræft og indsend.';
+  return;
+ }
+ favoriteBusy=true;favSubmit.disabled=true;favSubmit.textContent='Sender…';errorEl.textContent='';
  try{
   const {error}=await supabaseClient.from('season_favorite_ballots').insert({season_id:seasonId,voter_id:me,ranked_members:ranking});
   if(error)throw error;
-  await loadFavorites();renderFavoritesBar();renderFavoriteDialog();
- }catch(e){document.getElementById('favoritesError').textContent='Kunne ikke gemme stemme. Opdatér afstemningen og prøv igen.';favSubmit.disabled=false}
+  await loadFavorites();renderFavoritesBar();renderFavoriteDialog();showToast('Din rangering er registreret.');
+ }catch(e){
+  console.warn('Rangering kunne ikke gemmes:',e);
+  if(e?.code==='23505'){
+   await loadFavorites();renderFavoritesBar();
+   if(favoriteState().ballots.some(b=>String(b.voter_id)===me)){renderFavoriteDialog();return}
+  }
+  errorEl.textContent='Kunne ikke gemme stemme. Prøv igen eller kontakt admin'+(e?.code?' (kode '+e.code+')':'')+'.';
+  favoriteConfirmKey='';favSubmit.disabled=false;favSubmit.textContent='Indsend rangering';
+ }
  finally{favoriteBusy=false}
 };
 
@@ -4171,7 +4199,7 @@ async function refreshFromDatabaseOnReturn(){
  if(document.visibilityState==='hidden')return;
  const now=Date.now(); if(now-lastAutoRefresh<1500)return; lastAutoRefresh=now;
  // Do not let an old pending autosave overwrite newer values from the database.
- if(balanceBufferDirty)return;
+ if(balanceBufferDirty||databaseLoads||favoriteBusy||document.querySelector('.overlay.open'))return;
  clearTimeout(dbSaveTimer);
  rotatePep();
  await loadDatabase({showLoginWhenMissing:false});
@@ -4244,7 +4272,7 @@ Object.values(overlays).filter(Boolean).forEach(o=>o.addEventListener('click',e=
   let lastCheck=0;
   let checking=false;
   async function checkForAppUpdate(){
-    if(location.protocol==='file:' || checking)return;
+    if(location.protocol==='file:' || checking || balanceBufferDirty || favoriteBusy || document.querySelector('#favoritesOverlay.open') || document.querySelector('#loginOverlay.open #loginUserSelect')?.value)return;
     const now=Date.now();
     if(now-lastCheck<5000)return;
     lastCheck=now; checking=true;
