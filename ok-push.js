@@ -16,7 +16,8 @@
  const theme=()=>resolveTheme(currentThemeMode());
  const open=()=>$('okPushOverlay').classList.contains('open');
  async function api(action,data={},token=getToken()){
-  const response=await fetch(SUPABASE_URL+'/functions/v1/ok-push',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({action,...(token?{token}:{}),...data}),signal:AbortSignal.timeout?AbortSignal.timeout(15000):undefined});
+  const headers={'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY};if(action==='register'){const session=(await supabaseClient.auth.getSession()).data?.session;if(!session)throw new Error('Log ind først.');headers.Authorization='Bearer '+session.access_token;}
+  const response=await fetch(SUPABASE_URL+'/functions/v1/ok-push',{method:'POST',headers,body:JSON.stringify({action,...(token?{token}:{}),...data}),signal:AbortSignal.timeout?AbortSignal.timeout(15000):undefined});
   const result=await response.json().catch(()=>({}));
   if(!response.ok){const error=new Error(result.error||'Beskedtjenesten kunne ikke svare.');error.status=response.status;throw error}return result;
  }
@@ -49,7 +50,7 @@
  }
  function showStatus(){
   if(!who())return status('Log ind for at læse beskeder.');
-  if(!getToken())return status('Notifikationer er som standard slået til. Bekræft din PIN én gang på denne enhed.');
+  if(!getToken())return status('Notifikationer er som standard slået til. Tilknyt denne enhed til din sikre konto.');
   if(!state.enabled)return status('Push er slået fra på denne enhed. Du kan stadig læse beskeder her.');
   if(ios()&&!standalone())return status('På iPhone: Åbn appen i Safari, vælg Del → Føj til hjemmeskærm, og åbn den derfra.');
   if(!supports())return status('Denne browser understøtter ikke push. Klubbeskeder vises stadig her.');
@@ -70,9 +71,9 @@
   }catch(e){if(who()!==id)return;if(e.status===401){localStorage.removeItem(tokenKey(id));state={settings:defaultSettings(),enabled:true,subscribed:false,events:[],unread:0};render();showStatus()}else status(e.message)}
   finally{loading=false}
  }
- async function register(pin){
+ async function register(){
   const id=who();if(!id||busy||loggingOut)return;if(getToken(id)){await refresh();return}const prior=readPrefs(id);busy=true;render();status('Tilknytter enheden…');
-  try{const data=await api('register',{member_id:id,pin,theme:theme(),...(prior?{enabled:prior.enabled!==false,settings:prior.settings}:{})},'');if(id!==who()||loggingOut){await api('logout',{},data.token).catch(()=>{});return}localStorage.setItem(tokenKey(id),data.token);state={...state,settings:data.settings,enabled:data.enabled};rememberPrefs(id,state);$('okPushPin').value='';}
+  try{const data=await api('register',{member_id:id,theme:theme(),...(prior?{enabled:prior.enabled!==false,settings:prior.settings}:{})},'');if(id!==who()||loggingOut){await api('logout',{},data.token).catch(()=>{});return}localStorage.setItem(tokenKey(id),data.token);state={...state,settings:data.settings,enabled:data.enabled};rememberPrefs(id,state);$('okPushPin').value='';}
   catch(e){status(e.message);return}
   finally{busy=false;render()}
   await refresh();
@@ -165,8 +166,8 @@
  $('okPushBell').addEventListener('click',show);
  $('okPushClose').addEventListener('click',()=>$('okPushOverlay').classList.remove('open'));
  $('okPushOverlay').addEventListener('click',e=>{if(e.target===$('okPushOverlay'))$('okPushOverlay').classList.remove('open')});
- $('okPushRegister').addEventListener('click',()=>register($('okPushPin').value.trim()));
- $('okPushPin').addEventListener('keydown',e=>{if(e.key==='Enter')register($('okPushPin').value.trim())});
+ $('okPushRegister').addEventListener('click',()=>register());
+ $('okPushPin').addEventListener('keydown',e=>{if(e.key==='Enter')register()});
  $('okPushAllow').addEventListener('click',allow);
  $('okPushTest').addEventListener('click',testPush);
  $('okPushEnabled').addEventListener('change',e=>save({enabled:e.target.checked}));
