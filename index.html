@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="oddset-app-version" content="149">
+<meta name="oddset-app-version" content="150">
 <meta name="theme-color" content="#073927">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2665,7 +2665,7 @@ html[data-theme="liverpool"].clubTheme .memberRow.me{outline-color:#f5cd79!impor
 <div id="okPushOverlay" class="overlay"><div class="modal okPushModal" role="dialog" aria-modal="true" aria-labelledby="okPushTitle">
  <div class="okPushHead"><div><h3 id="okPushTitle">🔔 Klubbeskeder</h3><div class="sub">Sidste nyt fra klubhuset</div></div><button class="btn" type="button" id="okPushClose" aria-label="Luk beskeder">×</button></div>
  <div id="okPushStatus" class="okPushStatus" role="status">Indlæser…</div>
- <div id="okPushAuth" hidden><label class="small" for="okPushPin">Bekræft din PIN for at tilknytte denne enhed</label><input id="okPushPin" type="password" inputmode="numeric" maxlength="4" autocomplete="one-time-code" class="fieldInput" placeholder="4-cifret PIN"><button class="btn green" id="okPushRegister" type="button">Tilknyt enhed</button></div>
+ <div id="okPushAuth" hidden><label class="small" for="okPushPin">Tilknyt denne enhed til din sikre konto</label><input id="okPushPin" type="hidden" value=""><button class="btn green" id="okPushRegister" type="button">Tilknyt enhed</button></div>
  <div id="okPushControls" hidden>
   <div class="okPushSwitchRow"><label for="okPushEnabled"><strong>Notifikationer på denne enhed</strong><small>Alle typer er slået til som standard.</small></label><input id="okPushEnabled" type="checkbox" checked></div>
   <button class="btn green" id="okPushAllow" type="button">Tillad push på telefonen</button>
@@ -2689,7 +2689,7 @@ html[data-theme="liverpool"].clubTheme .memberRow.me{outline-color:#f5cd79!impor
 <div class="adminTabPanels">
   <section class="adminPanel active" data-admin-panel="users">
     <h3 style="font-size:16px;margin-top:0">Brugere</h3>
-    <div class="sub">Navn og PIN-kode</div>
+    <div class="sub">Navn og brugerstatus</div>
     <div id="adminPeople" class="adminList adminSimpleList"></div>
   </section>
 
@@ -2754,7 +2754,7 @@ html[data-theme="liverpool"].clubTheme .memberRow.me{outline-color:#f5cd79!impor
 <script>
 const SUPABASE_URL="https://yfmmrfqlwblvotitmuqc.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_NgPLOMSWUU4HefQjyvFSvg_CB6T8_cL";
-const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{storageKey:"oddset-club-secure-session-v1",persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 let dbSeason=null, dbReady=false;
 const localFallback=new Map();
 const appStorage={
@@ -3298,6 +3298,16 @@ async function loadDatabase(options={}){
  const stickyId=rememberedMemberId() || (currentUser>=0 && people[currentUser]?.id ? String(people[currentUser].id) : '');
  databaseLoads++;
  try{
+  const authRes=await supabaseClient.auth.getSession();
+  const authenticatedMemberId=String(authRes.data?.session?.user?.app_metadata?.ok_club_member_id||"");
+  if(!authenticatedMemberId){
+   dbReady=false;currentUser=-1;allDbRounds=[];allSeasonMembers=[];allTransactions=[];memberData=[];
+   const roster=await supabaseClient.from("members").select("id,full_name,nickname,avatar_url,is_admin,active,theme_mode").eq("active",true).order("full_name");
+   if(roster.error)throw roster.error;
+   people=(roster.data||[]).map(m=>({id:m.id,real:m.full_name,nick:m.nickname||m.full_name,admin:!!m.is_admin,themeMode:m.theme_mode,image:m.avatar_url||avatarSvg("?")}));
+   renderLogin(stickyId);refreshProfileUI();overlays.login.classList.add("open");return false;
+  }
+  rememberMemberId(authenticatedMemberId);
   const seasonsRes=await supabaseClient.from('seasons').select('*').order('season_number',{ascending:false});
   if(seasonsRes.error)throw new Error('seasons: '+dbErrorText(seasonsRes.error));
   allSeasons=seasonsRes.data||[];if(!allSeasons.length)throw new Error('seasons: Ingen sæsoner fundet.');
@@ -3316,7 +3326,7 @@ async function loadDatabase(options={}){
   defendingChampionSeasonNumber=previousChampionSeason?.season_number||null;
   hallTitlesByMember=titleHistoryMap(allSeasons,recordedChampions);
 
-  const msRes=await supabaseClient.from('members').select('id,full_name,nickname,pin,avatar_url,is_admin,active,theme_mode').eq('active',true).order('full_name');
+  const msRes=await supabaseClient.from('members').select('id,full_name,nickname,avatar_url,is_admin,active,theme_mode').eq('active',true).order('full_name');
   if(msRes.error)throw new Error('members: '+dbErrorText(msRes.error));
   const smRes=await supabaseClient.from('season_members').select('*').eq('season_id',season.id);
   if(smRes.error)throw new Error('season_members: '+dbErrorText(smRes.error));
@@ -3331,9 +3341,9 @@ async function loadDatabase(options={}){
     txRes={data:(fallback.data||[]).map(t=>({...t,from_round:null,from_buffer:null})),error:null};
   }
 
-  const latestMemberId=rememberedMemberId()||currentPerson()?.id||'';
+  const latestMemberId=authenticatedMemberId;
   const pendingLoginId=document.getElementById('loginUserSelect')?.value||'';
-  people=(msRes.data||[]).map(m=>{const initials=(m.full_name||'?').split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();return {id:m.id,real:m.full_name,nick:m.nickname||m.full_name,initials,admin:!!m.is_admin,pin:String(m.pin||''),themeMode:m.theme_mode,image:m.avatar_url||avatarSvg(initials)}});
+  people=(msRes.data||[]).map(m=>{const initials=(m.full_name||'?').split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();return {id:m.id,real:m.full_name,nick:m.nickname||m.full_name,initials,admin:!!m.is_admin,themeMode:m.theme_mode,image:m.avatar_url||avatarSvg(initials)}});
   allSeasonMembers=smRes.data||[];allDbRounds=rsRes.data||[];allTransactions=txRes.data||[];applyTransactionBanked();dbReady=true;
   await loadFavorites(season.id);
   clearTimeout(dbSaveTimer);balanceBufferDirty=false;
@@ -3685,22 +3695,23 @@ document.getElementById('loginUserSelect').addEventListener('change',()=>{
  const err=document.getElementById('loginPinError');if(err)err.textContent='';
 });
 async function submitLogin(){
- const err=document.getElementById('loginPinError');
- const loginId=document.getElementById('loginUserSelect').value;
+ const err=document.getElementById('loginPinError'),btn=document.getElementById('loginSubmitBtn');
+ const loginId=document.getElementById('loginUserSelect').value,pinEl=document.getElementById('loginPinInput');
  if(!loginId){err.textContent='Vælg først en bruger.';return}
- const index=people.findIndex(p=>String(p.id)===loginId);
- const p=people[index];if(!p){err.textContent='Brugeren kunne ikke findes.';return}
  if(databaseLoads){err.textContent='Data opdateres. Vent et øjeblik og prøv igen.';return}
- const entered=document.getElementById('loginPinInput').value.trim();
- if(String(entered)!==String(p.pin)){err.textContent='Forkert PIN.';return}
- currentUser=index;
- rememberMemberId(p.id);
- appStorage.setItem('oddset_remember_login','1');
- renderLogin();
- overlays.login.classList.remove('open');
- renderAll();renderRounds();updateRoundPep();
- if(window.matchMedia('(max-width:760px)').matches)setMobileView('overview');
- refreshProfileUI();showToast('Logget ind som '+(p.nick||p.real)+'.'); window.okPush?.register(entered);
+ const entered=pinEl.value.trim();if(!/^\d{4}$/.test(entered)){err.textContent='Indtast din 4-cifrede PIN.';return}
+ btn.disabled=true;err.textContent='';
+ try{
+  const response=await fetch(SUPABASE_URL+'/functions/v1/ok-club-login',{method:'POST',headers:{apikey:SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},body:JSON.stringify({member_id:loginId,pin:entered}),cache:'no-store'});
+  const data=await response.json();if(!response.ok)throw Error(data.error||'Login mislykkedes.');
+  const result=await supabaseClient.auth.setSession({access_token:data.access_token,refresh_token:data.refresh_token});
+  if(result.error||result.data?.user?.app_metadata?.ok_club_member_id!==loginId)throw Error('Kunne ikke bekræfte din session.');
+  const ok=await loadDatabase({showLoginWhenMissing:true});
+  if(!ok||String(currentPerson()?.id)!==loginId)throw Error('Kunne ikke hente klubdata.');
+  if(window.matchMedia('(max-width:760px)').matches)setMobileView('overview');
+  refreshProfileUI();showToast('Logget ind som '+(currentPerson()?.nick||currentPerson()?.real)+'.');window.okPush?.register();
+ }catch(e){err.textContent=e.message||'Login mislykkedes.';overlays.login.classList.add('open');}
+ finally{pinEl.value='';btn.disabled=false}
 }
 document.getElementById('loginSubmitBtn').addEventListener('click',submitLogin);
 document.getElementById('loginPinInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submitLogin()}});
@@ -3709,10 +3720,13 @@ document.getElementById('profileBtn').onclick=()=>{if(currentUser<0){overlays.lo
  balanceBufferDirty=false;
  clearTimeout(dbSaveTimer);
  await window.okPush?.logout();
+ await supabaseClient.auth.signOut({scope:'local'});
  clearRememberedMember();
  currentUser=-1;
  overlays.profile.classList.remove('open');
+ allDbRounds=[];allSeasonMembers=[];allTransactions=[];memberData=[];dbReady=false;
  renderAll();
+ await loadDatabase({showLoginWhenMissing:true});
  overlays.login.classList.add('open');
 };
 document.getElementById('saveProfileBtn').onclick=async()=>{const p=currentPerson();if(!p)return;const nick=document.getElementById('nicknameInput').value.trim();if(!nick)return;const btn=document.getElementById('saveProfileBtn');btn.disabled=true;try{const {error}=await supabaseClient.from('members').update({nickname:nick}).eq('id',p.id);if(error)throw error;p.nick=nick;const dbPerson=people.find(x=>String(x.id)===String(p.id));if(dbPerson)dbPerson.nick=nick;refreshProfileUI();renderStandings();renderRoundWinners();overlays.profile.classList.remove('open');overlays.login.classList.remove('open');showToast('Profilen er opdateret.')}catch(e){console.error(e);showToast('Kunne ikke gemme kaldenavn.')}finally{btn.disabled=false}};
@@ -3790,11 +3804,11 @@ async function renderAdmin(){
  if(!box)return;
  box.innerHTML='<div class="small" style="padding:6px 2px">Henter brugere…</div>';
  try{
-   const res=await supabaseClient.from('members').select('id,full_name,nickname,pin,is_admin,active').order('full_name');
+   const res=await supabaseClient.from('members').select('id,full_name,nickname,is_admin,active').order('full_name');
    if(res.error)throw res.error;
    const users=res.data||[];
    adminRegistrationMembers=users;
-   box.innerHTML=users.length?users.map(m=>{const name=m.full_name||m.nickname||'—';const pin=String(m.pin??'—');return `<div class="adminSimpleUser"><span class="adminSimpleName">${escapeHtml(name)}</span><span class="adminSimplePin">${escapeHtml(pin)}</span></div>`}).join(''):'<div class="small">Ingen brugere fundet.</div>';
+   box.innerHTML=users.length?users.map(m=>{const name=m.full_name||m.nickname||'—';const pin=m.active?"Aktiv":"Inaktiv";return `<div class="adminSimpleUser"><span class="adminSimpleName">${escapeHtml(name)}</span><span class="adminSimplePin">${escapeHtml(pin)}</span></div>`}).join(''):'<div class="small">Ingen brugere fundet.</div>';
  }catch(err){
    console.error('Kunne ikke hente admin-brugere:',err);box.innerHTML='<div class="small">Kunne ikke hente brugeroversigten.</div>';showToast('Kunne ikke hente brugere: '+dbErrorText(err));
  }
@@ -3971,7 +3985,7 @@ function populateAdminRoundFilter(){
 }
 async function initAdminRegistrations(){
  const list=document.getElementById('adminRegistrationList');if(!list)return;
- if(!adminRegistrationMembers.length){try{const res=await supabaseClient.from('members').select('id,full_name,nickname,pin,is_admin,active').order('full_name');if(res.error)throw res.error;adminRegistrationMembers=res.data||[]}catch(err){list.innerHTML='<div class="adminRegistrationEmpty">Kunne ikke hente brugere.</div>';return}}
+ if(!adminRegistrationMembers.length){try{const res=await supabaseClient.from('members').select('id,full_name,nickname,is_admin,active').order('full_name');if(res.error)throw res.error;adminRegistrationMembers=res.data||[]}catch(err){list.innerHTML='<div class="adminRegistrationEmpty">Kunne ikke hente brugere.</div>';return}}
  populateAdminRegistrationFilters();await loadAdminRegistrations();
 }
 async function loadAdminRegistrations(){
@@ -4471,7 +4485,7 @@ Object.values(overlays).filter(Boolean).forEach(o=>o.addEventListener('click',e=
 })();
 </script>
 
-<script src="./ok-push.js?v=140"></script>
+<script src="./ok-push.js?v=150"></script>
 <script src="./ok-message-admin.js?v=146"></script>
 </body>
 </html>
