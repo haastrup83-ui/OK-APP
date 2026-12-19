@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="oddset-app-version" content="139">
+<meta name="oddset-app-version" content="142">
 <meta name="theme-color" content="#073927">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2290,6 +2290,9 @@ html:is([data-theme="realmadrid"],[data-theme="fck"]) .liveTop{color:var(--club-
 <style>
 #favoritesBar{display:flex;gap:8px;align-items:center;margin:8px 0}
 #favoritesBar[hidden],#favoritesSubmit[hidden]{display:none!important}
+.favStanding{display:block;font-size:10px;font-weight:600;line-height:1.2;color:var(--muted,#a8b8b0);margin-top:3px;white-space:normal}
+.favStanding.favUp{color:#39c987}.favStanding.favDown{color:#ec9e78}
+.favHistory{margin-top:15px;display:grid;gap:7px}.favHistory details{border:1px solid var(--line);border-radius:8px;padding:8px}.favHistory summary{cursor:pointer;font-weight:700}.favHistory .favoritesRow{margin-top:5px}
 #favoritesOpen{font-size:11px;padding:6px 9px;white-space:nowrap}
 #favoritesProgress{min-width:0}
 #favoritesOverlay{z-index:270}
@@ -2523,7 +2526,7 @@ html[data-theme="liverpool"] #clubThemeLogo{
       <div class="hallRow hallHeader"><span>#</span><span>Spiller</span><span>Banket</span></div>
       <div id="hallRows"><div class="small" style="padding:12px 6px">Henter Hall of Fame…</div></div>
     </div>
-    <div id="hallError" class="error"></div>
+    <div id="hallFavoriteHistory" class="favHistory"></div><div id="hallError" class="error"></div>
     <div class="modalActions"><button class="btn green closeHall" type="button">Luk</button></div>
   </div>
 </div>
@@ -4001,6 +4004,86 @@ favSubmit.onclick=async()=>{
  finally{favoriteBusy=false}
 };
 
+// v142: favorite results, comparison, and history.
+const favoriteResultSeenSession=new Set();
+const favoriteResultKey=()=> 'oddset_favorite_result_seen:'+String(dbSeason?.id||'')+':'+String(currentPerson()?.id||'');
+function favoriteResultSeen(){const key=favoriteResultKey();try{return favoriteResultSeenSession.has(key)||localStorage.getItem(key)==='1'}catch{return favoriteResultSeenSession.has(key)}}
+function markFavoriteResultSeen(){const key=favoriteResultKey();favoriteResultSeenSession.add(key);try{localStorage.setItem(key,'1')}catch{}}
+function favoriteRanks(){const st=favoriteState();return new Map(favoriteEligible()&&!favoriteLoadError&&favoriteSeasonId===String(dbSeason?.id||'')&&st.complete?favoriteScores(st.ids,st.ballots).map(r=>[r.id,r.rank]):[])}
+function actualRanks(){const rows=[...memberData].sort(compareStanding);return new Map(rows.map((m,i)=>[String(m.id),getStandingRank(rows,i)]))}
+function paintFavoriteComparison(){
+ const expected=favoriteRanks(),actual=actualRanks();
+ document.querySelectorAll('#membersList .memberRow').forEach(el=>{
+  el.querySelector('.favStanding')?.remove();const p=expected.get(String(el.dataset.memberId)),a=actual.get(String(el.dataset.memberId));if(!p||!a)return;
+  const delta=p-a,sub=document.createElement('span');sub.className='favStanding'+(delta>0?' favUp':delta<0?' favDown':'');sub.textContent='⭐ Forventet '+p+(delta>0?' · ↑ '+delta:delta<0?' · ↓ '+(-delta):' · =');sub.title='Forventet placering sammenlignet med aktuel placering';el.querySelector('.nameCell > span')?.append(sub);
+ });
+}
+const baseRenderStandings=renderStandings;
+renderStandings=function(){baseRenderStandings();paintFavoriteComparison()};
+const baseRenderFavoriteDialog=renderFavoriteDialog;
+renderFavoriteDialog=function(){
+ baseRenderFavoriteDialog();const st=favoriteState();if(!st.complete||favoriteLoadError)return;
+ if(currentPerson()&&favOverlay.classList.contains('open'))markFavoriteResultSeen();
+ const actual=actualRanks();
+ favBody.querySelectorAll('.favoritesRow').forEach((row,i)=>{const r=favoriteScores(st.ids,st.ballots)[i],rank=actual.get(r?.id);if(!rank)return;const sub=document.createElement('span');sub.className='favStanding';sub.textContent='Aktuel stilling: nr. '+rank;row.querySelector('strong')?.append(sub)});
+ paintFavoriteComparison();
+};
+const baseRenderFavoritesBar=renderFavoritesBar;
+renderFavoritesBar=function(){
+ baseRenderFavoritesBar();if(!favoriteEligible()||favoriteLoadError)return;
+ const st=favoriteState(),me=String(currentPerson()?.id||''),voted=st.ballots.some(b=>String(b.voter_id)===me);
+ if(!isSeasonReadOnly()&&st.ids.includes(me)){
+  if(!st.complete&&!voted)document.getElementById('favoritesProgress').textContent=st.count+'/'+st.ids.length+' har stemt · Husk din stemme';
+  if(st.complete&&!favoriteResultSeen()){const key=favoriteResultKey();setTimeout(()=>{if(key!==favoriteResultKey()||favoriteResultSeen()||document.querySelector('.overlay.open')||balanceBufferDirty||!favoriteState().complete||favoriteLoadError||isSeasonReadOnly())return;favOverlay.classList.add('open');renderFavoriteDialog()},300)}
+ }
+ paintFavoriteComparison();
+};
+let favoriteRefreshBusy=false;
+async function refreshFavoriteResults(){
+ if(favoriteRefreshBusy||favoriteBusy||!favoriteEligible()||!currentPerson()||document.visibilityState!=='visible')return;
+ favoriteRefreshBusy=true;
+ try{
+  const prior=favoriteState().complete,season=String(dbSeason?.id);const {data,error}=await supabaseClient.from('season_favorite_ballots').select('voter_id,ranked_members').eq('season_id',season);
+  if(season!==String(dbSeason?.id)||favoriteBusy||error)return;favoriteBallots=data||[];favoriteSeasonId=season;favoriteLoadError='';
+  renderFavoritesBar();
+  if(prior!==favoriteState().complete&&favOverlay.classList.contains('open'))renderFavoriteDialog();
+ }finally{favoriteRefreshBusy=false}
+}
+setInterval(refreshFavoriteResults,30000);
+document.addEventListener('visibilitychange',refreshFavoriteResults);
+window.addEventListener('focus',refreshFavoriteResults);
+async function renderFavoriteHistory(){
+ const host=document.getElementById('hallFavoriteHistory');if(!host)return;
+ host.replaceChildren();const h=document.createElement('h4');h.textContent='⭐ Sæsonfavoritter – historik';host.append(h);
+ const notice=document.createElement('div');notice.className='sub';notice.textContent='Henter tidligere afstemninger…';host.append(notice);
+ try{
+  const {data:seasons,error}=await supabaseClient.from('seasons').select('id,season_number').eq('favorites_enabled',true).order('season_number',{ascending:false});if(error)throw error;
+  if(!seasons?.length){notice.textContent='Ingen sæsonafstemninger endnu.';return}
+  const keys=seasons.map(x=>x.id);
+  const [members,ballots,names]=await Promise.all([
+   supabaseClient.from('season_members').select('season_id,member_id').in('season_id',keys),
+   supabaseClient.from('season_favorite_ballots').select('season_id,voter_id,ranked_members').in('season_id',keys),
+   supabaseClient.from('members').select('id,full_name,nickname')
+  ]);
+  if(members.error||ballots.error||names.error)throw members.error||ballots.error||names.error;
+  const nameMap=new Map((names.data||[]).map(m=>[String(m.id),m.nickname||m.full_name]));
+  notice.remove();
+  for(const season of seasons){
+   const ids=[...new Set((members.data||[]).filter(m=>m.season_id===season.id).map(m=>String(m.member_id)))];
+   const votes=(ballots.data||[]).filter(b=>b.season_id===season.id&&validBallot(b,ids));
+   const voted=new Set(votes.map(b=>String(b.voter_id))).size,complete=ids.length>1&&voted===ids.length;
+   const details=document.createElement('details'),summary=document.createElement('summary');
+   summary.textContent='Sæson '+season.season_number+' · '+(complete?'Afsluttet':voted+'/'+ids.length+' stemmer');details.append(summary);
+   if(complete)for(const r of favoriteScores(ids,votes)){
+    const row=document.createElement('div');row.className='favoritesRow';
+    const rank=document.createElement('span'),name=document.createElement('strong'),points=document.createElement('span');
+    rank.className='favRank';rank.textContent=r.rank===1?'⭐ 1':String(r.rank);name.textContent=nameMap.get(r.id)||'Tidligere medlem';points.className='favPoints';points.textContent=r.points+' point';row.append(rank,name,points);details.append(row);
+   }else{const p=document.createElement('div');p.className='sub';p.textContent='Rangeringen vises først, når alle har stemt.';details.append(p)}
+   host.append(details);
+  }
+ }catch(e){notice.textContent='Kunne ikke hente rangeringernes historik.';if(!notice.isConnected)host.append(notice)}
+}
+document.getElementById('hallOfFameBtn')?.addEventListener('click',renderFavoriteHistory);
 loadDatabase({showLoginWhenMissing:true});
 
 // v15: fixed app header + mobile one-screen navigation
