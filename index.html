@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="oddset-app-version" content="150">
+<meta name="oddset-app-version" content="151">
 <meta name="theme-color" content="#073927">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2691,6 +2691,24 @@ html[data-theme="liverpool"].clubTheme .memberRow.me{outline-color:#f5cd79!impor
     <h3 style="font-size:16px;margin-top:0">Brugere</h3>
     <div class="sub">Navn og brugerstatus</div>
     <div id="adminPeople" class="adminList adminSimpleList"></div>
+    <details id="adminPinDetails" class="renewSeasonBox" style="margin-top:12px">
+      <summary style="cursor:pointer;font-weight:700;padding:4px 0">🔑 Skift PIN-kode</summary>
+      <form id="adminPinForm" autocomplete="off" style="margin-top:10px">
+        <label class="small" for="adminPinMember">Vælg bruger (inkl. dig selv)</label>
+        <select id="adminPinMember" class="fieldInput" required><option value="">Vælg bruger…</option></select>
+        <div class="adminGrid" style="margin-top:8px">
+          <div><label class="small" for="adminPinNew">Ny PIN (4 cifre)</label><input id="adminPinNew" class="fieldInput" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" required></div>
+          <div><label class="small" for="adminPinConfirm">Gentag ny PIN</label><input id="adminPinConfirm" class="fieldInput" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" required></div>
+        </div>
+        <label class="small" for="adminPinEmail" style="display:block;margin:10px 0 4px">Administrator-e-mail</label>
+        <input id="adminPinEmail" class="fieldInput" type="email" autocomplete="username" required>
+        <label class="small" for="adminPinSecret" style="display:block;margin:8px 0 4px">Administratorens adgangskode</label>
+        <input id="adminPinSecret" class="fieldInput" type="password" autocomplete="current-password" required>
+        <div class="hint">Brug samme administrator-login som ved sæsonskifte. Den gamle PIN vises ikke. Medlemmets øvrige data ændres ikke.</div>
+        <div id="adminPinResult" class="small" role="status" aria-live="polite" style="margin-top:8px"></div>
+        <button id="adminPinSave" type="submit" class="btn green" style="width:100%;margin-top:8px">Gem ny PIN</button>
+      </form>
+    </details>
   </section>
 
   <section class="adminPanel" data-admin-panel="season">
@@ -3797,6 +3815,50 @@ document.getElementById('profileImageInput').addEventListener('change',async e=>
    e.target.value='';
  }
 });
+let adminPinSaving=false;
+function clearAdminPinForm(){
+ if(adminPinSaving)return;
+ const form=document.getElementById('adminPinForm');
+ form.reset();
+ document.getElementById('adminPinResult').textContent='';
+ document.getElementById('adminPinDetails').open=false;
+}
+document.getElementById('adminPinForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(adminPinSaving||!currentPerson()?.admin)return;
+ const get=id=>document.getElementById(id);
+ const member=get('adminPinMember').value,pin=get('adminPinNew').value,confirmed=get('adminPinConfirm').value;
+ const email=get('adminPinEmail').value.trim(),password=get('adminPinSecret').value;
+ const result=get('adminPinResult'),button=get('adminPinSave');
+ const target=adminRegistrationMembers.find(m=>m.active&&String(m.id)===member);
+ result.textContent='';
+ if(!target||!/^\d{4}$/.test(pin)){result.textContent='Vælg en bruger og indtast en PIN med fire cifre.';return}
+ if(pin!==confirmed){result.textContent='De to PIN-koder er ikke ens.';return}
+ if(!email||!password){result.textContent='Indtast administratorens e-mail og adgangskode.';return}
+ if(!confirm('Skift PIN for '+(target.full_name||target.nickname)+'? Den gamle PIN vil ikke længere kunne bruges til nye logins.'))return;
+ adminPinSaving=true;
+ const fields=[...get('adminPinForm').querySelectorAll('input,select,button')];fields.forEach(el=>el.disabled=true);
+ button.textContent='Gemmer…';
+ let adminClient;
+ try{
+  adminClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'oddset-pin-admin-session'}});
+  const authResult=await adminClient.auth.signInWithPassword({email,password});
+  if(authResult.error)throw new Error('Administrator-login mislykkedes. Kontrollér e-mail og adgangskode.');
+  const {data,error}=await adminClient.rpc('set_club_member_pin',{p_member_id:member,p_pin:pin});
+  if(error)throw error;
+  if(data!==true)throw new Error('PIN-koden blev ikke gemt.');
+  result.textContent='Ny PIN gemt for '+(target.full_name||target.nickname)+'.';
+  showToast('PIN-koden er opdateret.');
+ }catch(err){result.textContent=err?.code==='42501'?'Kun den godkendte administrator kan ændre PIN.':(err?.message||'PIN-koden kunne ikke gemmes.');}
+ finally{
+  get('adminPinNew').value='';get('adminPinConfirm').value='';get('adminPinSecret').value='';
+  if(adminClient)try{await adminClient.auth.signOut({scope:'local'})}catch(_){}
+  fields.forEach(el=>el.disabled=false);button.textContent='Gem ny PIN';adminPinSaving=false;
+ }
+});
+document.getElementById('adminPinDetails').addEventListener('toggle',()=>{
+ if(!document.getElementById('adminPinDetails').open&&!adminPinSaving)clearAdminPinForm();
+});
 async function renderAdmin(){
  const p=currentPerson();
  if(!p?.admin)return;
@@ -3808,6 +3870,8 @@ async function renderAdmin(){
    if(res.error)throw res.error;
    const users=res.data||[];
    adminRegistrationMembers=users;
+   const pinSelect=document.getElementById('adminPinMember');
+   pinSelect.replaceChildren(new Option('Vælg bruger…',''),...users.filter(m=>m.active).map(m=>new Option((m.full_name||m.nickname||'—')+(String(m.id)===String(p.id)?' (dig selv)':''),String(m.id))));
    box.innerHTML=users.length?users.map(m=>{const name=m.full_name||m.nickname||'—';const pin=m.active?"Aktiv":"Inaktiv";return `<div class="adminSimpleUser"><span class="adminSimpleName">${escapeHtml(name)}</span><span class="adminSimplePin">${escapeHtml(pin)}</span></div>`}).join(''):'<div class="small">Ingen brugere fundet.</div>';
  }catch(err){
    console.error('Kunne ikke hente admin-brugere:',err);box.innerHTML='<div class="small">Kunne ikke hente brugeroversigten.</div>';showToast('Kunne ikke hente brugere: '+dbErrorText(err));
@@ -3958,7 +4022,9 @@ async function renewSeason(){
 document.getElementById('renewRefreshBtn').addEventListener('click',refreshRenewalStatus);
 document.getElementById('renewSeasonBtn').addEventListener('click',renewSeason);
 function setAdminTab(tabName){
+ if(adminPinSaving)return;
  const name=tabName||'users';
+ if(name!=='users')clearAdminPinForm();
  document.querySelectorAll('.adminTab').forEach(btn=>btn.classList.toggle('active',btn.dataset.adminTab===name));
  document.querySelectorAll('.adminPanel').forEach(panel=>panel.classList.toggle('active',panel.dataset.adminPanel===name));
  if(name==='season')syncAdminSeasonUi();
@@ -4044,7 +4110,7 @@ document.getElementById('adminRegSeasonFilter')?.addEventListener('change',async
 document.getElementById('adminRegCancelBtn')?.addEventListener('click',closeAdminRegistrationEdit);
 document.getElementById('adminRegSaveBtn')?.addEventListener('click',saveAdminRegistrationEdit);
 document.getElementById('adminBtn').onclick=async()=>{const p=currentPerson();if(!p?.admin){overlays.admin.classList.remove('open');return}setAdminTab('users');overlays.admin.classList.add('open');await renderAdmin();};
-document.querySelector('.closeAdmin').onclick=()=>{if(renewalSaving)return;document.getElementById('renewSeasonSecret').value='';closeAdminRegistrationEdit();overlays.admin.classList.remove('open')};
+document.querySelector('.closeAdmin').onclick=()=>{if(renewalSaving||adminPinSaving)return;clearAdminPinForm();document.getElementById('renewSeasonSecret').value='';closeAdminRegistrationEdit();overlays.admin.classList.remove('open')};
 
 function confirmDiscardUnsaved(){
  if(!balanceBufferDirty)return true;
@@ -4380,7 +4446,7 @@ window.addEventListener('focus',refreshFromDatabaseOnReturn);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(mobilePayReturnPending){mobilePayReturnPending=false;setMobileView('overview')}refreshFromDatabaseOnReturn()}});
 window.addEventListener('pageshow',()=>{if(mobilePayReturnPending){mobilePayReturnPending=false;setMobileView('overview')}});
 
-Object.values(overlays).filter(Boolean).forEach(o=>o.addEventListener('click',e=>{if(e.target===o){if(o===overlays.admin&&renewalSaving)return;if(o===overlays.admin)document.getElementById('renewSeasonSecret').value='';o.classList.remove('open')}}));
+Object.values(overlays).filter(Boolean).forEach(o=>o.addEventListener('click',e=>{if(e.target===o){if(o===overlays.admin&&(renewalSaving||adminPinSaving))return;if(o===overlays.admin){clearAdminPinForm();document.getElementById('renewSeasonSecret').value='';}o.classList.remove('open')}}));
 </script>
 
 <script>
