@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="oddset-app-version" content="142">
+<meta name="oddset-app-version" content="143">
 <meta name="theme-color" content="#073927">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -4240,7 +4240,7 @@ Object.values(overlays).filter(Boolean).forEach(o=>o.addEventListener('click',e=
 <script>
 /* v97: refresh a homescreen installation when the HTML on the server has a newer version. */
 (function(){
-  const CURRENT_VERSION='139';
+  const CURRENT_VERSION=document.querySelector('meta[name="oddset-app-version"]')?.content||'';
   let lastCheck=0;
   let checking=false;
   async function checkForAppUpdate(){
@@ -4249,18 +4249,30 @@ Object.values(overlays).filter(Boolean).forEach(o=>o.addEventListener('click',e=
     if(now-lastCheck<5000)return;
     lastCheck=now; checking=true;
     try{
-      const base=location.href.split('#')[0];
-      const sep=base.includes('?')?'&':'?';
-      const res=await fetch(base+sep+'oddset_update_check='+now,{cache:'no-store',headers:{'Cache-Control':'no-cache'}});
+      const base=new URL(location.href);
+      base.searchParams.delete('oddset_reload');
+      base.searchParams.delete('oddset_update_check');
+      const check=new URL(base.href);check.hash='';check.searchParams.set('oddset_update_check',String(now));
+      const res=await fetch(check.href,{cache:'no-store',headers:{'Cache-Control':'no-cache'}});
       if(!res.ok)return;
       const html=await res.text();
       const match=html.match(/<meta\s+name=["']oddset-app-version["']\s+content=["']([^"']+)["']/i)
                || html.match(/<meta\s+content=["']([^"']+)["']\s+name=["']oddset-app-version["']/i);
       const remoteVersion=match?.[1];
-      if(remoteVersion && remoteVersion!==CURRENT_VERSION){
-        const clean=base.replace(/([?&])oddset_reload=[^&]*(&|$)/,'$1').replace(/[?&]$/,'');
-        const reloadSep=clean.includes('?')?'&':'?';
-        location.replace(clean+reloadSep+'oddset_reload='+encodeURIComponent(remoteVersion)+'_'+Date.now());
+      // Never reload the same version or downgrade; guard against stale cache loops.
+      if(/^\d+$/.test(remoteVersion||'')&&/^\d+$/.test(CURRENT_VERSION)&&Number(remoteVersion)>Number(CURRENT_VERSION)){
+        const key='oddset_auto_reload:'+remoteVersion;
+        try{
+          const previous=Number(sessionStorage.getItem(key)||0);
+          if(previous&&now-previous<120000)return;
+          sessionStorage.setItem(key,String(now));
+        }catch(_){
+          if(new URL(location.href).searchParams.get('oddset_reload')?.startsWith(remoteVersion+'_'))return;
+        }
+        base.searchParams.set('oddset_reload',remoteVersion+'_'+now);
+        location.replace(base.href);
+      }else if(Number(remoteVersion)===Number(CURRENT_VERSION)&&new URL(location.href).searchParams.has('oddset_reload')){
+        history.replaceState(history.state,'',base.href);
       }
     }catch(err){
       console.debug('Versionscheck kunne ikke gennemføres:',err);
