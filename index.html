@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="oddset-app-version" content="144">
+<meta name="oddset-app-version" content="145">
 <meta name="theme-color" content="#073927">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2366,6 +2366,50 @@ html[data-theme="liverpool"] #clubThemeLogo{
 /* Message administration */
 .okMsgPanel{display:grid;gap:12px;min-width:0}.okMsgPanel h3{margin:0;font-size:16px}.okMsgPanel label{display:block;font-size:13px;font-weight:600;margin:0 0 5px}.okMsgPanel .fieldInput{width:100%;box-sizing:border-box;font:inherit}.okMsgList{display:grid;gap:10px}.okMsgRow{padding:10px;border:1px solid rgba(135,154,144,.4);border-radius:10px;display:grid;gap:6px;min-width:0}.okMsgRow textarea.fieldInput{min-height:80px;resize:vertical;line-height:1.45;font-size:14px}.okMsgRowHead{display:flex;align-items:center;justify-content:space-between;gap:8px}.okMsgRowHead label{margin:0}.okMsgRowHead .btn{font-size:11px;padding:5px 8px;white-space:nowrap}.okMsgRow[data-dirty="true"]{border-color:#d6a64a}.okMsgPanel .hint{line-height:1.5;overflow-wrap:anywhere}.okMsgSave{display:grid;gap:8px;border-top:1px solid rgba(135,154,144,.4);padding-top:12px}.okMsgActions{display:flex;gap:8px;flex-wrap:wrap}.okMsgActions .btn{flex:1;min-width:120px}.okMsgStatus{font-size:13px;min-height:1.4em;overflow-wrap:anywhere}.okMsgStatus[data-error="true"]{color:#dc6464}.okMsgPreview{font-size:12px;opacity:.85;line-height:1.4;overflow-wrap:anywhere}.okMsgAdminCreds{display:grid;gap:8px}.okMsgAdminCreds .fieldInput{margin:0}@media(max-width:760px){.okMsgPanel{gap:9px}.okMsgRow textarea.fieldInput{min-height:88px}.okMsgRow{padding:8px}}
 </style>
+<style>
+/* v145: Samsung Internet can clip the end of a tall centered modal.
+   Only change the ranking dialog on narrow Samsung Internet viewports. */
+@media(max-width:760px){
+ html.samsung-internet #favoritesOverlay{
+  inset:0!important;height:100vh;height:100dvh;
+  padding:8px!important;
+  padding-top:max(8px,env(safe-area-inset-top))!important;
+  padding-bottom:max(8px,env(safe-area-inset-bottom))!important;
+  align-items:center!important;justify-content:center!important;overflow:hidden!important;
+ }
+ html.samsung-internet #favoritesOverlay .favoritesModal{
+  display:flex!important;flex-direction:column!important;
+  min-height:0;max-height:100%!important;overflow:hidden!important;
+ }
+ html.samsung-internet #favoritesOverlay .memberDetailHead,
+ html.samsung-internet #favoritesError,
+ html.samsung-internet #favoritesOverlay .modalActions{
+  flex:0 0 auto;min-width:0;
+ }
+ html.samsung-internet #favoritesBody{
+  flex:0 1 auto;min-height:0;min-width:0;
+  overflow-y:auto!important;overflow-x:hidden;
+  align-content:start;overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;touch-action:pan-y;
+  padding-bottom:4px;
+ }
+ html.samsung-internet #favoritesError{
+  overflow-wrap:anywhere;line-height:1.3;
+ }
+ html.samsung-internet #favoritesOverlay .modalActions{
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,2fr)!important;
+  gap:8px!important;margin-top:8px!important;padding-top:8px;
+  border-top:1px solid var(--line);
+ }
+ html.samsung-internet #favoritesOverlay .modalActions .btn{
+  width:100%;min-width:0;min-height:44px!important;white-space:normal;
+ }
+ html.samsung-internet #favoritesOverlay .modalActions:has(#favoritesSubmit[hidden]){
+  grid-template-columns:1fr!important;
+ }
+}
+</style>
+<script>if(/Android/i.test(navigator.userAgent)&&/SamsungBrowser\//i.test(navigator.userAgent))document.documentElement.classList.add('samsung-internet');</script>
 <link rel="manifest" href="./manifest.webmanifest">
 </head>
 <body>
