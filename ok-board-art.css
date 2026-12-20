@@ -38,3 +38,5 @@
 #rulesOverlay .boardTile.board-photo-art[data-art="contacts"]{align-self:start}
 #rulesOverlay .boardTile.board-photo-art[data-art="fun"]{align-self:center}
 @media(min-width:650px){#rulesOverlay .boardGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px!important;padding:12px!important}}
+
+#rulesOverlay .boardTile.board-photo-art .boardArtText{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
