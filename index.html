@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="oddset-app-version" content="154">
+<meta name="oddset-app-version" content="155">
 <meta name="theme-color" content="#073927">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2515,6 +2515,40 @@ html[data-theme="brondby"].clubTheme .progressTrack span{
 #memberPhotoClose{flex:0 0 auto;width:36px;height:36px;cursor:pointer;background:#263b30;color:white;border:1px solid #6c8375;border-radius:9px;font-size:24px;line-height:1}
 #memberPhotoLarge{display:block;width:100%;height:auto;max-height:70vh;max-height:70dvh;object-fit:contain;border-radius:9px;cursor:default}
 </style>
+<style>
+/* v155: text-only clubhouse corkboard */
+#rulesOverlay .boardModal{width:min(720px,96vw);max-width:720px;overflow-y:auto!important}
+#rulesOverlay .boardHead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px}
+#rulesOverlay .boardHead h3{margin:0 0 3px!important;font-size:21px}
+.boardHeadActions{display:flex;gap:6px;flex:none}.boardHeadActions .btn{min-width:38px;padding:4px 10px!important;font-size:23px;line-height:1}
+#rulesOverlay [hidden]{display:none!important}.boardStatus{font-size:12px;line-height:1.4;color:inherit;margin:5px 0}.boardStatus:empty{display:none}
+.boardFilter{display:flex;align-items:center;gap:10px;margin-bottom:9px;font-size:12px}
+.boardFilter select{flex:1;min-width:0;padding:7px!important}
+.boardGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 13px;padding:21px 14px 22px;border:6px ridge #986133;border-radius:4px;box-shadow:inset 0 0 18px #522c16aa;background-color:#b98649;background-image:radial-gradient(ellipse at 20% 30%,#79451f77 0 1px,transparent 1.8px),radial-gradient(ellipse at 70% 65%,#edbb7877 0 1.5px,transparent 2.5px),radial-gradient(ellipse at 50% 40%,#5f341b66 0 .7px,transparent 1.5px),linear-gradient(115deg,#c2945a,#a87639);background-size:9px 7px,13px 10px,6px 5px,100% 100%}
+.boardTile{position:relative;min-width:0;min-height:145px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;text-align:left;border:0;border-radius:2px!important;padding:21px 12px 12px!important;font-family:inherit;color:#292d26!important;background:#f5eace!important;box-shadow:2px 6px 7px #3e210e75;transform:rotate(-2deg);cursor:pointer;overflow:visible}
+.boardTile:nth-child(even){transform:rotate(2deg)}.boardTile:nth-child(3n){transform:rotate(-1deg)}
+.boardTile:focus-visible{outline:3px solid white;outline-offset:3px}.boardTile:active{transform:rotate(0) scale(.98)}
+.boardTile:before{content:'';position:absolute;z-index:2;top:-8px;left:48%;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#ffb09d,#d53020 49%,#8d1c10 90%);box-shadow:3px 4px 4px #38200da0}
+.boardTile .boardCategory{font-size:10px;text-transform:uppercase;letter-spacing:.07em;font-weight:800;opacity:.76}.boardTile .boardTitle{font-size:clamp(16px,4.2vw,24px);line-height:1.1;font-weight:900;overflow-wrap:anywhere;letter-spacing:-.02em}
+.boardTile .boardTilePreview{font-size:11px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.boardTile .boardMeta{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:11px;font-weight:700}
+.boardTile.board-book,.boardDetailPaper.board-book{background:linear-gradient(105deg,#e9e1c4 0 8px,#214f3a 9px 12px,#20523c 13px 100%)!important;color:#fff4d8!important;border:4px double #f1e4be;box-shadow:3px 5px 0 #f4e3ba,4px 8px 7px #3e210e80}
+.boardTile.board-sticky,.boardDetailPaper.board-sticky{background:linear-gradient(145deg,#fff195,#f5d960)!important;color:#183852!important}
+.boardTile.board-sticky:before{border-radius:1px;width:43px;height:15px;left:calc(50% - 21px);background:#eee0aeaf;transform:rotate(-5deg);box-shadow:none}
+.boardTile.board-paper,.boardDetailPaper.board-paper{background:repeating-linear-gradient(#fffefa 0 23px,#c6deea 24px,#fffefa 25px 26px)!important;color:#243b38!important;border-left:3px solid #d5ab99}
+.boardTile.board-folder,.boardDetailPaper.board-folder{background:linear-gradient(160deg,#fffdf5 0 84%,#214d70 84% 90%,#fffdf5 90% 93%,#214d70 93%)!important;color:#214d70!important;border-bottom:3px solid #214d70;box-shadow:3px 4px 0 #214d70,4px 8px 7px #3e210e80}
+.boardTile.board-card,.boardDetailPaper.board-card{background:linear-gradient(135deg,#164343,#326f5d)!important;color:#f9f2d8!important;border:2px solid #d5d9bb;min-height:122px}
+.boardTile.board-news,.boardDetailPaper.board-news{background:#e8e1d3!important;color:#252525!important;font-family:Georgia,serif;border:1px solid #b7ad9c}
+.boardTileIcon{font-size:23px;line-height:1}.boardEmpty{grid-column:1/-1;color:#291c0d;background:#fff2cf;padding:14px;border-radius:3px;font-size:13px}
+.boardBack{margin:4px 0 12px!important}.boardDetailPaper{padding:20px!important;border-radius:3px;box-shadow:2px 5px 13px #0004}
+.boardDetailPaper h3{font-size:23px!important;line-height:1.15;overflow-wrap:anywhere;margin:8px 0 15px!important;color:inherit!important}
+.boardDetailCategory{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.boardDetailBody{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;font-size:14px;color:inherit}
+.boardDate{font-size:11px;margin-top:16px;opacity:.8}.boardDetailActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.boardDetailActions .btn{flex:1;min-width:85px}
+.boardForm{display:grid;gap:7px}.boardForm label{font-size:12px;font-weight:700}.boardForm textarea{width:100%;resize:vertical;min-height:130px;font:inherit;line-height:1.4}.boardForm .boardCheck{display:flex;align-items:center;gap:8px;margin:6px 0}.boardForm button{margin-top:5px}
+@media(min-width:650px){.boardGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:23px;padding:25px}.boardTile{min-height:180px}}
+@media(max-width:370px){.boardGrid{padding:16px 9px;gap:14px 8px}.boardTile{padding:19px 8px 9px!important;min-height:137px}.boardTile .boardTitle{font-size:16px}}
+</style>
 </head>
 <body>
 <div class="snowfall" aria-hidden="true">
@@ -2561,7 +2595,7 @@ html[data-theme="brondby"].clubTheme .progressTrack span{
 <div class="snowDriftLayer" aria-hidden="true"></div>
 <div class="app overviewMode" id="oddsetApp">
 <div class="stickyShell">
-<header class="top"><div class="brand"><button class="trophyBtn" id="hallOfFameBtn" type="button" title="Hall of Fame" aria-label="Åbn Hall of Fame">🏆</button> <span>ODDSET KLUBBEN</span><img id="clubThemeLogo" alt="" hidden></div><div class="topTools"><select id="season" class="seasonPick"><option>Indlæser…</option></select><div class="toolCluster"><button id="okPushBell" class="toolChip toolIconOnly" type="button" aria-label="Klubbeskeder" title="Klubbeskeder" style="display:none"><span class="toolIcon">🔔</span><span id="okPushCount" hidden>0</span></button><button id="rulesBtn" class="toolChip" type="button"><span class="toolIcon">📖</span><span class="toolLabel">Regler</span></button><button id="adminBtn" class="toolChip toolIconOnly" type="button" title="Administration" style="display:none"><span class="toolIcon">⚙</span></button></div></div><button id="profileBtn" class="profile" type="button" style="background:none;border:0;color:inherit"><img id="topAvatar" class="avatar" alt="Profilbillede"><span><b id="topNickname">…</b><br><span class="small" id="topRole">Ikke logget ind</span></span></button></header>
+<header class="top"><div class="brand"><button class="trophyBtn" id="hallOfFameBtn" type="button" title="Hall of Fame" aria-label="Åbn Hall of Fame">🏆</button> <span>ODDSET KLUBBEN</span><img id="clubThemeLogo" alt="" hidden></div><div class="topTools"><select id="season" class="seasonPick"><option>Indlæser…</option></select><div class="toolCluster"><button id="okPushBell" class="toolChip toolIconOnly" type="button" aria-label="Klubbeskeder" title="Klubbeskeder" style="display:none"><span class="toolIcon">🔔</span><span id="okPushCount" hidden>0</span></button><button id="rulesBtn" class="toolChip" type="button" aria-label="Opslagstavle" title="Opslagstavle"><span class="toolIcon">📌</span><span class="toolLabel">Tavle</span></button><button id="adminBtn" class="toolChip toolIconOnly" type="button" title="Administration" style="display:none"><span class="toolIcon">⚙</span></button></div></div><button id="profileBtn" class="profile" type="button" style="background:none;border:0;color:inherit"><img id="topAvatar" class="avatar" alt="Profilbillede"><span><b id="topNickname">…</b><br><span class="small" id="topRole">Ikke logget ind</span></span></button></header>
 <nav class="mobileNav" aria-label="Hurtig navigation">
   <a href="#overviewSection" data-view="overview" class="active">Overblik</a>
   <a href="#standingsSection" data-view="standings">Stilling</a>
@@ -2683,7 +2717,13 @@ html[data-theme="brondby"].clubTheme .progressTrack span{
 
 <dialog id="memberPhotoDialog" aria-labelledby="memberPhotoTitle"><div class="memberPhotoDialogHead"><h3 id="memberPhotoTitle">Profilbillede</h3><button id="memberPhotoClose" type="button" aria-label="Luk profilbillede" autofocus>×</button></div><img id="memberPhotoLarge" alt=""></dialog>
 
-<div id="rulesOverlay" class="overlay"><div class="modal"><h3>Regler – Oddset klubben</h3><div class="sub" id="rulesSeasonInfo">Sæson · medlemmer · runder</div><div style="margin-top:14px;line-height:1.55;font-size:13px;color:#d7e0e5"><p><b>Hver deltager spiller 7 runder.</b> Hver runde starter med 200 kr. Du bestemmer selv, hvornår og hvor hurtigt du gennemfører dine runder.</p><p>Du spiller på din egen spilkonto. Når du spiller en kupon, nedjusterer du selv saldoen på den aktive runde. Ved gevinst opjusterer du selv saldoen.</p><p><b>Du kan gøre fire ting med dine penge:</b></p><ol><li>Spille videre i samme runde.</li><li>Banke penge. Bankede penge tæller i konkurrencen og er låst.</li><li>Flytte penge til din personlige buffer. Bufferen er tilgængelig på tværs af alle runder.</li><li>Tage dit oprindelige indskud hjem til egen konto.</li></ol><p><b>Buffer:</b> Bufferen er fælles på tværs af alle dine runder. Du kan spille direkte fra buffer og justerer selv bufferens saldo efter vundne og tabte kuponer. Ved bankning kan du vælge at banke fra både aktiv rundes saldo og buffer.</p><p><b>Lukning af runde:</b> En runde lukkes aktivt af dig eller når saldoen går i nul. Hvis der er penge tilbage ved lukning, skal hele restsaldoen fordeles mellem bank og buffer. Derefter åbner næste runde automatisk med 200 kr.</p><p><b>Minimumsindsats:</b> Alle kuponer skal være på minimum 100 kr.</p><p><b>Kuponer og gevinster:</b> Meldes ind i fælles Messengergruppe med angivelse af runde.</p><p><b>Vinderen:</b> Når sæsonen afsluttes, vinder den, der har banket flest penge. Ved lighed afgør flest rundesejre, derefter højeste bankede beløb i én runde. Ved fortsat lighed deles mesterskabet.</p></div><div class="modalActions"><button class="btn green closeRules" type="button">Luk regler</button></div></div></div>
+<div id="rulesOverlay" class="overlay"><div class="modal boardModal" role="dialog" aria-modal="true" aria-labelledby="boardTitle">
+ <div class="boardHead"><div><h3 id="boardTitle">📌 Opslagstavle</h3><div class="sub" id="rulesSeasonInfo">Klubben</div></div><div class="boardHeadActions"><button id="boardAdd" type="button" class="btn green" hidden aria-label="Opret opslag">＋</button><button type="button" class="btn closeRules" aria-label="Luk opslagstavle">×</button></div></div>
+ <div id="boardStatus" class="boardStatus" role="status" aria-live="polite"></div>
+ <div id="boardOverview"><div class="boardFilter"><label for="boardFilter">Vis</label><select class="fieldInput" id="boardFilter"><option value="all">Alle opslag</option><option value="rules">Regler</option><option value="chairman">Nyt fra formanden</option><option value="minutes">Referater</option><option value="guides">Guides</option><option value="contacts">Kontakt</option><option value="news">Nyheder</option><option value="fun">Sjov</option></select></div><div id="boardGrid" class="boardGrid"></div></div>
+ <section id="boardDetail" hidden><button type="button" class="btn boardBack" id="boardBack">‹ Tilbage til tavlen</button><article id="boardDetailPaper" class="boardDetailPaper"><div id="boardDetailCategory" class="boardDetailCategory"></div><h3 id="boardDetailTitle"></h3><div id="boardDetailBody" class="boardDetailBody"></div><div id="boardDetailDate" class="boardDate"></div></article><div class="boardDetailActions"><button type="button" id="boardLike" class="btn"></button><button type="button" id="boardEdit" class="btn green" hidden>Rediger</button><button type="button" id="boardDelete" class="btn" hidden>Slet</button></div></section>
+ <section id="boardEditor" hidden><button type="button" class="btn boardBack" id="boardCancel">‹ Annuller</button><form id="boardForm" class="boardForm"><label for="boardEditTitle">Titel</label><input id="boardEditTitle" class="fieldInput" maxlength="90" required><label for="boardEditCategory">Kategori</label><select id="boardEditCategory" class="fieldInput"><option value="rules">Regler</option><option value="chairman">Nyt fra formanden</option><option value="minutes">Referat</option><option value="guides">Guide</option><option value="contacts">Kontakt</option><option value="news">Nyhed</option><option value="fun">Sjov</option></select><label for="boardEditStyle">Papirtype</label><select id="boardEditStyle" class="fieldInput"><option value="sticky">Post-it</option><option value="book">Brochure</option><option value="paper">Notatpapir</option><option value="folder">Guidefolder</option><option value="card">Visitkort</option><option value="news">Avisudklip</option></select><label for="boardEditBody">Tekst</label><textarea class="fieldInput" id="boardEditBody" rows="9" maxlength="12000"></textarea><label class="boardCheck"><input id="boardEditPinned" type="checkbox"> Fastgør øverst</label><button id="boardSave" type="submit" class="btn green">Gem opslag</button></form></section>
+ </div></div>
 
 <div id="bankOverlay" class="overlay"><div class="modal"><h3>Bank penge</h3><div class="sub">Vælg hvor meget der skal bankes fra rundens saldo og fra buffer.</div><div class="confirmValue"><div class="summaryLine"><span>Tilgængelig rundesaldo</span><strong id="bankAvailRound">0 kr.</strong></div><div class="summaryLine"><span>Tilgængelig buffer</span><strong id="bankAvailBuffer">0 kr.</strong></div><label class="small" for="bankFromRound" style="display:block;margin-top:12px">Fra rundens saldo</label><div class="bigInput"><input id="bankFromRound" type="number" min="0" step="0.01" inputmode="decimal" value="0"><span>kr.</span></div><label class="small" for="bankFromBuffer" style="display:block;margin-top:10px">Fra buffer</label><div class="bigInput"><input id="bankFromBuffer" type="number" min="0" step="0.01" inputmode="decimal" value="0"><span>kr.</span></div><div class="summaryLine" style="margin-top:8px"><span>Bankes i alt</span><strong id="bankTotal">0 kr.</strong></div><div id="bankError" class="error"></div><div class="hint" style="margin-top:10px">Efter bekræftelse forsøger mockuppen at åbne MobilePay-appen. Selve betalingen kontrolleres ikke af mockuppen.</div></div><div class="modalActions"><button class="btn cancelBank">Annuller</button><button class="btn green confirmBank">Bekræft bankning</button></div></div></div>
 
@@ -3710,7 +3750,104 @@ memberPhotoButton.addEventListener('click',()=>{
 document.getElementById('memberPhotoClose').addEventListener('click',()=>memberPhotoDialog.close());
 memberPhotoDialog.addEventListener('click',e=>{if(e.target===memberPhotoDialog)memberPhotoDialog.close()});
 memberPhotoDialog.addEventListener('close',()=>{document.getElementById('memberPhotoLarge').removeAttribute('src');if(overlays.member.classList.contains('open'))memberPhotoButton.focus()});
-document.querySelector('.closeMember').onclick=()=>overlays.member.classList.remove('open');document.querySelector('.closeMemberX').onclick=()=>overlays.member.classList.remove('open');document.getElementById('rulesBtn').onclick=()=>overlays.rules.classList.add('open');document.querySelector('.closeRules').onclick=()=>overlays.rules.classList.remove('open');
+document.querySelector('.closeMember').onclick=()=>overlays.member.classList.remove('open');document.querySelector('.closeMemberX').onclick=()=>overlays.member.classList.remove('open');const boardEl=id=>document.getElementById(id);
+const boardChairId='14688114-a8b6-4647-8fbe-540901c4290f';
+const boardCategories={rules:'Regler',chairman:'Formanden',minutes:'Referater',guides:'Guides',contacts:'Kontakt',news:'Nyheder',fun:'Sjov'};
+const boardIcons={book:'📕',sticky:'✎',paper:'▤',folder:'▱',card:'✉',news:'📰'};
+let boardPosts=[],boardLikes=[],boardSelected=null,boardEditing=null,boardBusy=false,boardLoadSerial=0;
+function boardCanEdit(p){const me=currentPerson();return !!me&&(me.admin||(p?.id==='chairman'&&String(me.id)===boardChairId))}
+function boardStatus(msg=''){boardEl('boardStatus').textContent=msg}
+function boardView(mode){boardEl('boardOverview').hidden=mode!=='overview';boardEl('boardDetail').hidden=mode!=='detail';boardEl('boardEditor').hidden=mode!=='edit';boardEl('boardAdd').hidden=mode!=='overview'||!currentPerson()?.admin;boardEl('rulesOverlay').querySelector('.modal').scrollTop=0;}
+function boardRender(){
+ const host=boardEl('boardGrid');host.replaceChildren();
+ const filter=boardEl('boardFilter').value;
+ const fixedOrder=p=>p.id==='rules'?0:p.id==='chairman'?1:p.pinned?2:3;
+ const list=boardPosts.filter(p=>filter==='all'||p.category===filter).sort((a,b)=>fixedOrder(a)-fixedOrder(b)||String(b.updated_at).localeCompare(String(a.updated_at)));
+ if(!list.length){const empty=document.createElement('div');empty.className='boardEmpty';empty.textContent='Ingen opslag i denne kategori.';host.append(empty);return}
+ list.forEach(p=>{
+  const tile=document.createElement('button');tile.type='button';tile.className='boardTile board-'+p.style;
+  const cat=document.createElement('span');cat.className='boardCategory';cat.textContent=boardCategories[p.category]||'Opslag';
+  const icon=document.createElement('span');icon.className='boardTileIcon';icon.setAttribute('aria-hidden','true');icon.textContent=boardIcons[p.style]||'▤';
+  const title=document.createElement('span');title.className='boardTitle';title.textContent=p.title;
+  const preview=document.createElement('span');preview.className='boardTilePreview';preview.textContent=p.body||'Åbn opslag';
+  const meta=document.createElement('span');meta.className='boardMeta';
+  const pin=document.createElement('span');pin.textContent=p.pinned?'📌 Fastgjort':'Åbn ↗';
+  const like=document.createElement('span');like.textContent='♥ '+boardLikes.filter(l=>l.post_id===p.id).length;meta.append(pin,like);
+  tile.append(cat,icon,title,preview,meta);tile.addEventListener('click',()=>boardOpenDetail(p.id));host.append(tile)
+ });
+}
+async function boardLoad(){
+ const serial=++boardLoadSerial, actor=currentPerson()?.id;
+ if(!actor){boardStatus('Log ind for at se opslagstavlen.');return false}
+ boardStatus('Henter opslag…');
+ try{
+  const [posts,likes]=await Promise.all([supabaseClient.from('ok_board_posts').select('*').order('updated_at',{ascending:false}),supabaseClient.from('ok_board_likes').select('post_id,member_id')]);
+  if(serial!==boardLoadSerial||actor!==currentPerson()?.id)return false;
+  if(posts.error)throw posts.error;if(likes.error)throw likes.error;
+  boardPosts=posts.data||[];boardLikes=likes.data||[];boardRender();boardStatus();return true;
+ }catch(e){if(serial===boardLoadSerial){boardStatus('Kunne ikke hente opslagstavlen. Luk og åbn den igen.');console.error('Board load',e)}return false}
+}
+function boardOpenDetail(id){
+ const p=boardPosts.find(x=>x.id===id);if(!p)return;boardSelected=id;boardStatus();boardView('detail');
+ const paper=boardEl('boardDetailPaper');paper.className='boardDetailPaper board-'+p.style;
+ boardEl('boardDetailCategory').textContent=boardCategories[p.category]||'Opslag';
+ boardEl('boardDetailTitle').textContent=p.title;boardEl('boardDetailBody').textContent=p.body||'Ingen tekst endnu.';
+ boardEl('boardDetailDate').textContent='Opdateret '+new Date(p.updated_at).toLocaleDateString('da-DK');
+ const mine=boardLikes.some(l=>l.post_id===id&&String(l.member_id)===String(currentPerson()?.id));
+ const like=boardEl('boardLike');like.textContent=(mine?'♥ Synes godt om':'♡ Synes godt om')+' · '+boardLikes.filter(l=>l.post_id===id).length;like.setAttribute('aria-pressed',String(mine));
+ boardEl('boardEdit').hidden=!boardCanEdit(p);boardEl('boardDelete').hidden=!currentPerson()?.admin||['rules','chairman'].includes(id);
+}
+function boardOpenEditor(p=null){
+ if(p?!boardCanEdit(p):!currentPerson()?.admin)return;
+ boardEditing=p?.id||null;boardStatus();boardView('edit');
+ const fixed=!!p&&['rules','chairman'].includes(p.id),chairOnly=!currentPerson()?.admin;
+ boardEl('boardEditTitle').value=p?.title||'';boardEl('boardEditCategory').value=p?.category||'news';boardEl('boardEditStyle').value=p?.style||'sticky';
+ boardEl('boardEditBody').value=p?.body||'';boardEl('boardEditPinned').checked=!!p?.pinned;
+ for(const id of ['boardEditTitle','boardEditCategory','boardEditStyle','boardEditPinned'])boardEl(id).disabled=chairOnly||(fixed&&id!=='boardEditPinned');
+ for(const opt of boardEl('boardEditCategory').options)opt.disabled=['rules','chairman'].includes(opt.value)&&opt.value!==p?.category;
+}
+boardEl('rulesBtn').onclick=()=>{
+ if(!currentPerson()){overlays.login.classList.add('open');return}
+ boardPosts=[];boardLikes=[];boardSelected=null;boardEditing=null;boardEl('boardGrid').replaceChildren();boardEl('boardFilter').value='all';boardView('overview');overlays.rules.classList.add('open');boardLoad();
+};
+boardEl('boardFilter').addEventListener('change',boardRender);
+boardEl('boardBack').onclick=()=>{boardStatus();boardView('overview')};
+boardEl('boardAdd').onclick=()=>boardOpenEditor();
+boardEl('boardEdit').onclick=()=>boardOpenEditor(boardPosts.find(x=>x.id===boardSelected));
+boardEl('boardCancel').onclick=()=>{if(boardBusy)return;if(boardEditing)boardOpenDetail(boardEditing);else{boardStatus();boardView('overview')}};
+boardEl('boardForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(boardBusy)return;
+ const existing=boardPosts.find(p=>p.id===boardEditing);
+ if(existing?!boardCanEdit(existing):!currentPerson()?.admin)return;
+ const body=boardEl('boardEditBody').value.trim(),title=boardEl('boardEditTitle').value.trim();
+ if(!title){boardStatus('Skriv en titel.');return}
+ const payload=currentPerson()?.admin?{title,body,category:boardEl('boardEditCategory').value,style:boardEl('boardEditStyle').value,pinned:boardEl('boardEditPinned').checked}:{body};
+ boardBusy=true;boardEl('boardSave').disabled=true;boardStatus('Gemmer…');
+ try{
+  let res=existing?await supabaseClient.from('ok_board_posts').update(payload).eq('id',existing.id).select('id').single():await supabaseClient.from('ok_board_posts').insert(payload).select('id').single();
+  if(res.error)throw res.error;
+  if(await boardLoad()){boardOpenDetail(res.data.id);boardStatus('Opslaget er gemt.')}
+ }catch(err){boardStatus('Opslaget kunne ikke gemmes. Prøv igen.');console.error('Board save',err)}
+ finally{boardBusy=false;boardEl('boardSave').disabled=false}
+});
+boardEl('boardLike').onclick=async()=>{
+ if(boardBusy||!currentPerson()||!boardSelected)return;
+ const id=boardSelected,member_id=currentPerson().id,mine=boardLikes.some(l=>l.post_id===id&&String(l.member_id)===String(member_id));
+ boardBusy=true;boardEl('boardLike').disabled=true;
+ try{
+  const res=mine?await supabaseClient.from('ok_board_likes').delete().eq('post_id',id).eq('member_id',member_id):await supabaseClient.from('ok_board_likes').insert({post_id:id,member_id});
+  if(res.error)throw res.error;
+  if(await boardLoad())if(boardSelected===id&&!boardEl('boardDetail').hidden)boardOpenDetail(id);
+ }catch(e){boardStatus('Kunne ikke ændre like. Prøv igen.')}
+ finally{boardBusy=false;boardEl('boardLike').disabled=false}
+};
+boardEl('boardDelete').onclick=async()=>{
+ const id=boardSelected;if(boardBusy||!currentPerson()?.admin||['rules','chairman'].includes(id)||!confirm('Vil du slette dette opslag?'))return;
+ boardBusy=true;boardEl('boardDelete').disabled=true;
+ try{const res=await supabaseClient.from('ok_board_posts').delete().eq('id',id).select('id').single();if(res.error)throw res.error;if(await boardLoad()){boardSelected=null;boardView('overview');boardStatus('Opslaget er slettet.')}}
+ catch(e){boardStatus('Opslaget kunne ikke slettes.')}
+ finally{boardBusy=false;boardEl('boardDelete').disabled=false}
+};document.querySelector('.closeRules').onclick=()=>overlays.rules.classList.remove('open');
 
 function refreshProfileUI(){
  applyTheme(currentThemeMode(),{save:false});
