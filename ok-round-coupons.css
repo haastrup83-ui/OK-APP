@@ -42,3 +42,37 @@
 /* Place this dialog above the sticky header on iPhone, with safe-area padding. */
 #okRoundCouponsOverlay{position:fixed!important;inset:0!important;z-index:3000!important}
 #okRoundCouponsOverlay.open{padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))!important}
+
+/* v189 — compact coupon rows and an original odds-slip icon */
+.okOddsSlip{display:inline-flex!important;vertical-align:middle;flex:0 0 auto;flex-direction:column;justify-content:center;align-items:center;gap:2px;width:19px;height:24px;padding:2px 3px;border:1.5px solid currentColor;border-radius:2px;box-sizing:border-box;line-height:1;color:inherit;position:relative}
+.okOddsSlip>span{display:block;font:700 5px/1 system-ui,sans-serif;white-space:nowrap;letter-spacing:0}
+.okOddsSlip>i{display:block;width:100%;height:1px;background:currentColor;opacity:.85}
+.okOddsSlip>i:last-child{width:65%;align-self:flex-start}
+#okRoundCouponsBtn .okOddsSlip{width:16px;height:20px;padding:2px;gap:1.5px}
+#okRoundCouponsBtn .okOddsSlip>span{font-size:4.5px}
+#okRoundCouponsOverlay .okCouponTitle{display:flex;align-items:center;gap:8px}
+#okRoundCouponsOverlay .okRoundCouponBalance{margin:8px 0;padding:8px 10px;font-size:13px}
+#okRoundCouponsOverlay .okRoundCouponAdd{display:block;width:100%;min-height:36px;margin:6px 0 8px;padding:7px 10px;font-size:13px}
+#okRoundCouponsOverlay #okRoundCouponsForm[hidden],#okRoundCouponsOverlay .okRoundCouponDetails[hidden],#okRoundCouponsOverlay #okRoundCouponsConfirm[hidden]{display:none!important}
+#okRoundCouponsOverlay #okRoundCouponsForm{margin-bottom:8px}
+#okRoundCouponsOverlay .okRoundCouponImport{padding:8px;gap:4px;margin-bottom:8px}
+#okRoundCouponsOverlay #okRoundCouponsMessage:empty{display:none;min-height:0;margin:0}
+#okRoundCouponsOverlay .okRoundCouponCard{margin:5px 0;padding:0;border-radius:9px;overflow:hidden}
+#okRoundCouponsOverlay .okRoundCouponSummary{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;gap:7px;color:inherit;font:inherit;border:0;background:transparent;box-shadow:none;padding:9px 8px;cursor:pointer;min-height:56px}
+#okRoundCouponsOverlay .okRoundCouponRowValues{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;flex:1;min-width:0}
+#okRoundCouponsOverlay .okRoundCouponRowValue{display:flex;flex-direction:column;gap:3px;min-width:0;white-space:nowrap}
+#okRoundCouponsOverlay .okRoundCouponRowValue .small{font-size:10px;line-height:1.2;white-space:normal}
+#okRoundCouponsOverlay .okRoundCouponRowValue strong{font-size:13px;line-height:1.15;font-variant-numeric:tabular-nums;white-space:normal;overflow-wrap:anywhere}
+#okRoundCouponsOverlay .okRoundCouponBadge{font-size:10px;padding:4px 5px;white-space:nowrap;flex-shrink:0}
+#okRoundCouponsOverlay .okRoundCouponBadge[data-status=cashed]{white-space:normal;text-align:center;max-width:65px}
+#okRoundCouponsOverlay .okRoundCouponChevron{display:block;width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin:0 3px 4px;flex-shrink:0}
+#okRoundCouponsOverlay .okRoundCouponSummary[aria-expanded=true] .okRoundCouponChevron{transform:rotate(225deg);margin-bottom:0}
+#okRoundCouponsOverlay .okRoundCouponDetails{border-top:1px solid #ffffff24;padding:8px;display:flex;flex-direction:column;gap:7px}
+#okRoundCouponsOverlay .okRoundCouponDate{font-size:11px;opacity:.75}
+#okRoundCouponsOverlay .okRoundCouponActions{justify-content:flex-end;gap:5px}
+#okRoundCouponsOverlay .okRoundCouponActions button{flex:0 0 auto;font-size:12px;padding:7px 9px;min-height:36px}
+#okRoundCouponsOverlay .okRoundCouponActions [data-coupon-action=cancelled]{color:#ff9999!important}
+#okRoundCouponsOverlay .okRoundCouponCustom{max-width:240px;align-self:flex-end;width:100%;margin-top:0}
+#okRoundCouponsOverlay .okRoundCouponFixedFoot{display:flex;justify-content:flex-end;gap:6px}
+#okRoundCouponsOverlay .okRoundCouponFixedFoot .btn{width:auto;min-height:40px;padding:7px 11px;font-size:12px}
+@media(max-width:350px){#okRoundCouponsOverlay .okRoundCouponSummary{gap:4px;padding:8px 6px}#okRoundCouponsOverlay .okRoundCouponRowValue strong{font-size:12px}#okRoundCouponsOverlay .okRoundCouponBadge{font-size:9px;padding:3px 4px}}
