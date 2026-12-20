@@ -135,6 +135,9 @@
     actions.append(actionIcon('cancelled','Slet','🗑︎',()=>{if(!busy&&!scanning&&loaded)ask('Slet kuponen og tilbagefør '+money(coupon.stake)+'?',()=>change('cancelled',coupon.id))}));
     const submit=button('Gem udbetaling',()=>{const v=amount(field.value);if(!Number.isFinite(v)||v<0){msg('Indtast faktisk udbetaling i kroner.',true);return}if(!busy&&!scanning&&loaded)ask('Luk kuponen og læg '+money(v)+' til saldoen?',()=>change('cashed',coupon.id,null,null,v))},'btn green');submit.dataset.couponAction='cashed';
     custom.append(elem('span','small','Faktisk udbetaling (inkl. indsats)'),field,submit);line.append(actions);details.append(custom);
+   }else if(['won','lost','cashed'].includes(coupon.status)){
+    const actions=elem('div','okRoundCouponActions okRoundCouponReopenActions');
+    const b=button('↶ Genåbn',()=>{if(!busy&&!scanning&&loaded)ask(Number(coupon.actual_return)>0?'Genåbn kuponen? '+money(coupon.actual_return)+' tilbageføres fra rundens saldo.':'Genåbn kuponen? Saldoen ændres ikke.',()=>change('reopen',coupon.id))},'btn');b.dataset.couponAction='reopen';b.title='Genåbn afsluttet kupon';actions.append(b);line.append(actions);
    }
    host.append(card);
   }
@@ -184,7 +187,7 @@
    // Commit has happened. Reload the existing app balance and totals, not a local arithmetic approximation.
    balance=Number(data.balance);$('okRoundCouponsBalance').textContent=money(balance);
    applyBalance();
-   try{if(!await fetchRows())return;msg(action==='create'?'Kupon gemt. Indsatsen er trukket.':(action==='won'||action==='cashed')?'Udbetalingen er lagt til saldoen.':action==='lost'?'Kuponen er markeret tabt.':'Kuponen er slettet, og indsatsen er tilbageført.')}
+   try{if(!await fetchRows())return;msg(action==='create'?'Kupon gemt. Indsatsen er trukket.':(action==='won'||action==='cashed')?'Udbetalingen er lagt til saldoen.':action==='lost'?'Kuponen er markeret tabt.':action==='reopen'?'Kuponen er genåbnet. Saldoen er opdateret.':'Kuponen er slettet, og indsatsen er tilbageført.')}
    catch(_){loaded=false;msg('Kuponen er gemt, men listen kunne ikke opdateres. Luk og åbn Kuponer igen.',true)}
   }catch(e){
    if(k!==context)return;

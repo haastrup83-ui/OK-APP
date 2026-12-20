@@ -96,3 +96,5 @@
 #okRoundCouponsOverlay .okRoundCouponInlineActions .okRoundCouponIconButton:disabled{opacity:.35}
 @media(min-width:400px){#okRoundCouponsOverlay .okRoundCouponInlineActions .okRoundCouponIconButton{width:39px}#okRoundCouponsOverlay .okRoundCouponRowValue strong{font-size:13px}}
 @media(max-width:350px){#okRoundCouponsOverlay .okRoundCouponInlineActions .okRoundCouponIconButton{width:29px}#okRoundCouponsOverlay .okRoundCouponInlineActions{gap:2px}#okRoundCouponsOverlay .okRoundCouponRowValues{gap:3px}#okRoundCouponsOverlay .okRoundCouponRowValue strong{font-size:11px}}
+
+#okRoundCouponsOverlay .okRoundCouponReopenActions{flex:0 0 auto;align-self:center;margin-left:auto}#okRoundCouponsOverlay .okRoundCouponReopenActions button{font-size:11px;min-height:40px;padding:7px 9px;white-space:nowrap}
