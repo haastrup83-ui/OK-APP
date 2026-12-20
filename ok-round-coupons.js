@@ -122,7 +122,7 @@
     const actions=elem('div','okRoundCouponActions okRoundCouponInlineActions');
     function actionIcon(action,label,symbol,fn){
      const b=button('',fn,'btn okRoundCouponIconButton');b.dataset.couponAction=action;b.title=label;b.setAttribute('aria-label',label);
-     const icon=elem('span','okRoundCouponActionSymbol',symbol);icon.setAttribute('aria-hidden','true');
+     const icon=elem('span','okRoundCouponActionSymbol',symbol);icon.setAttribute('aria-hidden','true');if(action==='cashed')icon.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37a6 6 0 1 1-7.72 7.72M7 6h1v4m8.71 3.88.7.71-2.82 2.82"/></svg>';
      b.append(icon,elem('span','okRoundCouponActionLabel',action==='cashed'?'Luk':label));return b
     }
     for(const [action,label,symbol,description] of [['won','Vundet','✓','Tilføj '+money(coupon.potential_return)+' til rundens saldo?'],['lost','Tabt','✕','Markér kuponen som tabt? Indsatsen er allerede trukket.']]){
@@ -131,7 +131,7 @@
     }
     const custom=elem('div','okRoundCouponCustom');custom.hidden=true;
     const field=elem('input','fieldInput');field.inputMode='decimal';field.placeholder='0,00';field.setAttribute('aria-label','Faktisk udbetaling inklusive indsats');
-    const customBtn=actionIcon('cashed','Luk med beløb','🪙',()=>{setExpanded(true);custom.hidden=!custom.hidden;if(!custom.hidden)field.focus()});actions.append(customBtn);
+    const customBtn=actionIcon('cashed','Luk med beløb','',()=>{setExpanded(true);custom.hidden=!custom.hidden;if(!custom.hidden)field.focus()});actions.append(customBtn);
     actions.append(actionIcon('cancelled','Slet','🗑︎',()=>{if(!busy&&!scanning&&loaded)ask('Slet kuponen og tilbagefør '+money(coupon.stake)+'?',()=>change('cancelled',coupon.id))}));
     const submit=button('Gem udbetaling',()=>{const v=amount(field.value);if(!Number.isFinite(v)||v<0){msg('Indtast faktisk udbetaling i kroner.',true);return}if(!busy&&!scanning&&loaded)ask('Luk kuponen og læg '+money(v)+' til saldoen?',()=>change('cashed',coupon.id,null,null,v))},'btn green');submit.dataset.couponAction='cashed';
     custom.append(elem('span','small','Faktisk udbetaling (inkl. indsats)'),field,submit);line.append(actions);details.append(custom);

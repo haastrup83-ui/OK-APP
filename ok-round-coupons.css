@@ -100,3 +100,6 @@
 #okRoundCouponsOverlay .okRoundCouponReopenActions{flex:0 0 auto;align-self:center;margin-left:auto}#okRoundCouponsOverlay .okRoundCouponReopenActions button{font-size:11px;min-height:40px;padding:7px 9px;white-space:nowrap}
 
 #okRoundCouponsOverlay .okRoundCouponInlineActions [data-coupon-action=cashed] .okRoundCouponActionSymbol{font-size:19px;line-height:19px}
+
+#okRoundCouponsOverlay .okRoundCouponInlineActions [data-coupon-action=cashed] .okRoundCouponActionSymbol{color:#f1d6a5;display:flex;align-items:center;justify-content:center;height:19px;width:21px}
+#okRoundCouponsOverlay .okRoundCouponInlineActions [data-coupon-action=cashed] .okRoundCouponActionSymbol svg{width:21px;height:21px;display:block}
