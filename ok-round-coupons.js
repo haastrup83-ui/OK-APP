@@ -95,11 +95,10 @@
   $('okRoundCouponsImage').disabled=busy||scanning||!loaded||!!uncertainId;
   $('okRoundCouponsStake').disabled=busy||scanning||!!uncertainId;
   $('okRoundCouponsPayout').disabled=busy||scanning||!!uncertainId;
-  $('okRoundCouponsClose').disabled=false;$('okRoundCouponsCloseBottom').disabled=false;
-  $('okRoundCouponsRefresh').disabled=busy||scanning;
+  $('okRoundCouponsClose').disabled=false;
   $('okRoundCouponsAdd').disabled=busy||scanning||!loaded;
   if(active()){round.disabled=writing;$('bufferInput').disabled=writing;$('bankBtn').disabled=writing;$('closeBtn').disabled=writing;}
-  overlay.querySelectorAll('[data-coupon-action]').forEach(x=>x.disabled=busy||scanning||!loaded);
+  overlay.querySelectorAll('[data-coupon-action]').forEach(x=>x.disabled=busy||scanning||!loaded||x.dataset.noPayout==='true');
  }
  function showList(){
   const host=$('okRoundCouponsList');host.replaceChildren();
@@ -107,28 +106,35 @@
   const visible=rows.filter(c=>c.status!=='cancelled');++countEpoch;countKey=key();displayCount(visible.filter(c=>c.status==='pending').length);
   if(!visible.length)host.append(elem('p','sub','Ingen kuponer i denne runde.'));
   for(const coupon of visible){
-   const card=elem('article','okRoundCouponCard'),head=elem('button','okRoundCouponSummary');
+   const card=elem('article','okRoundCouponCard'),line=elem('div','okRoundCouponLine'),head=elem('button','okRoundCouponSummary');
    head.type='button';
    const details=elem('div','okRoundCouponDetails');
    const badge=elem('span','okRoundCouponBadge',statuses[coupon.status]||coupon.status);badge.dataset.status=coupon.status;
    const values=elem('span','okRoundCouponRowValues');
    for(const [label,value] of [['Indsats',coupon.stake],coupon.status==='pending'?['Mulig udbetaling',coupon.potential_return]:['Udbetaling',coupon.actual_return]]){const box=elem('span','okRoundCouponRowValue');box.append(elem('span','small',label),elem('strong','',value==null?'–':money(value)));values.append(box)}
    const arrow=elem('span','okRoundCouponChevron');arrow.setAttribute('aria-hidden','true');
-   head.append(values,badge,arrow);
+   const meta=elem('span','okRoundCouponMeta');meta.append(badge,arrow);head.append(meta,values);
    const id=String(coupon.id),setExpanded=show=>{details.hidden=!show;head.setAttribute('aria-expanded',String(show));if(show)expanded.add(id);else expanded.delete(id)};
    head.onclick=()=>setExpanded(details.hidden);
    details.append(elem('div','okRoundCouponDate',new Date(coupon.created_at).toLocaleDateString('da-DK',{day:'numeric',month:'short'})+' · '+new Date(coupon.created_at).toLocaleTimeString('da-DK',{hour:'2-digit',minute:'2-digit'})));
-   card.append(head,details);setExpanded(expanded.has(id));
+   line.append(head);card.append(line,details);setExpanded(expanded.has(id));
    if(coupon.status==='pending'){
-    const actions=elem('div','okRoundCouponActions');
-    for(const [action,label,cls,description] of [['won','Vundet','btn','Tilføj '+money(coupon.potential_return)+' til rundens saldo?'],['lost','Tabt','btn','Markér kuponen som tabt? Indsatsen er allerede trukket.'],['cancelled','Slet','btn','Slet kuponen og tilbagefør '+money(coupon.stake)+'?']]){
-     if(action==='won'&&coupon.potential_return==null)continue;const b=button(label,()=>{if(!busy&&!scanning&&loaded)ask(description,()=>change(action,coupon.id))},cls);b.dataset.couponAction=action;actions.append(b);
+    const actions=elem('div','okRoundCouponActions okRoundCouponInlineActions');
+    function actionIcon(action,label,symbol,fn){
+     const b=button('',fn,'btn okRoundCouponIconButton');b.dataset.couponAction=action;b.title=label;b.setAttribute('aria-label',label);
+     const icon=elem('span','okRoundCouponActionSymbol',symbol);icon.setAttribute('aria-hidden','true');
+     b.append(icon,elem('span','okRoundCouponActionLabel',action==='cashed'?'Luk':label));return b
+    }
+    for(const [action,label,symbol,description] of [['won','Vundet','✓','Tilføj '+money(coupon.potential_return)+' til rundens saldo?'],['lost','Tabt','✕','Markér kuponen som tabt? Indsatsen er allerede trukket.']]){
+     const b=actionIcon(action,label,symbol,()=>{if(!busy&&!scanning&&loaded)ask(description,()=>change(action,coupon.id))});
+     if(action==='won'&&coupon.potential_return==null){b.dataset.noPayout='true';b.title='Ingen mulig udbetaling – brug Luk med beløb'}actions.append(b);
     }
     const custom=elem('div','okRoundCouponCustom');custom.hidden=true;
     const field=elem('input','fieldInput');field.inputMode='decimal';field.placeholder='0,00';field.setAttribute('aria-label','Faktisk udbetaling inklusive indsats');
-    const customBtn=button('Luk med beløb',()=>{custom.hidden=!custom.hidden;if(!custom.hidden)field.focus()});customBtn.dataset.couponAction='cashed';actions.append(customBtn);
+    const customBtn=actionIcon('cashed','Luk med beløb','kr.',()=>{setExpanded(true);custom.hidden=!custom.hidden;if(!custom.hidden)field.focus()});actions.append(customBtn);
+    actions.append(actionIcon('cancelled','Slet','🗑︎',()=>{if(!busy&&!scanning&&loaded)ask('Slet kuponen og tilbagefør '+money(coupon.stake)+'?',()=>change('cancelled',coupon.id))}));
     const submit=button('Gem udbetaling',()=>{const v=amount(field.value);if(!Number.isFinite(v)||v<0){msg('Indtast faktisk udbetaling i kroner.',true);return}if(!busy&&!scanning&&loaded)ask('Luk kuponen og læg '+money(v)+' til saldoen?',()=>change('cashed',coupon.id,null,null,v))},'btn green');submit.dataset.couponAction='cashed';
-    custom.append(elem('span','small','Faktisk udbetaling (inkl. indsats)'),field,submit);details.append(actions,custom);
+    custom.append(elem('span','small','Faktisk udbetaling (inkl. indsats)'),field,submit);line.append(actions);details.append(custom);
    }
    host.append(card);
   }
@@ -179,12 +185,12 @@
    balance=Number(data.balance);$('okRoundCouponsBalance').textContent=money(balance);
    applyBalance();
    try{if(!await fetchRows())return;msg(action==='create'?'Kupon gemt. Indsatsen er trukket.':(action==='won'||action==='cashed')?'Udbetalingen er lagt til saldoen.':action==='lost'?'Kuponen er markeret tabt.':'Kuponen er slettet, og indsatsen er tilbageført.')}
-   catch(_){loaded=false;msg('Kuponen er gemt, men listen kunne ikke opdateres. Tryk Opdater kuponer.',true)}
+   catch(_){loaded=false;msg('Kuponen er gemt, men listen kunne ikke opdateres. Luk og åbn Kuponer igen.',true)}
   }catch(e){
    if(k!==context)return;
    if(action==='create'&&(!e.code||!/^\w{5}$/.test(e.code)))uncertainId=id;
    msg(e.message||'Kunne ikke gemme kuponen.',true);
-   try{if(await fetchRows()&&action==='create'&&rows.some(r=>r.id===id)){clearDraft();showForm(false);msg('Kuponen er gemt.')}else if(action==='create'&&uncertainId)msg('Gemning blev ikke bekræftet. Prøv igen med samme kupon.',true)}catch(_){loaded=false;msg('Gemning kunne ikke kontrolleres. Tryk Opdater kuponer.',true)}
+   try{if(await fetchRows()&&action==='create'&&rows.some(r=>r.id===id)){clearDraft();showForm(false);msg('Kuponen er gemt.')}else if(action==='create'&&uncertainId)msg('Gemning blev ikke bekræftet. Prøv igen med samme kupon.',true)}catch(_){loaded=false;msg('Gemning kunne ikke kontrolleres. Luk og åbn Kuponer igen.',true)}
   }finally{busy=false;writing=false;controls();refreshCount();if(isOpen())consumeShare();else if(sharedText)sync()}
  }
  function submitCoupon(e){
@@ -201,9 +207,8 @@
  $('okRoundCouponsImage').onchange=e=>{const file=e.target.files?.[0];if(file){clearConfirm();$('okRoundCouponsStake').value='';$('okRoundCouponsPayout').value='';draftId=null;scan(file)}e.target.value=''};
  function onReturn(){receiveShare();if(sharedText)sync();else if(isOpen()&&!busy&&!loaded)refresh()}
  window.addEventListener('hashchange',onReturn);window.addEventListener('pageshow',onReturn);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')onReturn()});
- $('okRoundCouponsRefresh').onclick=refresh;
  $('okRoundCouponsAdd').onclick=()=>{showForm($('okRoundCouponsForm').hidden);clearConfirm()};
- gate.onclick=()=>open();$('okRoundCouponsClose').onclick=close;$('okRoundCouponsCloseBottom').onclick=close;
+ gate.onclick=()=>open();$('okRoundCouponsClose').onclick=close;
  overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
  // Stop round closure before any existing multi-write close procedure begins.
  async function canClose(){
