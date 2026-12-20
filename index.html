@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="oddset-app-version" content="167">
+<meta name="oddset-app-version" content="168">
 <meta name="theme-color" content="#073927">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2739,6 +2739,42 @@ background-color:#b98649;background-image:radial-gradient(ellipse at 32% 28%,#4c
 #rulesOverlay .boardBottomRow .boardUpdatesKeyring{grid-column:auto;flex:0 0 52px;width:52px;min-width:44px;height:60px;padding:0!important;align-self:center;justify-self:auto;justify-content:center;transform:rotate(7deg)}
 #rulesOverlay .boardKeyTag{display:none!important}
 </style>
+<style>
+/* v168: different paper formats for the chairman and guide overviews. */
+#rulesOverlay .boardCategoryItems[data-category="chairman"],#rulesOverlay .boardCategoryItems[data-category="guides"]{gap:14px;padding:7px 4px 12px}
+#rulesOverlay .boardCategoryItems[data-category="chairman"] .boardListItem{
+ position:relative;isolation:isolate;min-height:132px;padding:19px 13px 15px!important;align-items:flex-start;gap:12px;border:1px solid #d5be64!important;border-radius:4px 4px 9px 3px!important;
+ background:repeating-linear-gradient(0deg,#9473280b 0 1px,transparent 1px 5px),linear-gradient(112deg,#fff3ad 0%,#ffe783 65%,#f3d16a 100%)!important;
+ color:#263642!important;box-shadow:2px 3px 0 #b88e4e,4px 7px 10px #0005!important;
+}
+#rulesOverlay .boardCategoryItems[data-category="chairman"] .boardListItem:before{content:'';position:absolute;top:-7px;left:calc(50% - 25px);width:50px;height:13px;border-radius:1px;transform:rotate(-5deg);background:linear-gradient(90deg,#d9ca9299,#fff3c9df,#d9ca9299);box-shadow:0 1px 2px #5b492733}
+#rulesOverlay .boardCategoryItems[data-category="chairman"] .boardListItem[data-pinned="true"]:before{left:calc(50% - 7px);top:-5px;width:13px;height:13px;background:radial-gradient(circle at 30% 25%,#ffb09d,#d53020 49%,#8d1c10 90%);border-radius:50%;box-shadow:2px 3px 3px #71413077;transform:none}
+#rulesOverlay .boardCategoryItems[data-category="chairman"] .boardListIcon{font-family:Georgia,serif;color:#3e6070;background:#ffffff4d;border:1px solid #bba55c66;border-radius:50%;display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;font-size:23px;margin-top:1px}
+#rulesOverlay .boardCategoryItems[data-category="chairman"] .boardListContent{gap:7px;min-width:0}
+#rulesOverlay .boardCategoryItems[data-category="chairman"] .boardListTitle{font-size:clamp(17px,5vw,22px);font-weight:850;line-height:1.15;letter-spacing:-.025em}
+#rulesOverlay .boardCategoryItems[data-category="chairman"] .boardListPreview{font-size:13px;line-height:1.46;white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;opacity:.94;overflow-wrap:anywhere}
+#rulesOverlay .boardCategoryItems[data-category="chairman"] .boardListMeta{font-size:11px;font-weight:650;opacity:.75;padding-top:4px;border-top:1px solid #8e783c44}
+#rulesOverlay .boardCategoryItems[data-category="chairman"] .boardListChevron{align-self:center;color:#4f5260;font-weight:700}
+#rulesOverlay .boardCategoryItems[data-category="guides"] .boardListItem{
+ position:relative;min-height:112px;padding:10px 12px 10px 9px!important;gap:12px;align-items:center;color:#1c3e58!important;
+ background:linear-gradient(112deg,#f9f7ef,#fffdf7 72%,#eeebe1)!important;
+ border:1px solid #c7d0d5!important;border-left:4px solid #1f4d70!important;border-radius:4px 9px 9px 4px!important;box-shadow:2px 3px 0 #7791a3,3px 6px 0 #1c3f5b,4px 8px 10px #0006!important;
+}
+#rulesOverlay .boardCategoryItems[data-category="guides"] .boardListIcon{
+ position:relative;display:grid;place-items:center;box-sizing:border-box;flex:0 0 60px;width:60px;height:82px;padding-bottom:7px;border-radius:3px 6px 6px 3px;border:1px solid #b2c0c6;border-left:5px solid #214d70;background:linear-gradient(152deg,#e7eef1 0%,#fafbf5 72%,#d1e0e6 72%,#d1e0e6 78%,#f8f8f2 78%,#f8f8f2 83%,#214d70 83%);box-shadow:2px 3px 0 #758eaa,3px 5px 5px #1e324840;transform:rotate(-3deg)
+}
+#rulesOverlay .boardCategoryItems[data-category="guides"] .boardListItem[data-guide-kind="theme"] .boardListIcon{border-left-color:#356a51;background:linear-gradient(152deg,#e5edda,#fffaf0 72%,#a7c3af 72%,#a7c3af 78%,#fffaf0 78%,#fffaf0 83%,#356a51 83%)}
+#rulesOverlay .boardCategoryItems[data-category="guides"] .boardListItem[data-guide-kind="ranking"] .boardListIcon{border-left-color:#926f29;background:linear-gradient(152deg,#f5e8bd,#fffdf5 72%,#dac18b 72%,#dac18b 78%,#fffdf5 78%,#fffdf5 83%,#926f29 83%)}
+#rulesOverlay .boardCategoryItems[data-category="guides"] .boardGuideSymbol{font-size:25px;filter:drop-shadow(0 1px 1px #0002)}
+#rulesOverlay .boardCategoryItems[data-category="guides"] .boardListContent{gap:5px;min-width:0}
+#rulesOverlay .boardCategoryItems[data-category="guides"] .boardListTitle{font-size:clamp(15px,4.4vw,19px);font-weight:850;letter-spacing:-.015em;line-height:1.2}
+#rulesOverlay .boardCategoryItems[data-category="guides"] .boardListPreview{font-size:12px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;overflow-wrap:anywhere}
+#rulesOverlay .boardCategoryItems[data-category="guides"] .boardListMeta{font-size:10px;font-weight:650;opacity:.75}
+#rulesOverlay .boardCategoryItems[data-category="guides"] .boardListChevron{display:grid;place-items:center;width:25px;height:25px;border:1px solid #b4c6cf;border-radius:50%;font-size:21px;color:#214d70;line-height:1;flex:0 0 25px;font-weight:700}
+#rulesOverlay .boardCategoryItems[data-category="chairman"] .boardListItem:focus-visible,#rulesOverlay .boardCategoryItems[data-category="guides"] .boardListItem:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#rulesOverlay .boardCategoryItems[data-category="chairman"] .boardListItem:active,#rulesOverlay .boardCategoryItems[data-category="guides"] .boardListItem:active{transform:translateY(1px)}
+@media(max-width:360px){#rulesOverlay .boardCategoryItems[data-category="guides"] .boardListIcon{width:50px;flex-basis:50px;height:69px}#rulesOverlay .boardCategoryItems[data-category="guides"] .boardListItem{gap:8px;padding-right:8px!important}#rulesOverlay .boardCategoryItems[data-category="chairman"] .boardListItem{gap:8px}}
+</style>
 </head>
 <body>
 <div class="snowfall" aria-hidden="true">
@@ -4001,6 +4037,7 @@ function boardClose(){
 }
 // Add a new entry at the beginning of this changelog whenever a new app version is published.
 const boardAppReleases=[
+ {version:'168',title:'Nye oversigter på tavlen',items:['Nyt fra formanden præsenteres som gule noter, og guides vises som små illustrative brochurer med et bedre tekstoverblik.']},
  {version:'167',title:'Mere kompakt opslagstavle',items:['Nøgleringen står nu alene ved ROFUS-kortet, og tavlens illustrationer tilpasses skærmens højde.']},
  {version:'166',title:'App-opdateringer',items:['Ny computer-nøglering på opslagstavlen med versionshistorik.']},
  {version:'165',title:'Visitkort på tavlen',items:['ROFUS og StopSpillet har fået et kontaktkort med klikbare telefonnumre og links.','OK Klubbens visitkort er nu dekorativt uden en underside.']},
@@ -4052,7 +4089,7 @@ function boardCategoryRows(category){
  return boardPosts.filter(p=>p.category===category||(category==='fun'&&p.category==='news')).sort((a,b)=>Number(b.pinned)-Number(a.pinned)||String(b.updated_at).localeCompare(String(a.updated_at)));
 }
 function boardRenderCategory(){
- const host=boardEl('boardCategoryItems');host.replaceChildren();
+ const host=boardEl('boardCategoryItems');host.replaceChildren();host.dataset.category=boardCategory||'';
  if(boardCategory==='rules'){
   const rules=boardPosts.find(p=>p.id==='rules'&&p.category==='rules');
   if(rules){boardOpenDetail(rules.id);return}
@@ -4062,7 +4099,15 @@ function boardRenderCategory(){
  if(!rows.length){const empty=document.createElement('div');empty.className='boardListEmpty';empty.textContent=boardDataReady?(currentPerson()?.admin?'Ingen opslag endnu. Tryk på + for at tilføje et.':'Ingen opslag endnu.'):'Henter opslag…';host.append(empty);return}
  rows.forEach(p=>{
   const btn=document.createElement('button');btn.type='button';btn.className='boardListItem';btn.setAttribute('aria-label','Åbn '+p.title);
-  const icon=document.createElement('span');icon.className='boardListIcon';icon.setAttribute('aria-hidden','true');icon.textContent=p.pinned?'📌':boardArtTemplates[boardCategory]?.[2]||'▤';
+  if(p.pinned)btn.dataset.pinned='true';
+  const icon=document.createElement('span');icon.className='boardListIcon';icon.setAttribute('aria-hidden','true');
+  if(boardCategory==='guides'){
+   const t=String(p.title||'').toLocaleLowerCase('da-DK');
+   const kind=/tema|farve/.test(t)?'theme':/notifikation|push|besked/.test(t)?'notification':/rangering|favorit|afstemning/.test(t)?'ranking':'general';
+   btn.dataset.guideKind=kind;
+   const symbol=document.createElement('span');symbol.className='boardGuideSymbol';symbol.textContent={theme:'🎨',notification:'🔔',ranking:'📊',general:'📖'}[kind];icon.append(symbol);
+  }else if(boardCategory==='chairman')icon.textContent='✎';
+  else icon.textContent=p.pinned?'📌':boardArtTemplates[boardCategory]?.[2]||'▤';
   const content=document.createElement('span');content.className='boardListContent';
   const title=document.createElement('span');title.className='boardListTitle';title.textContent=p.title;
   const preview=document.createElement('span');preview.className='boardListPreview';preview.textContent=boardPlainPreview(p.body)||'Ingen tekst endnu.';
