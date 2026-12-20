@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="oddset-app-version" content="164">
+<meta name="oddset-app-version" content="165">
 <meta name="theme-color" content="#073927">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2680,6 +2680,25 @@ background-color:#b98649;background-image:radial-gradient(ellipse at 32% 28%,#4c
 #rulesOverlay .boardDetailPaper.board-folder{background:#fffdf5!important;color:#214d70!important;border:0!important;box-shadow:none!important}
 </style>
 <style>#rulesOverlay .boardNotifyAgain{flex:1 0 100%;min-height:44px}#rulesOverlay #boardNotifyChoice[hidden],#rulesOverlay #boardNotifyAgain[hidden]{display:none!important}</style>
+<style>
+/* The club business card is artwork only. ROFUS is a compact, real-text contact card. */
+#rulesOverlay .boardStaticCard{cursor:default!important;touch-action:pan-y}
+#rulesOverlay .boardStaticCard:active{transform:none!important}
+#rulesOverlay .boardRofusCard{grid-column:1/-1;justify-self:center;align-self:start;position:relative;box-sizing:border-box;width:min(100%,390px);min-width:0;display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.35fr);gap:8px 10px;padding:12px 10px 8px;background:linear-gradient(112deg,#f8f6f0,#fff 60%,#f2efe9);color:#152b40!important;border:1px solid #d5ccba;border-radius:4px;box-shadow:2px 4px 0 #c6bda8,4px 7px 8px #3e210e75;transform:rotate(-1.1deg);font-family:system-ui,-apple-system,sans-serif;line-height:1.2}
+#rulesOverlay .boardRofusCard:before{content:'';position:absolute;top:-7px;left:46%;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 32% 26%,#ffb8a2,#d82c20 50%,#8d1c10 90%);box-shadow:2px 3px 4px #38200da0}
+#rulesOverlay .boardRofusBrand{align-self:center;display:flex;flex-direction:column;gap:3px;padding-right:6px;border-right:1px solid #d5ccba}
+#rulesOverlay .boardRofusBrand strong{font-size:clamp(21px,6.6vw,33px);font-weight:900;letter-spacing:-.07em;line-height:1;color:#163146}
+#rulesOverlay .boardRofusBrand strong span{color:#cb6240}
+#rulesOverlay .boardRofusBrand small{font-size:9px;color:#465764;overflow-wrap:anywhere}
+#rulesOverlay .boardRofusInfo{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px}
+#rulesOverlay .boardRofusInfo>strong{font-size:13px;font-weight:850;color:#163146}
+#rulesOverlay .boardRofusLinks{display:flex;flex-wrap:wrap;column-gap:9px;row-gap:2px;align-items:center;font-size:12px;font-weight:800}
+#rulesOverlay .boardRofusInfo small{font-size:10px;color:#465764}
+#rulesOverlay .boardRofusCard a{color:#193d55!important;text-decoration:underline!important;text-underline-offset:2px;white-space:nowrap;line-height:1.5}
+#rulesOverlay .boardRofusHelp{grid-column:1/-1;border-top:1px solid #d5ccba;padding-top:5px;font-size:10px;line-height:1.45;color:#465764}
+#rulesOverlay .boardRofusHelp a{font-weight:800}
+@media(min-width:650px){#rulesOverlay .boardRofusCard{width:min(100%,370px)}}
+</style>
 </head>
 <body>
 <div class="snowfall" aria-hidden="true">
@@ -3928,12 +3947,15 @@ function boardClose(){
 function boardRender(){
  const host=boardEl('boardGrid');host.replaceChildren();
  for(const [category,[name,style,icon]] of Object.entries(boardArtTemplates)){
-  const tile=document.createElement('button');tile.type='button';tile.className='boardTile board-'+style+' board-photo-art';tile.dataset.boardCategory=category;tile.dataset.art=category;tile.title=name;tile.setAttribute('aria-label','Åbn '+boardCategories[category]);
+  const staticCard=category==='contacts',tile=document.createElement(staticCard?'div':'button');if(!staticCard)tile.type='button';tile.className='boardTile board-'+style+' board-photo-art'+(staticCard?' boardStaticCard':'');tile.dataset.boardCategory=category;tile.dataset.art=category;tile.title=name;tile.setAttribute('aria-label',staticCard?'OK Klubben – klubbens kontaktkort':'Åbn '+boardCategories[category]);if(staticCard)tile.setAttribute('role','img');
   const artwork=document.createElement('span');artwork.className='boardArtVisual';artwork.setAttribute('aria-hidden','true');
   const label=document.createElement('span');label.className='boardArtText';label.textContent=name;artwork.append(label);tile.append(artwork);
   if(category==='rules'){const n=Number(dbSeason?.season_number);if(n&&n!==4){const season=document.createElement('span');season.className='boardArtSeason';season.textContent='SÆSON '+n;tile.append(season)}}
-  tile.addEventListener('click',()=>boardOpenCategory(category));host.append(tile)
+  if(!staticCard)tile.addEventListener('click',()=>boardOpenCategory(category));host.append(tile)
  }
+ const rofus=document.createElement('aside');rofus.className='boardRofusCard';rofus.setAttribute('aria-label','ROFUS og hjælp til spilproblemer');
+ rofus.innerHTML='<div class="boardRofusBrand"><strong>ROFUS<span>.</span></strong><small>Spillemyndigheden</small></div><div class="boardRofusInfo"><strong>Tag en pause fra spil</strong><div class="boardRofusLinks"><a href="https://rofus.nu/" target="_blank" rel="noopener noreferrer">rofus.nu ↗</a><a href="tel:+4572386020">72 38 60 20</a></div><small>Man–tors 9–15 · fre 9–14</small></div><div class="boardRofusHelp">Brug for rådgivning? <a href="https://www.stopspillet.dk/" target="_blank" rel="noopener noreferrer">StopSpillet</a> · <a href="tel:+4570222825">70 22 28 25</a></div>';
+ host.append(rofus);
  boardSizeArt();requestAnimationFrame(boardSizeArt);
 }
 function boardCategoryRows(category){
@@ -3960,7 +3982,7 @@ function boardRenderCategory(){
  });
 }
 function boardOpenCategory(category){
- if(!Object.prototype.hasOwnProperty.call(boardArtTemplates,category))return;
+ if(category==='contacts'||!Object.prototype.hasOwnProperty.call(boardArtTemplates,category))return;
  boardCategory=category;boardSelected=null;boardEditing=null;boardStatus();boardView('category');boardRenderCategory();
 }
 async function boardLoad(){
