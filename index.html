@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="oddset-app-version" content="157">
+<meta name="oddset-app-version" content="158">
 <meta name="theme-color" content="#073927">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2577,6 +2577,38 @@ background-color:#b98649;background-image:radial-gradient(ellipse at 32% 28%,#4c
 @media(max-width:360px){#rulesOverlay{padding-left:6px!important;padding-right:6px!important}#rulesOverlay .boardModal{padding:8px!important}.boardGrid{padding:12px 8px;gap:12px 9px}#rulesOverlay .boardTile .boardTitle{font-size:14px!important}}
 </style>
 <link rel="stylesheet" href="./ok-board-art.css?v=157">
+<style>
+/* v158: stable paper dimensions on iOS, full-height board and one contextual close button */
+#rulesOverlay{padding: max(6px,env(safe-area-inset-top)) 6px max(6px,env(safe-area-inset-bottom))!important}
+#rulesOverlay .boardModal{
+ display:flex!important;flex-direction:column!important;
+ width:min(660px,100%)!important;max-width:660px!important;
+ height:calc(100vh - 16px)!important;
+ height:calc(100dvh - max(14px,env(safe-area-inset-top) + env(safe-area-inset-bottom) + 10px))!important;
+ max-height:calc(100vh - 16px)!important;
+ max-height:calc(100dvh - max(14px,env(safe-area-inset-top) + env(safe-area-inset-bottom) + 10px))!important;
+ padding:10px!important;overflow:hidden!important;
+}
+#rulesOverlay .boardHead,#rulesOverlay #boardStatus{flex:0 0 auto}
+#rulesOverlay #boardOverview{display:flex;flex-direction:column;flex:1;min-height:0;gap:0}
+#rulesOverlay #boardOverview[hidden],#rulesOverlay #boardDetail[hidden],#rulesOverlay #boardEditor[hidden]{display:none!important}
+#rulesOverlay #boardOverview .boardFilter{flex:0 0 auto}
+#rulesOverlay .boardGrid{flex:1;min-height:0;overflow:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;grid-auto-rows:max-content;align-content:start!important;align-items:center!important}
+#rulesOverlay .boardGrid[data-layout="classic"]{align-content:space-evenly!important}
+#rulesOverlay #boardDetail,#rulesOverlay #boardEditor{flex:1;min-height:0;overflow-y:auto!important;overscroll-behavior:contain;padding:2px 2px 12px}
+#rulesOverlay .boardTile.board-photo-art{min-height:90px!important;display:block!important;box-sizing:border-box!important;flex:none!important;}
+#rulesOverlay .boardTile.board-photo-art .boardArtVisual{display:block!important;position:relative!important;width:100%!important;min-height:90px!important;height:100%!important;box-sizing:border-box!important;}
+#rulesOverlay .boardTile.board-photo-art[data-art="rules"]{height:clamp(125px,48vw,249px)!important}
+#rulesOverlay .boardTile.board-photo-art[data-art="chairman"]{height:clamp(105px,40vw,215px)!important}
+#rulesOverlay .boardTile.board-photo-art[data-art="minutes"]{height:clamp(105px,39vw,207px)!important}
+#rulesOverlay .boardTile.board-photo-art[data-art="guides"]{height:clamp(135px,49vw,260px)!important}
+#rulesOverlay .boardTile.board-photo-art[data-art="contacts"]{height:clamp(90px,31vw,175px)!important}
+#rulesOverlay .boardTile.board-photo-art[data-art="fun"]{height:clamp(90px,27vw,140px)!important}
+#rulesOverlay .boardTile.board-photo-art .boardArtText{font-size:0!important}
+#rulesOverlay .boardDetailActions{padding-bottom:10px}
+#rulesOverlay .boardHeadActions .closeRules{font-size:24px!important}
+@media(min-width:650px){#rulesOverlay .boardModal{height:min(860px,calc(100dvh - 22px))!important;max-height:calc(100dvh - 22px)!important}}
+</style>
 </head>
 <body>
 <div class="snowfall" aria-hidden="true">
@@ -2749,8 +2781,8 @@ background-color:#b98649;background-image:radial-gradient(ellipse at 32% 28%,#4c
  <div class="boardHead"><div><h3 id="boardTitle">Opslagstavle</h3><div class="sub" id="rulesSeasonInfo">Klubben</div></div><div class="boardHeadActions"><button id="boardAdd" type="button" class="btn green" hidden aria-label="Opret opslag">＋</button><button type="button" class="btn closeRules" aria-label="Luk opslagstavle">×</button></div></div>
  <div id="boardStatus" class="boardStatus" role="status" aria-live="polite"></div>
  <div id="boardOverview"><div class="boardFilter"><label for="boardFilter">Vis</label><select class="fieldInput" id="boardFilter"><option value="all">Alle opslag</option><option value="rules">Regler</option><option value="chairman">Nyt fra formanden</option><option value="minutes">Referater</option><option value="guides">Guides</option><option value="contacts">Kontakt</option><option value="news">Nyheder</option><option value="fun">Sjov</option></select></div><div id="boardGrid" class="boardGrid"></div></div>
- <section id="boardDetail" hidden><button type="button" class="btn boardBack" id="boardBack">‹ Tilbage til tavlen</button><article id="boardDetailPaper" class="boardDetailPaper"><div id="boardDetailCategory" class="boardDetailCategory"></div><h3 id="boardDetailTitle"></h3><div id="boardDetailBody" class="boardDetailBody"></div><div id="boardDetailDate" class="boardDate"></div></article><div class="boardDetailActions"><button type="button" id="boardLike" class="btn"></button><button type="button" id="boardEdit" class="btn green" hidden>Rediger</button><button type="button" id="boardDelete" class="btn" hidden>Slet</button></div></section>
- <section id="boardEditor" hidden><button type="button" class="btn boardBack" id="boardCancel">‹ Annuller</button><form id="boardForm" class="boardForm"><label for="boardEditTitle">Titel</label><input id="boardEditTitle" class="fieldInput" maxlength="90" required><label for="boardEditCategory">Kategori</label><select id="boardEditCategory" class="fieldInput"><option value="rules">Regler</option><option value="chairman">Nyt fra formanden</option><option value="minutes">Referat</option><option value="guides">Guide</option><option value="contacts">Kontakt</option><option value="news">Nyhed</option><option value="fun">Sjov</option></select><label for="boardEditStyle">Papirtype</label><select id="boardEditStyle" class="fieldInput"><option value="sticky">Post-it</option><option value="book">Brochure</option><option value="paper">Notatpapir</option><option value="folder">Guidefolder</option><option value="card">Visitkort</option><option value="news">Avisudklip</option></select><label for="boardEditBody">Tekst</label><textarea class="fieldInput" id="boardEditBody" rows="9" maxlength="12000"></textarea><label class="boardCheck"><input id="boardEditPinned" type="checkbox"> Fastgør øverst</label><button id="boardSave" type="submit" class="btn green">Gem opslag</button></form></section>
+ <section id="boardDetail" hidden><article id="boardDetailPaper" class="boardDetailPaper"><div id="boardDetailCategory" class="boardDetailCategory"></div><h3 id="boardDetailTitle"></h3><div id="boardDetailBody" class="boardDetailBody"></div><div id="boardDetailDate" class="boardDate"></div></article><div class="boardDetailActions"><button type="button" id="boardLike" class="btn"></button><button type="button" id="boardEdit" class="btn green" hidden>Rediger</button><button type="button" id="boardDelete" class="btn" hidden>Slet</button></div></section>
+ <section id="boardEditor" hidden><form id="boardForm" class="boardForm"><label for="boardEditTitle">Titel</label><input id="boardEditTitle" class="fieldInput" maxlength="90" required><label for="boardEditCategory">Kategori</label><select id="boardEditCategory" class="fieldInput"><option value="rules">Regler</option><option value="chairman">Nyt fra formanden</option><option value="minutes">Referat</option><option value="guides">Guide</option><option value="contacts">Kontakt</option><option value="news">Nyhed</option><option value="fun">Sjov</option></select><label for="boardEditStyle">Papirtype</label><select id="boardEditStyle" class="fieldInput"><option value="sticky">Post-it</option><option value="book">Brochure</option><option value="paper">Notatpapir</option><option value="folder">Guidefolder</option><option value="card">Visitkort</option><option value="news">Avisudklip</option></select><label for="boardEditBody">Tekst</label><textarea class="fieldInput" id="boardEditBody" rows="9" maxlength="12000"></textarea><label class="boardCheck"><input id="boardEditPinned" type="checkbox"> Fastgør øverst</label><button id="boardSave" type="submit" class="btn green">Gem opslag</button></form></section>
  </div></div>
 
 <div id="bankOverlay" class="overlay"><div class="modal"><h3>Bank penge</h3><div class="sub">Vælg hvor meget der skal bankes fra rundens saldo og fra buffer.</div><div class="confirmValue"><div class="summaryLine"><span>Tilgængelig rundesaldo</span><strong id="bankAvailRound">0 kr.</strong></div><div class="summaryLine"><span>Tilgængelig buffer</span><strong id="bankAvailBuffer">0 kr.</strong></div><label class="small" for="bankFromRound" style="display:block;margin-top:12px">Fra rundens saldo</label><div class="bigInput"><input id="bankFromRound" type="number" min="0" step="0.01" inputmode="decimal" value="0"><span>kr.</span></div><label class="small" for="bankFromBuffer" style="display:block;margin-top:10px">Fra buffer</label><div class="bigInput"><input id="bankFromBuffer" type="number" min="0" step="0.01" inputmode="decimal" value="0"><span>kr.</span></div><div class="summaryLine" style="margin-top:8px"><span>Bankes i alt</span><strong id="bankTotal">0 kr.</strong></div><div id="bankError" class="error"></div><div class="hint" style="margin-top:10px">Efter bekræftelse forsøger mockuppen at åbne MobilePay-appen. Selve betalingen kontrolleres ikke af mockuppen.</div></div><div class="modalActions"><button class="btn cancelBank">Annuller</button><button class="btn green confirmBank">Bekræft bankning</button></div></div></div>
@@ -3783,15 +3815,19 @@ const boardChairId='14688114-a8b6-4647-8fbe-540901c4290f';
 const boardCategories={rules:'Regler',chairman:'Formanden',minutes:'Referater',guides:'Guides',contacts:'Kontakt',news:'Nyheder',fun:'Sjov'};
 const boardIcons={book:'⚽',sticky:'✎',paper:'☑',folder:'📱',card:'⚽',news:'📰'};
 const boardArtTemplates={rules:['Klubbens regler','book'],chairman:['Nyt fra formanden','sticky'],minutes:['Referater','paper'],guides:['Guides','folder'],contacts:['Klubbens kontaktkort','card'],fun:['Husk det gode humør!','sticky']};
-let boardPosts=[],boardLikes=[],boardSelected=null,boardEditing=null,boardBusy=false,boardLoadSerial=0;
+let boardPosts=[],boardLikes=[],boardSelected=null,boardEditing=null,boardBusy=false,boardLoadSerial=0,boardMode='overview';
+const boardArtRatios={rules:575/465,chairman:366/389,minutes:405/448,guides:510/396,contacts:296/445,fun:238/434};
 function boardCanEdit(p){const me=currentPerson();return !!me&&(me.admin||(p?.id==='chairman'&&String(me.id)===boardChairId))}
 function boardStatus(msg=''){boardEl('boardStatus').textContent=msg}
-function boardView(mode){boardEl('boardOverview').hidden=mode!=='overview';boardEl('boardDetail').hidden=mode!=='detail';boardEl('boardEditor').hidden=mode!=='edit';boardEl('boardAdd').hidden=mode!=='overview'||!currentPerson()?.admin;boardEl('rulesOverlay').querySelector('.modal').scrollTop=0;}
+function boardView(mode){boardMode=mode;boardEl('boardOverview').hidden=mode!=='overview';boardEl('boardDetail').hidden=mode!=='detail';boardEl('boardEditor').hidden=mode!=='edit';boardEl('boardAdd').hidden=mode!=='overview'||!currentPerson()?.admin;const close=boardEl('rulesOverlay').querySelector('.closeRules');close.setAttribute('aria-label',mode==='overview'?'Luk opslagstavle':'Tilbage til opslagstavlen');close.title=mode==='overview'?'Luk opslagstavle':'Tilbage til opslagstavlen';if(mode==='overview'){requestAnimationFrame(boardSizeArt);}else{boardEl(mode==='detail'?'boardDetail':'boardEditor').scrollTop=0;}}
+function boardSizeArt(){if(boardMode!=='overview'||!overlays.rules.classList.contains('open'))return;for(const tile of boardEl('boardGrid').querySelectorAll('.board-photo-art')){const width=tile.getBoundingClientRect().width,ratio=boardArtRatios[tile.dataset.art];if(width>0&&ratio){const h=Math.max(90,Math.round(width*ratio));tile.style.setProperty('height',h+'px','important');const art=tile.querySelector('.boardArtVisual');if(art)art.style.setProperty('height',h+'px','important')}}}
+window.addEventListener('resize',()=>{if(overlays.rules.classList.contains('open'))requestAnimationFrame(boardSizeArt)});
+function boardClose(){if(boardBusy)return;if(boardMode!=='overview'){boardStatus();boardView('overview');return}overlays.rules.classList.remove('open');}
 function boardRender(){
  const host=boardEl('boardGrid');host.replaceChildren();
  const filter=boardEl('boardFilter').value;
  const fixedOrder=p=>p.id==='rules'?0:p.id==='chairman'?1:p.pinned?2:3;const typeOrder=p=>({minutes:0,guides:1,contacts:2,fun:3,news:4}[p.category]??5);
- const list=boardPosts.filter(p=>filter==='all'||p.category===filter).sort((a,b)=>fixedOrder(a)-fixedOrder(b)||typeOrder(a)-typeOrder(b)||String(b.updated_at).localeCompare(String(a.updated_at)));
+ const list=boardPosts.filter(p=>filter==='all'||p.category===filter).sort((a,b)=>fixedOrder(a)-fixedOrder(b)||typeOrder(a)-typeOrder(b)||String(b.updated_at).localeCompare(String(a.updated_at)));host.dataset.layout=list.length===6&&filter==='all'?'classic':'list';
  if(!list.length){const empty=document.createElement('div');empty.className='boardEmpty';empty.textContent='Ingen opslag i denne kategori.';host.append(empty);return}
  list.forEach(p=>{
   const tile=document.createElement('button');tile.type='button';tile.className='boardTile board-'+p.style;tile.dataset.boardCategory=p.category;tile.title=p.title;
@@ -3818,6 +3854,7 @@ function boardRender(){
   }
   const count=boardLikes.filter(l=>l.post_id===p.id).length;if(count){meta.replaceChildren(like);tile.append(meta)}tile.addEventListener('click',()=>boardOpenDetail(p.id));host.append(tile)
  });
+ boardSizeArt();requestAnimationFrame(boardSizeArt);
 }
 async function boardLoad(){
  const serial=++boardLoadSerial, actor=currentPerson()?.id;
@@ -3854,10 +3891,8 @@ boardEl('rulesBtn').onclick=()=>{
  boardPosts=[];boardLikes=[];boardSelected=null;boardEditing=null;boardEl('boardGrid').replaceChildren();boardEl('boardFilter').value='all';boardView('overview');overlays.rules.classList.add('open');boardLoad();
 };
 boardEl('boardFilter').addEventListener('change',boardRender);
-boardEl('boardBack').onclick=()=>{boardStatus();boardView('overview')};
 boardEl('boardAdd').onclick=()=>boardOpenEditor();
 boardEl('boardEdit').onclick=()=>boardOpenEditor(boardPosts.find(x=>x.id===boardSelected));
-boardEl('boardCancel').onclick=()=>{if(boardBusy)return;if(boardEditing)boardOpenDetail(boardEditing);else{boardStatus();boardView('overview')}};
 boardEl('boardForm').addEventListener('submit',async e=>{
  e.preventDefault();if(boardBusy)return;
  const existing=boardPosts.find(p=>p.id===boardEditing);
@@ -3890,7 +3925,7 @@ boardEl('boardDelete').onclick=async()=>{
  try{const res=await supabaseClient.from('ok_board_posts').delete().eq('id',id).select('id').single();if(res.error)throw res.error;if(await boardLoad()){boardSelected=null;boardView('overview');boardStatus('Opslaget er slettet.')}}
  catch(e){boardStatus('Opslaget kunne ikke slettes.')}
  finally{boardBusy=false;boardEl('boardDelete').disabled=false}
-};document.querySelector('.closeRules').onclick=()=>overlays.rules.classList.remove('open');
+};document.querySelector('.closeRules').onclick=boardClose;
 
 function refreshProfileUI(){
  applyTheme(currentThemeMode(),{save:false});
@@ -4672,7 +4707,7 @@ window.addEventListener('focus',refreshFromDatabaseOnReturn);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(mobilePayReturnPending){mobilePayReturnPending=false;setMobileView('overview')}refreshFromDatabaseOnReturn()}});
 window.addEventListener('pageshow',()=>{if(mobilePayReturnPending){mobilePayReturnPending=false;setMobileView('overview')}});
 
-Object.values(overlays).filter(Boolean).forEach(o=>o.addEventListener('click',e=>{if(e.target===o){if(o===overlays.admin&&(renewalSaving||adminPinSaving))return;if(o===overlays.admin){clearAdminPinForm();document.getElementById('renewSeasonSecret').value='';}o.classList.remove('open')}}));
+Object.values(overlays).filter(Boolean).forEach(o=>o.addEventListener('click',e=>{if(e.target===o){if(o===overlays.rules)return;if(o===overlays.admin&&(renewalSaving||adminPinSaving))return;if(o===overlays.admin){clearAdminPinForm();document.getElementById('renewSeasonSecret').value='';}o.classList.remove('open')}}));
 </script>
 
 <script>
