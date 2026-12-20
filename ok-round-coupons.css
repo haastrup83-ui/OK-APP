@@ -19,3 +19,8 @@
 #okRoundCouponsOverlay #okRoundCouponsSave{width:100%;margin-top:5px}
 #okRoundCouponsOverlay #okRoundCouponsMessage{min-height:1.2em;margin:8px 0}
 #okRoundCouponsOverlay .okRoundCouponBalance{border-radius:10px;background:#ffffff0a;padding:10px;margin:10px 0;display:flex;justify-content:space-between;align-items:center}
+#okRoundCouponsOverlay .okRoundCouponImport{display:grid;gap:6px;border:1px dashed #ffffff48;border-radius:10px;padding:10px;margin-bottom:12px}
+#okRoundCouponsOverlay .okRoundCouponImport input{width:100%;font-size:13px}
+#okRoundCouponsOverlay .okRoundCouponCustom{display:grid;gap:6px;margin-top:10px}
+#okRoundCouponsOverlay .okRoundCouponCustom[hidden]{display:none}
+#okRoundCouponsOverlay .okRoundCouponBadge[data-status=cashed]{color:#e5c77a}

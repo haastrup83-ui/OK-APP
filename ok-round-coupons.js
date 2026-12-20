@@ -5,7 +5,7 @@
  if(!gate||!overlay)return;
  const money=n=>Number(n||0).toLocaleString('da-DK',{style:'currency',currency:'DKK'});
  const amount=s=>{const v=String(s??'').trim().replace(/\s/g,'');if(!v||!/^\d+(?:[.,]\d{1,2})?$/.test(v)&&!/^\d{1,3}(?:\.\d{3})+,\d{1,2}$/.test(v))return NaN;return Number(v.includes(',')?v.replace(/\./g,'').replace(',','.'):v)};
- const statuses={pending:'Afventer',won:'Vundet',lost:'Tabt',cancelled:'Annulleret'};
+ const statuses={pending:'Afventer',won:'Vundet',lost:'Tabt',cancelled:'Annulleret',cashed:'Lukket med beløb'};
  function elem(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
  function button(text,fn,cls='btn'){const b=elem('button',cls,text);b.type='button';b.onclick=fn;return b}
  const isAdmin=()=>!!currentPerson()?.admin;
@@ -13,19 +13,57 @@
  const key=()=>active()?String(currentPerson().id)+':'+String(currentDbRound.id):'';
  const msg=(s,bad=false)=>{$('okRoundCouponsMessage').textContent=s;$('okRoundCouponsMessage').classList.toggle('error',bad)};
  const dirty=()=>balanceBufferDirty||$('saveStateBtn')?.classList.contains('saving');
- let context='',busy=false,rows=[],balance=0,draftId=null,loaded=false;
+ let context='',busy=false,rows=[],balance=0,draftId=null,loaded=false,scanning=false,scanSeq=0,worker=null,ocrScript=null,sharedText='';
+ function receiveShare(){
+  const m=location.hash.match(/^#ok-kupon=(.*)$/);if(!m)return;
+  try{sharedText=decodeURIComponent(m[1]).slice(0,12000)}catch(_){sharedText=''}
+  history.replaceState(history.state,'',location.pathname+location.search);
+ }
+ receiveShare();
+ function fillOCR(text){
+  const found=window.okParseCouponAmounts(text);
+  $('okRoundCouponsStake').value=found.stake||'';$('okRoundCouponsPayout').value=found.payout||'';draftId=null;
+  msg(found.stake&&found.payout?'Beløb aflæst. Kontrollér dem, før du gemmer.':found.stake?'Indsatsen er aflæst. Udfyld eventuelt den mulige udbetaling.':'Kunne ikke finde indsatsen. Indtast beløbet manuelt.',!found.stake);
+ }
+ function stopScan(){scanSeq++;scanning=false;if(worker){worker.terminate().catch(()=>{});worker=null}}
+ async function scan(file){
+  if(!file||!active()||!loaded||busy||scanning)return;
+  if(!file.type.startsWith('image/')||file.size>15*1024*1024){msg('Vælg et billede på højst 15 MB.',true);return}
+  scanning=true;const scanId=++scanSeq,k=context;controls();msg('Aflæser screenshot…');
+  const current=()=>scanId===scanSeq&&k===context&&k===key()&&overlay.classList.contains('open');
+  let ownWorker;
+  try{
+   if(!window.Tesseract){
+    if(!ocrScript)ocrScript=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';script.onload=resolve;script.onerror=()=>{ocrScript=null;reject(new Error('Tekstgenkendelse kunne ikke hentes'))};document.head.append(script)});
+    await ocrScript;
+   }
+   if(!current())return;
+   ownWorker=await window.Tesseract.createWorker('eng',1,{logger:m=>{if(current()&&m.status==='recognizing text')msg('Aflæser screenshot… '+Math.round(m.progress*100)+'%')}});
+   if(!current())return;worker=ownWorker;
+   await ownWorker.setParameters({tessedit_pageseg_mode:'6'});
+   let result=await ownWorker.recognize(file),text=result.data.text;
+   if(!current())return;
+   const first=window.okParseCouponAmounts(text);
+   if(!first.stake||!first.payout){await ownWorker.setParameters({tessedit_pageseg_mode:'3'});result=await ownWorker.recognize(file);const second=window.okParseCouponAmounts(result.data.text);if((!!second.stake+!!second.payout)>(!!first.stake+!!first.payout))text=result.data.text}
+   if(current())fillOCR(text);
+  }catch(e){if(current())msg('Kunne ikke aflæse billedet. Indtast beløbene manuelt, eller vælg billedet igen.',true)}
+  finally{try{await ownWorker?.terminate()}catch{}if(current()){worker=null;scanning=false;controls()}}
+ }
+ 
  function sync(){
   const allowed=active();gate.hidden=!allowed;
   const help=$('okRoundCouponsHelp');if(help)help.classList.toggle('okCouponPilot',allowed);
-  if(!allowed||context&&context!==key()){overlay.classList.remove('open');rows=[];loaded=false;context='';draftId=null}
+  if(!allowed||context&&context!==key()){stopScan();overlay.classList.remove('open');rows=[];loaded=false;context='';draftId=null}
+  if(allowed&&sharedText&&!busy&&!overlay.classList.contains('open')&&!dirty())setTimeout(()=>{if(sharedText&&!overlay.classList.contains('open'))open()},0);
  }
- function close(){if(busy)return;overlay.classList.remove('open');rows=[];loaded=false;context='';draftId=null}
+ function close(){if(busy)return;stopScan();overlay.classList.remove('open');rows=[];loaded=false;context='';draftId=null}
  function controls(){
-  $('okRoundCouponsSave').disabled=busy||!loaded;
-  $('okRoundCouponsStake').disabled=busy;
-  $('okRoundCouponsPayout').disabled=busy;
+  $('okRoundCouponsSave').disabled=busy||scanning||!loaded;
+  $('okRoundCouponsImage').disabled=busy||scanning||!loaded;
+  $('okRoundCouponsStake').disabled=busy||scanning;
+  $('okRoundCouponsPayout').disabled=busy||scanning;
   $('okRoundCouponsClose').disabled=busy;
-  overlay.querySelectorAll('[data-coupon-action]').forEach(x=>x.disabled=busy||!loaded);
+  overlay.querySelectorAll('[data-coupon-action]').forEach(x=>x.disabled=busy||scanning||!loaded);
  }
  function showList(){
   const host=$('okRoundCouponsList');host.replaceChildren();
@@ -35,14 +73,18 @@
    const card=elem('article','okRoundCouponCard'),head=elem('div','okRoundCouponHead');
    const badge=elem('span','okRoundCouponBadge',statuses[coupon.status]||coupon.status);badge.dataset.status=coupon.status;
    head.append(elem('strong','',new Date(coupon.created_at).toLocaleDateString('da-DK',{day:'numeric',month:'short'})+' · '+new Date(coupon.created_at).toLocaleTimeString('da-DK',{hour:'2-digit',minute:'2-digit'})),badge);
-   const values=elem('div','okRoundCouponAmounts');for(const [label,value] of [['Indsats',coupon.stake],['Mulig udbetaling',coupon.potential_return]]){const box=elem('div');box.append(elem('span','small',label),elem('strong','',money(value)));values.append(box)}
+   const values=elem('div','okRoundCouponAmounts');for(const [label,value] of [['Indsats',coupon.stake],coupon.status==='pending'?['Mulig udbetaling',coupon.potential_return]:['Faktisk udbetaling',coupon.actual_return]]){const box=elem('div');box.append(elem('span','small',label),elem('strong','',value==null?'–':money(value)));values.append(box)}
    card.append(head,values);
    if(coupon.status==='pending'){
     const actions=elem('div','okRoundCouponActions');
     for(const [action,label,cls,description] of [['won','✓ Vundet','btn green','Tilføj '+money(coupon.potential_return)+' til rundens saldo?'],['lost','✕ Tabt','btn','Markér kuponen som tabt? Indsatsen er allerede trukket.'],['cancelled','Annuller','btn','Annuller kuponen og tilbagefør '+money(coupon.stake)+'?']]){
-     const b=button(label,()=>{if(!busy&&loaded&&confirm(description))change(action,coupon.id)},cls);b.dataset.couponAction=action;actions.append(b);
+     if(action==='won'&&coupon.potential_return==null)continue;const b=button(label,()=>{if(!busy&&!scanning&&loaded&&confirm(description))change(action,coupon.id)},cls);b.dataset.couponAction=action;actions.append(b);
     }
-    card.append(actions);
+    const custom=elem('div','okRoundCouponCustom');custom.hidden=true;
+    const field=elem('input','fieldInput');field.inputMode='decimal';field.placeholder='0,00';field.setAttribute('aria-label','Faktisk udbetaling inklusive indsats');
+    const customBtn=button('Luk med beløb',()=>{custom.hidden=!custom.hidden;if(!custom.hidden)field.focus()});customBtn.dataset.couponAction='cashed';actions.append(customBtn);
+    const submit=button('Gem udbetaling',()=>{const v=amount(field.value);if(!Number.isFinite(v)||v<0){msg('Indtast faktisk udbetaling i kroner.',true);return}if(!busy&&!scanning&&loaded&&confirm('Luk kuponen og læg '+money(v)+' til saldoen?'))change('cashed',coupon.id,null,null,v)},'btn green');submit.dataset.couponAction='cashed';
+    custom.append(elem('span','small','Faktisk udbetaling (inkl. indsats)'),field,submit);card.append(actions,custom);
    }
    host.append(card);
   }
@@ -58,21 +100,21 @@
  async function open(){
   if(!active()||busy)return;
   if(dirty()){showToast('Gem saldoændringer, før du åbner kuponer.');return}
-  context=key();busy=true;loaded=false;draftId=null;rows=[];$('okRoundCouponsStake').value='';$('okRoundCouponsPayout').value='';$('okRoundCouponsList').replaceChildren();$('okRoundCouponsBalance').textContent='–';overlay.classList.add('open');msg('Henter kuponer…');controls();
-  try{if(await fetchRows())msg('')}catch(e){msg(e.message,true)}finally{busy=false;controls()}
+  context=key();busy=true;loaded=false;draftId=null;rows=[];$('okRoundCouponsImage').value='';$('okRoundCouponsStake').value='';$('okRoundCouponsPayout').value='';$('okRoundCouponsList').replaceChildren();$('okRoundCouponsBalance').textContent='–';overlay.classList.add('open');msg('Henter kuponer…');controls();
+  try{if(await fetchRows()){if(sharedText){const t=sharedText;sharedText='';fillOCR(t)}else msg('')}}catch(e){msg(e.message,true)}finally{busy=false;controls()}
  }
- async function change(action,id,stake=null,payout=null){
-  if(busy||!loaded||!active()||context!==key()||dirty())return;
+ async function change(action,id,stake=null,payout=null,actual=null){
+  if(busy||scanning||!loaded||!active()||context!==key()||dirty())return;
   const k=context;busy=true;controls();msg('Gemmer…');
   try{
-   const {data,error}=await supabaseClient.rpc('ok_change_round_coupon',{p_round_id:currentDbRound.id,p_coupon_id:id,p_action:action,p_expected_balance:balance,p_stake:stake,p_potential_return:payout});
+   const {data,error}=await supabaseClient.rpc('ok_change_round_coupon_v2',{p_round_id:currentDbRound.id,p_coupon_id:id,p_action:action,p_expected_balance:balance,p_stake:stake,p_potential_return:payout,p_actual_return:actual});
    if(error||!data?.id)throw error||new Error('Gemning kunne ikke bekræftes.');
    if(k!==key()||k!==context)return;
    if(action==='create'){draftId=null;$('okRoundCouponsStake').value='';$('okRoundCouponsPayout').value=''}
    // Commit has happened. Reload the existing app balance and totals, not a local arithmetic approximation.
    balance=Number(data.balance);$('okRoundCouponsBalance').textContent=money(balance);
    round.value=formatDecimalInput(balance);currentDbRound.balance=balance;applyLocalBalanceBuffer();
-   try{await reloadAfterWrite();if(!await fetchRows())return;msg(action==='create'?'Kupon gemt. Indsatsen er trukket.':action==='won'?'Udbetalingen er lagt til saldoen.':action==='lost'?'Kuponen er markeret tabt.':'Indsatsen er tilbageført.')}
+   try{await reloadAfterWrite();if(!await fetchRows())return;msg(action==='create'?'Kupon gemt. Indsatsen er trukket.':(action==='won'||action==='cashed')?'Udbetalingen er lagt til saldoen.':action==='lost'?'Kuponen er markeret tabt.':'Indsatsen er tilbageført.')}
    catch(_){loaded=false;msg('Kuponen er gemt, men listen kunne ikke opdateres. Luk og åbn Kuponer igen.',true)}
   }catch(e){
    if(k!==context)return;
@@ -81,14 +123,16 @@
   }finally{busy=false;controls()}
  }
  $('okRoundCouponsForm').onsubmit=e=>{
-  e.preventDefault();if(busy||!loaded||!active())return;
-  const stake=amount($('okRoundCouponsStake').value),payout=amount($('okRoundCouponsPayout').value);
-  if(!Number.isFinite(stake)||stake<=0||stake>balance||!Number.isFinite(payout)||payout<stake){msg('Angiv en indsats inden for saldoen og den samlede mulige udbetaling (inkl. indsatsen).',true);return}
+  e.preventDefault();if(busy||scanning||!loaded||!active())return;
+  const stake=amount($('okRoundCouponsStake').value),payout=$('okRoundCouponsPayout').value.trim()?amount($('okRoundCouponsPayout').value):null;
+  if(!Number.isFinite(stake)||stake<=0||stake>balance||(payout!==null&&(!Number.isFinite(payout)||payout<stake))){msg('Angiv en indsats inden for saldoen. Mulig udbetaling er valgfri og skal være inkl. indsatsen.',true);return}
   if(!confirm('Registrér kuponen og træk '+money(stake)+' fra rundens saldo?'))return;
   if(!draftId)draftId=crypto.randomUUID();change('create',draftId,stake,payout);
  };
  for(const name of ['okRoundCouponsStake','okRoundCouponsPayout'])$(name).addEventListener('input',()=>{if(!busy)draftId=null});
- gate.onclick=open;$('okRoundCouponsClose').onclick=close;
+ $('okRoundCouponsImage').onchange=e=>{const file=e.target.files?.[0];if(file){$('okRoundCouponsStake').value='';$('okRoundCouponsPayout').value='';draftId=null;scan(file)}e.target.value=''};
+ window.addEventListener('hashchange',()=>{receiveShare();sync()});
+ gate.onclick=()=>open();$('okRoundCouponsClose').onclick=close;
  overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
  // Stop round closure before any existing multi-write close procedure begins.
  async function canClose(){
