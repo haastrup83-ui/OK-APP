@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="oddset-app-version" content="185">
+<meta name="oddset-app-version" content="186">
 <meta name="theme-color" content="#073927">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -3059,7 +3059,7 @@ html[data-theme="olsenbanden"].clubTheme .brand::after{
  html[data-theme="olsenbanden"].clubTheme .brand::after{height:50px}
 }
 </style>
-<link rel="stylesheet" href="./ok-round-coupons.css?v=185">
+<link rel="stylesheet" href="./ok-round-coupons.css?v=186">
 </head>
 <body>
 <div class="snowfall" aria-hidden="true">
@@ -3127,7 +3127,7 @@ html[data-theme="olsenbanden"].clubTheme .brand::after{
 <div class="stat liveCard livePurple"><div class="liveTop"><span class="liveDot"></span><span>LIVE</span></div><div class="k">Lukkede runder</div><div class="v" id="clubClosedRounds">—</div><div class="progressTrack"><span id="clubClosedProgress" style="width:0%"></span></div><div class="s" id="clubClosedPct">0% gennemført</div></div>
 </section>
 <section class="grid" id="playSection">
-<div class="card"><div class="roundHead"><div class="roundTitleWrap"><div id="okRoundCouponBadgeLine"><span class="badge">AKTIV RUNDE</span><button id="okRoundCouponsBtn" type="button" hidden>🎟 Kuponer</button></div><div class="roundTitleLine"><h2 id="roundTitle" style="margin-top:7px">Runde —</h2><div class="roundMetric"><span>Banket i runde</span><strong id="activeRoundBank">—</strong></div></div></div></div><div class="sub roundInfoText" id="okRoundCouponsHelp">Justér selv saldo og buffer efter vundne og tabte kuponer</div>
+<div class="card"><div class="roundHead"><div class="roundTitleWrap"><div id="okRoundCouponBadgeLine"><span class="badge">AKTIV RUNDE</span><button id="okRoundCouponsBtn" type="button" hidden><span>🎟 Kuponer</span><span id="okRoundCouponsCount" class="okRoundCouponCount" aria-live="polite">– i gang</span></button></div><div class="roundTitleLine"><h2 id="roundTitle" style="margin-top:7px">Runde —</h2><div class="roundMetric"><span>Banket i runde</span><strong id="activeRoundBank">—</strong></div></div></div></div><div class="sub roundInfoText" id="okRoundCouponsHelp">Justér selv saldo og buffer efter vundne og tabte kuponer</div>
 <div class="balanceGrid"><div class="field"><label for="roundBalance">Saldo i runden</label><div class="bigInput"><input id="roundBalance" type="text" inputmode="decimal" value="0,00" autocomplete="off"><span>kr.</span></div><div class="quick"><button type="button" data-round="-100">−100</button><button type="button" data-round="-50">−50</button><button type="button" data-round="50">+50</button><button type="button" data-round="100">+100</button></div><div class="hint">Nedjustér ved tabte kuponer. Opjustér ved vundne kuponer.</div></div><div class="field"><label for="bufferInput">Min buffer</label><div class="bigInput"><input id="bufferInput" type="text" inputmode="decimal" value="0,00" autocomplete="off"><span>kr.</span></div><div class="hint">Juster bufferen, når du spiller fra buffer eller lægger gevinster tilbage i buffer.</div></div></div>
 <div class="saveStateRow"><button class="btn saveStateBtn" id="saveStateBtn" type="button" style="display:none">💾 Gem ændringer</button><span id="autoSave" class="autosave"></span></div>
 <div class="actions"><button class="btn gold" id="bankBtn" type="button">🏦 Bank penge</button><button class="btn green" id="closeBtn" type="button">🔒 Luk runde</button></div><div id="toast" class="toast"></div>
@@ -3243,14 +3243,14 @@ html[data-theme="olsenbanden"].clubTheme .brand::after{
 <dialog id="boardImageDialog" aria-labelledby="boardImageZoomTitle"><div class="boardImageDialogHead"><strong id="boardImageZoomTitle">Billede</strong><button type="button" id="boardImageZoomClose" aria-label="Luk billede">×</button></div><img id="boardImageZoom" alt="Billede fra opslag"></dialog>
 
 <div id="okRoundCouponsOverlay" class="overlay"><div class="modal">
-<div class="okRoundCouponHead"><h3>🎟 Mine kuponer</h3><button class="btn" type="button" id="okRoundCouponsClose" aria-label="Luk kuponer">×</button></div>
+<div class="okRoundCouponHead okRoundCouponFixedHead"><h3>🎟 Mine kuponer</h3><button class="btn" type="button" id="okRoundCouponsClose" aria-label="Luk kuponer">✕ Luk</button></div><div class="okRoundCouponScroll" id="okRoundCouponScroll">
 <div class="okRoundCouponBalance"><span>Saldo i runden</span><strong id="okRoundCouponsBalance">–</strong></div>
 <form id="okRoundCouponsForm"><div class="okRoundCouponImport"><strong>📷 Upload screenshot af kupon</strong><input id="okRoundCouponsImage" type="file" accept="image/*" aria-label="Vælg kuponbillede"><span class="small">Beløbene aflæses automatisk. Billedet gemmes ikke.</span></div><div class="okRoundCouponAmounts">
 <label><span class="small">Indsats (kr.)</span><input id="okRoundCouponsStake" class="fieldInput" inputmode="decimal" autocomplete="off" placeholder="0,00" required></label>
 <label><span class="small">Mulig udbetaling (valgfri)</span><input id="okRoundCouponsPayout" class="fieldInput" inputmode="decimal" autocomplete="off" placeholder="0,00"></label>
 </div><div class="small">Udbetaling inkl. indsats. Indsatsen trækkes automatisk ved oprettelse.</div><button id="okRoundCouponsSave" class="btn green" type="submit">+ Opret kupon</button></form>
 <div id="okRoundCouponsMessage" role="status" aria-live="polite"></div><div id="okRoundCouponsList"></div>
-</div></div>
+</div><div class="okRoundCouponFixedFoot"><button type="button" class="btn" id="okRoundCouponsCloseBottom">Luk kuponer</button></div></div></div>
 <div id="bankOverlay" class="overlay"><div class="modal"><h3>Bank penge</h3><div class="sub">Vælg hvor meget der skal bankes fra rundens saldo og fra buffer.</div><div class="confirmValue"><div class="summaryLine"><span>Tilgængelig rundesaldo</span><strong id="bankAvailRound">0 kr.</strong></div><div class="summaryLine"><span>Tilgængelig buffer</span><strong id="bankAvailBuffer">0 kr.</strong></div><label class="small" for="bankFromRound" style="display:block;margin-top:12px">Fra rundens saldo</label><div class="bigInput"><input id="bankFromRound" type="number" min="0" step="0.01" inputmode="decimal" value="0"><span>kr.</span></div><label class="small" for="bankFromBuffer" style="display:block;margin-top:10px">Fra buffer</label><div class="bigInput"><input id="bankFromBuffer" type="number" min="0" step="0.01" inputmode="decimal" value="0"><span>kr.</span></div><div class="summaryLine" style="margin-top:8px"><span>Bankes i alt</span><strong id="bankTotal">0 kr.</strong></div><div id="bankError" class="error"></div><div class="hint" style="margin-top:10px">Efter bekræftelse forsøger mockuppen at åbne MobilePay-appen. Selve betalingen kontrolleres ikke af mockuppen.</div></div><div class="modalActions"><button class="btn cancelBank">Annuller</button><button class="btn green confirmBank">Bekræft bankning</button></div></div></div>
 
 
@@ -5792,6 +5792,6 @@ Object.values(overlays).filter(Boolean).forEach(o=>o.addEventListener('click',e=
 <script src="./ok-push-secure.js?v=173"></script>
 <script src="./ok-message-admin.js?v=180"></script>
 <script src="./coupon-ocr-parser.js?v=185"></script>
-<script src="./ok-round-coupons.js?v=185"></script>
+<script src="./ok-round-coupons.js?v=186"></script>
 </body>
 </html>

@@ -24,3 +24,21 @@
 #okRoundCouponsOverlay .okRoundCouponCustom{display:grid;gap:6px;margin-top:10px}
 #okRoundCouponsOverlay .okRoundCouponCustom[hidden]{display:none}
 #okRoundCouponsOverlay .okRoundCouponBadge[data-status=cashed]{color:#e5c77a}
+
+#okRoundCouponsBtn{display:inline-flex;align-items:center;gap:7px;min-width:0;padding:7px 9px}
+#okRoundCouponsCount{display:inline-flex;align-items:center;padding:3px 6px;border-radius:999px;font-size:10px;font-weight:700;line-height:1.1;background:#ffffff14;border:1px solid #ffffff25;white-space:nowrap}
+#okRoundCouponsCount.hasActive{background:#e8bc5c22;border-color:#e8bc5c99;color:#ffdd97}
+#okRoundCouponsOverlay.open{align-items:center!important;justify-content:center!important;overflow:hidden!important;padding:10px!important}
+#okRoundCouponsOverlay .modal{display:flex!important;flex-direction:column!important;width:min(480px,100%)!important;max-height:calc(100vh - 26px)!important;max-height:calc(100dvh - 26px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;overflow:hidden!important;gap:0;min-height:0}
+#okRoundCouponsOverlay .okRoundCouponFixedHead{flex:0 0 auto;padding:0 0 9px;border-bottom:1px solid #ffffff24}
+#okRoundCouponsOverlay .okRoundCouponFixedHead #okRoundCouponsClose{min-height:36px;flex-shrink:0;padding:6px 12px}
+#okRoundCouponsOverlay .okRoundCouponScroll{flex:1 1 auto;min-height:0;overflow-y:auto!important;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:0 2px}
+#okRoundCouponsOverlay .okRoundCouponFixedFoot{flex:0 0 auto;padding-top:8px;border-top:1px solid #ffffff24}
+#okRoundCouponsOverlay .okRoundCouponFixedFoot .btn{width:100%;min-height:40px}
+#okRoundCouponsOverlay .okRoundCouponActions button{background:transparent!important;color:inherit!important;border:1px solid currentColor!important;box-shadow:none!important;font-weight:600;min-height:34px}
+#okRoundCouponsOverlay .okRoundCouponActions button:active{background:#ffffff15!important}
+@media(max-width:350px){#okRoundCouponsBtn{font-size:11px;gap:4px;padding:6px}#okRoundCouponsCount{font-size:9px;padding:3px 4px}}
+
+/* Place this dialog above the sticky header on iPhone, with safe-area padding. */
+#okRoundCouponsOverlay{position:fixed!important;inset:0!important;z-index:3000!important}
+#okRoundCouponsOverlay.open{padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))!important}
