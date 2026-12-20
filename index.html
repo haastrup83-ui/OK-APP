@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="oddset-app-version" content="163">
+<meta name="oddset-app-version" content="164">
 <meta name="theme-color" content="#073927">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -3905,9 +3905,9 @@ function boardView(mode){
  for(const [key,id] of Object.entries(panes))boardEl(id).hidden=key!==mode;
  boardEl('boardTitle').textContent=mode==='overview'?'Opslagstavle':(boardCategories[boardCategory]||'Opslag');
  boardEl('rulesSeasonInfo').hidden=mode!=='overview';
- boardEl('boardAdd').hidden=mode!=='category'||!currentPerson()?.admin;
+ boardEl('boardAdd').hidden=mode!=='category'||boardCategory==='rules'||!currentPerson()?.admin;
  const close=boardEl('rulesOverlay').querySelector('.closeRules');
- const closeText=mode==='overview'?'Luk opslagstavle':mode==='category'?'Tilbage til opslagstavlen':'Tilbage til kategorien';
+ const closeText=mode==='overview'?'Luk opslagstavle':mode==='category'||(mode==='detail'&&boardCategory==='rules')?'Tilbage til opslagstavlen':mode==='edit'&&boardCategory==='rules'?'Tilbage til reglerne':'Tilbage til kategorien';
  close.setAttribute('aria-label',closeText);close.title=closeText;
  if(mode==='overview'){requestAnimationFrame(boardSizeArt);}else{boardEl(panes[mode]).scrollTop=0;}
 }
@@ -3921,8 +3921,8 @@ function boardSizeArt(){
 window.addEventListener('resize',()=>{if(overlays.rules.classList.contains('open'))requestAnimationFrame(boardSizeArt)});
 function boardClose(){
  if(boardBusy)return;
- if(boardMode==='edit'||boardMode==='detail'){boardOpenCategory(boardCategory);return}
- if(boardMode==='category'){boardSelected=null;boardCategory=null;boardStatus();boardView('overview');return}
+ if(boardMode==='edit'||(boardMode==='detail'&&boardCategory!=='rules')){boardOpenCategory(boardCategory);return}
+ if(boardMode==='category'||(boardMode==='detail'&&boardCategory==='rules')){boardSelected=null;boardCategory=null;boardStatus();boardView('overview');return}
  overlays.rules.classList.remove('open');
 }
 function boardRender(){
@@ -3941,6 +3941,11 @@ function boardCategoryRows(category){
 }
 function boardRenderCategory(){
  const host=boardEl('boardCategoryItems');host.replaceChildren();
+ if(boardCategory==='rules'){
+  const rules=boardPosts.find(p=>p.id==='rules'&&p.category==='rules');
+  if(rules){boardOpenDetail(rules.id);return}
+  const empty=document.createElement('div');empty.className='boardListEmpty';empty.textContent=boardDataReady?'Reglerne kunne ikke findes.':'Henter reglerne…';host.append(empty);return;
+ }
  const rows=boardCategoryRows(boardCategory);
  if(!rows.length){const empty=document.createElement('div');empty.className='boardListEmpty';empty.textContent=boardDataReady?(currentPerson()?.admin?'Ingen opslag endnu. Tryk på + for at tilføje et.':'Ingen opslag endnu.'):'Henter opslag…';host.append(empty);return}
  rows.forEach(p=>{
@@ -4217,7 +4222,7 @@ function boardOpenDetail(id){
  boardEl('boardNotifyAgain').hidden=!boardCanEdit(p);boardEl('boardEdit').hidden=!boardCanEdit(p);boardEl('boardDelete').hidden=!currentPerson()?.admin||['rules','chairman'].includes(id);
 }
 function boardOpenEditor(p=null){
- if(!boardCategory||(p?!boardCanEdit(p):!currentPerson()?.admin))return;
+ if(!boardCategory||(!p&&boardCategory==='rules')||(p?!boardCanEdit(p):!currentPerson()?.admin))return;
  boardEditing=p?.id||null;boardStatus();boardView('edit');
  const chairOnly=!currentPerson()?.admin;
  boardEl('boardNotifyChoice').hidden=false;boardEl('boardNotifyOnSave').checked=false;boardEl('boardNotifyOnSave').disabled=false;
@@ -4235,7 +4240,7 @@ boardEl('boardEdit').onclick=()=>boardOpenEditor(boardPosts.find(x=>x.id===board
 boardEl('boardForm').addEventListener('submit',async e=>{
  e.preventDefault();if(boardBusy)return;
  const existing=boardPosts.find(p=>p.id===boardEditing);
- if(!boardCategory||(existing?!boardCanEdit(existing):!currentPerson()?.admin))return;
+ if(!boardCategory||(!existing&&boardCategory==='rules')||(existing?!boardCanEdit(existing):!currentPerson()?.admin))return;
  const body=boardRichSerialize(),title=boardEl('boardEditTitle').value.trim();if(body.length>12000){boardStatus('Teksten er for lang – forkort opslaget.');return}
  if(!title){boardStatus('Skriv en titel.');return}
  const payload=currentPerson()?.admin?{title,body,pinned:boardEl('boardEditPinned').checked}:{body};
