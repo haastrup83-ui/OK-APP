@@ -8,6 +8,7 @@
  const readPrefs=id=>{try{return JSON.parse(localStorage.getItem(prefsKey(id))||'null')}catch{return null}};
  const rememberPrefs=(id,value)=>{if(id)try{localStorage.setItem(prefsKey(id),JSON.stringify({enabled:value.enabled!==false,settings:{...defaultSettings(),...value.settings}}))}catch{}};
  const who=()=>String(currentPerson()?.id||'');
+ const validBoardPost=id=>typeof id==='string'&&/^[a-zA-Z0-9_-]{1,160}$/.test(id);
  const getToken=(id=who())=>id?localStorage.getItem(tokenKey(id))||'':'';
  const status=t=>{$('okPushStatus').textContent=t};
  const supports=()=>('serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window);
@@ -45,7 +46,12 @@
   else for(const event of state.events){
    const item=document.createElement('article'),title=document.createElement('strong'),body=document.createElement('p'),time=document.createElement('time');
    title.textContent=event.title||'Klubbesked';body.textContent=event.body||'';const date=new Date(event.created_at);time.textContent=Number.isNaN(date.getTime())?'':date.toLocaleString('da-DK',{dateStyle:'short',timeStyle:'short'});
-   item.append(title,body,time);feed.append(item);
+   if(event.kind==='board'&&validBoardPost(event.post_id)){
+    const link=document.createElement('button');link.type='button';link.className='okPushPostLink';link.setAttribute('aria-label',(event.title||'Klubbesked')+' – åbn opslag');
+    const arrow=document.createElement('span');arrow.className='okPushPostArrow';arrow.textContent='›';arrow.setAttribute('aria-hidden','true');
+    link.append(title,body,time,arrow);link.addEventListener('click',()=>requestBoardPost(event.post_id));item.append(link);
+   }else item.append(title,body,time);
+   feed.append(item);
   }
  }
  function showStatus(){
@@ -173,8 +179,23 @@
  $('okPushEnabled').addEventListener('change',e=>save({enabled:e.target.checked}));
  $('okPushRead').addEventListener('click',read);
  $('profileTheme')?.addEventListener('change',()=>{if(getToken())api('settings',{theme:theme()}).catch(()=>{})});
- if(supports()){worker().catch(()=>{});navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.type==='OK_PUSH_OPEN')show();else if(e.data?.type==='OK_PUSH_RECEIVED')refresh()})}
- const tryOpen=()=>{if(who()&&new URL(location.href).searchParams.has('ok_messages')){const url=new URL(location.href);url.searchParams.delete('ok_messages');history.replaceState(null,'',url);show()}};
+ function requestBoardPost(postId){
+  if(!validBoardPost(postId)){show();return}
+  const url=new URL(location.href);url.searchParams.set('ok_board_post',postId);url.searchParams.set('ok_messages','1');history.replaceState(null,'',url);
+  if(!who()){overlays.login.classList.add('open');return}
+  tryOpen();
+ }
+ function tryOpen(){
+  if(!who()||!dbReady)return;
+  const url=new URL(location.href),postId=url.searchParams.get('ok_board_post');
+  if(validBoardPost(postId)&&typeof window.openBoardPostFromNotification==='function'){
+   url.searchParams.delete('ok_board_post');url.searchParams.delete('ok_messages');history.replaceState(null,'',url);
+   window.openBoardPostFromNotification(postId);
+  }else if(url.searchParams.has('ok_messages')||url.searchParams.has('ok_board_post')){
+   url.searchParams.delete('ok_board_post');url.searchParams.delete('ok_messages');history.replaceState(null,'',url);show();
+  }
+ }
+ if(supports()){worker().catch(()=>{});navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.type==='OK_PUSH_OPEN'){if(validBoardPost(e.data.post_id))requestBoardPost(e.data.post_id);else show()}else if(e.data?.type==='OK_PUSH_RECEIVED')refresh()})}
  window.okPush={register,logout,refresh:()=>{refresh();tryOpen()}};
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refresh()});
  window.addEventListener('focus',refresh);
