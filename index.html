@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="oddset-app-version" content="175">
+<meta name="oddset-app-version" content="176">
 <meta name="theme-color" content="#073927">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2951,6 +2951,21 @@ html[data-theme="midtomnatten"].clubTheme #playSection #roundPep strong{display:
 @media(max-width:760px){html[data-theme="midtomnatten"] #clubThemeLogo{width:45px;height:45px;flex-basis:45px}html[data-theme="midtomnatten"].clubTheme .top{background-position:center 25%!important}}
 @media(max-width:390px){html[data-theme="midtomnatten"] #clubThemeLogo{width:39px;height:39px;flex-basis:39px}}
 </style>
+<style>
+/* v176 – compact standing movement and archived ballot reveal */
+#standingsSection .memberRow .favCompact{color:inherit!important}
+#standingsSection .memberRow .favMovementArrow{color:#ff626b!important;font-weight:900}
+.fortuneSection{display:grid;gap:8px;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.fortuneSection h3,.fortuneSection p{margin:0}
+.fortuneWinner{border:1px solid #d5b658;border-radius:10px;padding:12px;background:color-mix(in srgb,#d5b658 15%,var(--panel));font-weight:750}
+.fortuneVote{border:1px solid var(--line);border-radius:8px;padding:9px;background:var(--bg)}
+.fortuneVote summary{cursor:pointer;font-weight:700}
+.fortunePick{display:grid;grid-template-columns:42px minmax(0,1fr) 45px;gap:6px;align-items:center;padding:5px 0;border-top:1px solid var(--line);font-size:12px}
+.fortunePick>strong,.fortunePick>span:last-child{text-align:right}
+.fortuneLabels{margin-top:8px;font-size:10px;color:var(--muted)}
+.fortuneCorrect{color:#43c98d}
+.fortuneOpen{margin-top:10px;width:100%}
+</style>
 </head>
 <body>
 <div class="snowfall" aria-hidden="true">
@@ -4215,6 +4230,7 @@ function boardClose(){
 }
 // Add a new entry at the beginning of this changelog whenever a new app version is published.
 const boardAppReleases=[
+ {version:'176',title:'Sæsonens spåmand',items:['Når sæsonen er lukket, afsløres alle individuelle rangeringer og den bedste forudsigelse kåres. Stillingen viser nu kun stjerne, forskel og rød retningspil.']},
  {version:'175',title:'Midt om natten',items:['Nyt blå-gult filmtema med original filmscene i toppen, gul titelskrift og personlige, filminspirerede klubkommentarer. Vælg temaet under Min profil.']},
  {version:'174',title:'Mere kompakt stilling',items:['Rangeringen vises nu med stjerne, forventet placering og pil. Medlemsrækkerne er gjort lavere på mobilen.']},
  {version:'173',title:'Direkte links til rangering og stilling',items:['Rangeringsbeskeder åbner sæsonens afstemning eller resultat. Beskeder om ny fører og overhalinger åbner stillingen for den relevante sæson.']},
@@ -5138,14 +5154,14 @@ document.getElementById('season')?.addEventListener('change',async e=>{
  await loadDatabase({showLoginWhenMissing:false,seasonId:selectedSeasonId});
 });
 
-let favoriteBallots=[],favoriteSeasonId='',favoriteLoadError='',favoriteBusy=false,favoriteConfirmKey='';
+let favoriteBallots=[],favoriteSeasonId='',favoriteLoadError='',favoriteBusy=false,favoriteConfirmKey='',favoriteHistoricalNames=new Map();
 let notificationViewBusy=false,notificationSuppressFavoritesUntil=0;
 const promptedFavorites=new Set();
 const favOverlay=document.getElementById('favoritesOverlay');
 const favBody=document.getElementById('favoritesBody');
 const favSubmit=document.getElementById('favoritesSubmit');
 function favoriteIds(){return [...new Set(allSeasonMembers.map(x=>String(x.member_id)))]}
-function favoriteName(id){const p=people.find(x=>String(x.id)===id);return p?.nick||p?.real||'Tidligere medlem'}
+function favoriteName(id){const p=people.find(x=>String(x.id)===id);return p?.nick||p?.real||favoriteHistoricalNames.get(String(id))||'Tidligere medlem'}
 function favoriteEligible(){return !!dbSeason?.favorites_enabled&&favoriteIds().length>1}
 function validBallot(b,ids){
  const voter=String(b.voter_id),ranking=(b.ranked_members||[]).map(String);
@@ -5176,13 +5192,14 @@ function renderMemberFavoriteNote(memberId){
  note.textContent=label;note.hidden=!label;note.style.display=label?'block':'none';
 }
 async function loadFavorites(id=dbSeason?.id){
- favoriteSeasonId=String(id||'');favoriteBallots=[];favoriteLoadError='';
+ favoriteSeasonId=String(id||'');favoriteBallots=[];favoriteLoadError='';favoriteHistoricalNames=new Map();
  if(!dbSeason?.favorites_enabled||!id)return;
  try{
   const {data,error}=await supabaseClient.from('season_favorite_ballots').select('voter_id,ranked_members').eq('season_id',id);
   if(String(dbSeason?.id)!==String(id))return;
   if(error)throw error;
   favoriteBallots=data||[];
+  if(dbSeason?.active===false){try{const {data:archiveNames}=await supabaseClient.from('members').select('id,full_name,nickname').in('id',favoriteIds());if(String(dbSeason?.id)===String(id)&&favoriteSeasonId===String(id))favoriteHistoricalNames=new Map((archiveNames||[]).map(m=>[String(m.id),m.nickname||m.full_name]))}catch(_){}}
  }catch(e){if(String(dbSeason?.id)===String(id))favoriteLoadError='Kunne ikke hente afstemningen. Prøv igen.'}
 }
 function renderFavoritesBar(){
@@ -5285,22 +5302,83 @@ function paintFavoriteComparison(){
  const expected=favoriteRanks(),actual=actualRanks();
  document.querySelectorAll('#membersList .memberRow').forEach(el=>{
   el.querySelector('.favStanding')?.remove();const p=expected.get(String(el.dataset.memberId)),a=actual.get(String(el.dataset.memberId));if(!p||!a)return;
-  const delta=p-a,sub=document.createElement('span');sub.className='favStanding'+(delta>0?' favUp':delta<0?' favDown':'');sub.textContent='⭐ '+p+(delta>0?' ↑'+delta:delta<0?' ↓'+(-delta):' =');sub.title='Forventet placering: '+p+'. '+(delta>0?delta+' pladser bedre end forventet':delta<0?(-delta)+' pladser dårligere end forventet':'Som forventet');sub.setAttribute('aria-label',sub.title);el.querySelector('.nameCell > span')?.append(sub);
+  const delta=p-a,sub=document.createElement('span');sub.className='favStanding favCompact';sub.textContent='⭐ '+Math.abs(delta);if(delta){const arrow=document.createElement('span');arrow.className='favMovementArrow';arrow.textContent=delta>0?' ↑':' ↓';sub.append(arrow)}sub.title=delta>0?delta+' pladser bedre end forventet':delta<0?(-delta)+' pladser dårligere end forventet':'Som forventet';sub.setAttribute('aria-label',sub.title);el.querySelector('.nameCell > span')?.append(sub);
  });
 }
 const baseRenderStandings=renderStandings;
 renderStandings=function(){baseRenderStandings();paintFavoriteComparison()};
+
+// v176: final ballot reveal and fair scoring among the other members only.
+function fortuneTellerScores(ids,ballots,finalRows){
+ const participants=new Set(ids.map(String));
+ const rows=finalRows.filter(r=>participants.has(String(r.id))).slice().sort(compareStanding);
+ if(rows.length!==participants.size||new Set(rows.map(r=>String(r.id))).size!==participants.size)return [];
+ const seen=new Set(),results=[];
+ for(const ballot of ballots){
+  const voter=String(ballot.voter_id);if(seen.has(voter)||!validBallot(ballot,ids))continue;seen.add(voter);
+  const others=rows.filter(r=>String(r.id)!==voter),actual=new Map();
+  for(let i=0;i<others.length;){
+   let end=i+1;while(end<others.length&&sameStandingScore(others[i],others[end]))end++;
+   for(let j=i;j<end;j++)actual.set(String(others[j].id),{low:i+1,high:end});
+   i=end;
+  }
+  const picks=ballot.ranked_members.map((raw,i)=>{
+   const id=String(raw),position=i+1,range=actual.get(id);
+   return {id,position,...range,error:Math.max(range.low-position,position-range.high,0)};
+  });
+  const errors=picks.reduce((sum,p)=>sum+p.error,0);
+  results.push({voter,picks,errors});
+ }
+ return results.sort((a,b)=>a.errors-b.errors||a.voter.localeCompare(b.voter));
+}
+function appendFortuneTeller(st){
+ // Explicit closure in the DB, not simply the deadline or completion of voting.
+ if(dbSeason?.active!==false||!currentPerson()||favoriteLoadError||favoriteSeasonId!==String(dbSeason?.id||''))return;
+ const section=document.createElement('section');section.className='fortuneSection';
+ const h=document.createElement('h3');h.textContent='🔮 Sæsonens spåmand';section.append(h);
+ const note=document.createElement('p');note.className='sub';
+ note.textContent='Hvem ramte bedst? Hvert bud sammenlignes med de øvrige spilleres slutplaceringer, uden spillerens egen placering. Færrest placeringer fra facit vinder. Delte slutplaceringer accepteres i hele deres placeringsinterval.';
+ section.append(note);
+ const rows=st.ids.map(id=>memberSummary(people.find(p=>String(p.id)===id)||{id,real:favoriteName(id)}));
+ const results=fortuneTellerScores(st.ids,st.ballots,rows);
+ if(!results.length){const p=document.createElement('p');p.className='sub';p.textContent='Ingen gyldige stemmer at afsløre.';section.append(p);favBody.append(section);return}
+ const winners=results.filter(r=>r.errors===results[0].errors);
+ const winner=document.createElement('div');winner.className='fortuneWinner';
+ const names=winners.map(r=>favoriteName(r.voter)).join(' / ');
+ winner.textContent='🔮 '+(winners.length>1?'Delte vindere: ':'Vinder: ')+names+' · '+results[0].errors+' fra facit';
+ section.append(winner);
+ for(const r of results){
+  const details=document.createElement('details');details.className='fortuneVote';
+  const summary=document.createElement('summary');summary.textContent=(r.errors===results[0].errors?'🏆 ':'')+favoriteName(r.voter)+' · '+r.errors+' fra facit';
+  details.append(summary);
+  const labels=document.createElement('div');labels.className='fortunePick fortuneLabels';
+  for(const name of ['Bud','Medlem','Facit']){const el=document.createElement('span');el.textContent=name;labels.append(el)}details.append(labels);
+  for(const p of r.picks){
+   const row=document.createElement('div');row.className='fortunePick';
+   const rank=document.createElement('span');rank.textContent=String(p.position);
+   const name=document.createElement('span');name.textContent=favoriteName(p.id);
+   const actual=document.createElement('strong');actual.textContent=p.low===p.high?String(p.low):p.low+'–'+p.high;
+   if(p.error===0)actual.className='fortuneCorrect';
+   row.append(rank,name,actual);details.append(row);
+  }
+  section.append(details);
+ }
+ favBody.append(section);
+}
+
 const baseRenderFavoriteDialog=renderFavoriteDialog;
 renderFavoriteDialog=function(){
- baseRenderFavoriteDialog();const st=favoriteState();if(!st.complete||favoriteLoadError)return;
+ baseRenderFavoriteDialog();const st=favoriteState();if(favoriteLoadError)return;if(!st.complete){appendFortuneTeller(st);return;}
  if(currentPerson()&&favOverlay.classList.contains('open'))markFavoriteResultSeen();
  const actual=actualRanks();
  favBody.querySelectorAll('.favoritesRow').forEach((row,i)=>{const r=favoriteScores(st.ids,st.ballots)[i],rank=actual.get(r?.id);if(!rank)return;const sub=document.createElement('span');sub.className='favStanding';sub.textContent='Aktuel stilling: nr. '+rank;row.querySelector('strong')?.append(sub)});
+ appendFortuneTeller(st);
  paintFavoriteComparison();
 };
 const baseRenderFavoritesBar=renderFavoritesBar;
 renderFavoritesBar=function(){
  baseRenderFavoritesBar();if(!favoriteEligible()||favoriteLoadError)return;
+ if(dbSeason?.active===false)document.getElementById('favoritesOpen').textContent='🔮 Se spåmand og stemmer';
  const st=favoriteState(),me=String(currentPerson()?.id||''),voted=st.ballots.some(b=>String(b.voter_id)===me);
  if(!isSeasonReadOnly()&&st.ids.includes(me)){
   if(!st.complete&&!voted)document.getElementById('favoritesProgress').textContent=st.count+'/'+st.ids.length+' har stemt · Husk din stemme';
@@ -5327,7 +5405,7 @@ async function renderFavoriteHistory(){
  host.replaceChildren();const h=document.createElement('h4');h.textContent='⭐ Sæsonfavoritter – historik';host.append(h);
  const notice=document.createElement('div');notice.className='sub';notice.textContent='Henter tidligere afstemninger…';host.append(notice);
  try{
-  const {data:seasons,error}=await supabaseClient.from('seasons').select('id,season_number').eq('favorites_enabled',true).order('season_number',{ascending:false});if(error)throw error;
+  const {data:seasons,error}=await supabaseClient.from('seasons').select('id,season_number,active').eq('favorites_enabled',true).order('season_number',{ascending:false});if(error)throw error;
   if(!seasons?.length){notice.textContent='Ingen sæsonafstemninger endnu.';return}
   const keys=seasons.map(x=>x.id);
   const [members,ballots,names]=await Promise.all([
@@ -5343,12 +5421,13 @@ async function renderFavoriteHistory(){
    const votes=(ballots.data||[]).filter(b=>b.season_id===season.id&&validBallot(b,ids));
    const voted=new Set(votes.map(b=>String(b.voter_id))).size,complete=ids.length>1&&voted===ids.length;
    const details=document.createElement('details'),summary=document.createElement('summary');
-   summary.textContent='Sæson '+season.season_number+' · '+(complete?'Afsluttet':voted+'/'+ids.length+' stemmer');details.append(summary);
+   summary.textContent='Sæson '+season.season_number+' · '+(season.active===false?'Afsluttet sæson':complete?'Afstemning afsluttet':voted+'/'+ids.length+' stemmer');details.append(summary);
    if(complete)for(const r of favoriteScores(ids,votes)){
     const row=document.createElement('div');row.className='favoritesRow';
     const rank=document.createElement('span'),name=document.createElement('strong'),points=document.createElement('span');
     rank.className='favRank';rank.textContent=r.rank===1?'⭐ 1':String(r.rank);name.textContent=nameMap.get(r.id)||'Tidligere medlem';points.className='favPoints';points.textContent=r.points+' point';row.append(rank,name,points);details.append(row);
    }else{const p=document.createElement('div');p.className='sub';p.textContent='Rangeringen vises først, når alle har stemt.';details.append(p)}
+   if(season.active===false&&votes.length){const button=document.createElement('button');button.type='button';button.className='btn fortuneOpen';button.textContent='🔮 Spåmand og alle stemmer';button.addEventListener('click',()=>{document.getElementById('hallOfFameOverlay')?.classList.remove('open');window.openSeasonNotification('ranking',season.id)});details.append(button)}
    host.append(details);
   }
  }catch(e){notice.textContent='Kunne ikke hente rangeringernes historik.';if(!notice.isConnected)host.append(notice)}
