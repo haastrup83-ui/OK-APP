@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="oddset-app-version" content="173">
+<meta name="oddset-app-version" content="174">
 <meta name="theme-color" content="#073927">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2906,6 +2906,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #okPushOverlay .okPushPostLink:active{background:#8882!important}
 #okPushOverlay .okPushPostArrow{position:absolute;right:4px;top:50%;transform:translateY(-50%);font-size:25px;line-height:1;font-weight:700;color:inherit;opacity:.8}
 </style>
+<style>
+/* v174 – abbreviated standings ranking, without changing the rank calculation. */
+#standingsSection .memberRow .favStanding{display:block;white-space:nowrap;line-height:1.15;margin-top:1px;font-size:0.94em;font-variant-numeric:tabular-nums}
+@media(max-width:760px){
+ #standingsSection .memberRow{min-height:35px!important;padding-top:3px!important;padding-bottom:3px!important;margin-top:3px!important}
+ #standingsSection .memberRow .nameCell>span{line-height:1.15!important}
+}
+</style>
 </head>
 <body>
 <div class="snowfall" aria-hidden="true">
@@ -4169,6 +4177,7 @@ function boardClose(){
 }
 // Add a new entry at the beginning of this changelog whenever a new app version is published.
 const boardAppReleases=[
+ {version:'174',title:'Mere kompakt stilling',items:['Rangeringen vises nu med stjerne, forventet placering og pil. Medlemsrækkerne er gjort lavere på mobilen.']},
  {version:'173',title:'Direkte links til rangering og stilling',items:['Rangeringsbeskeder åbner sæsonens afstemning eller resultat. Beskeder om ny fører og overhalinger åbner stillingen for den relevante sæson.']},
  {version:'172',title:'Klikbare klubbeskeder',items:['Notifikationer om opslag fra formanden og guides kan nu åbne det konkrete opslag direkte fra klokkemenuen eller en pushbesked.']},
  {version:'171',title:'Temavalg gemmes på kontoen',items:['Dit valgte tema hentes fra databasen, så det også bevares ved nyt login og på en ny telefon. Kun et aktivt temavalg ændrer det gemte valg.']},
@@ -5237,7 +5246,7 @@ function paintFavoriteComparison(){
  const expected=favoriteRanks(),actual=actualRanks();
  document.querySelectorAll('#membersList .memberRow').forEach(el=>{
   el.querySelector('.favStanding')?.remove();const p=expected.get(String(el.dataset.memberId)),a=actual.get(String(el.dataset.memberId));if(!p||!a)return;
-  const delta=p-a,sub=document.createElement('span');sub.className='favStanding'+(delta>0?' favUp':delta<0?' favDown':'');sub.textContent='⭐ Forventet '+p+(delta>0?' · ↑ '+delta:delta<0?' · ↓ '+(-delta):' · =');sub.title='Forventet placering sammenlignet med aktuel placering';el.querySelector('.nameCell > span')?.append(sub);
+  const delta=p-a,sub=document.createElement('span');sub.className='favStanding'+(delta>0?' favUp':delta<0?' favDown':'');sub.textContent='⭐ '+p+(delta>0?' ↑'+delta:delta<0?' ↓'+(-delta):' =');sub.title='Forventet placering: '+p+'. '+(delta>0?delta+' pladser bedre end forventet':delta<0?(-delta)+' pladser dårligere end forventet':'Som forventet');sub.setAttribute('aria-label',sub.title);el.querySelector('.nameCell > span')?.append(sub);
  });
 }
 const baseRenderStandings=renderStandings;
