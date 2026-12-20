@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="oddset-app-version" content="161">
+<meta name="oddset-app-version" content="162">
 <meta name="theme-color" content="#073927">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2556,7 +2556,7 @@ background-color:#b98649;background-image:radial-gradient(ellipse at 32% 28%,#4c
 #rulesOverlay .boardTile.board-paper{height:109px;padding-left:17px!important}
 .boardTile.board-paper:after{content:'';position:absolute;left:1px;top:5px;bottom:4px;width:5px;background:radial-gradient(circle at center,#ac7945 0 2px,transparent 2.8px) left top/5px 12px repeat-y}
 #rulesOverlay .boardTile.board-paper .boardTitle{text-transform:uppercase;text-decoration:underline;text-underline-offset:3px}
-#rulesOverlay .boardTile.board-folder,.boardDetailPaper.board-folder{background:linear-gradient(160deg,#fffdf5 0 82%,#214d70 82% 89%,#fffdf5 89% 92%,#214d70 92%)!important;color:#214d70!important;border-bottom:3px solid #214d70;box-shadow:3px 4px 0 #214d70,4px 8px 7px #3e210e80}
+#rulesOverlay .boardTile.board-folder{background:linear-gradient(160deg,#fffdf5 0 82%,#214d70 82% 89%,#fffdf5 89% 92%,#214d70 92%)!important;color:#214d70!important;border-bottom:3px solid #214d70;box-shadow:3px 4px 0 #214d70,4px 8px 7px #3e210e80}
 #rulesOverlay .boardTile.board-folder{height:120px;align-items:center;text-align:center;padding-bottom:18px!important}
 #rulesOverlay .boardTile.board-folder .boardTitle{text-transform:uppercase}
 #rulesOverlay .boardTile.board-card,.boardDetailPaper.board-card{background:linear-gradient(135deg,#164343,#326f5d)!important;color:#f9f2d8!important;border:2px solid #d5d9bb}
@@ -2662,6 +2662,22 @@ background-color:#b98649;background-image:radial-gradient(ellipse at 32% 28%,#4c
 #rulesOverlay .boardRichEditor .boardRichMedia span{display:block;font-size:11px;text-align:center}
 #rulesOverlay .boardDetailBody .boardRichInlineImage{display:block;margin:11px 0;white-space:normal}
 #rulesOverlay .boardImageRow button{min-width:44px}
+</style>
+<style>
+#rulesOverlay #boardFileEditor[hidden]{display:none!important}
+#rulesOverlay .boardDetailFiles:empty{display:none!important}
+#rulesOverlay .boardDetailFiles{display:grid;gap:7px;margin:12px 0}
+#rulesOverlay .boardDetailFiles h4{font-size:13px;font-weight:800;margin:0 0 2px;color:inherit}
+#rulesOverlay .boardDocumentButton{display:flex!important;align-items:center;text-align:left;gap:9px;width:100%;padding:10px!important;border-radius:8px!important;background:#fff2!important;border:1px solid currentColor!important;color:inherit!important;cursor:pointer}
+#rulesOverlay .boardDocIcon{display:grid;place-items:center;flex:0 0 38px;min-height:44px;background:#1f493a;color:#fff4d8;border-radius:5px;font-size:10px;font-weight:900;letter-spacing:.03em}
+#rulesOverlay .boardDocInfo{display:grid;gap:3px;flex:1;min-width:0}
+#rulesOverlay .boardDocName{font-weight:800;font-size:13px;overflow-wrap:anywhere;line-height:1.2}
+#rulesOverlay .boardDocMeta{font-size:11px;opacity:.85}
+#rulesOverlay .boardDocAction{font-weight:900;font-size:20px;flex:none}
+</style>
+<style>
+/* Brochure decoration belongs to the board tile, never the open document. */
+#rulesOverlay .boardDetailPaper.board-folder{background:#fffdf5!important;color:#214d70!important;border:0!important;box-shadow:none!important}
 </style>
 </head>
 <body>
@@ -2836,10 +2852,10 @@ background-color:#b98649;background-image:radial-gradient(ellipse at 32% 28%,#4c
  <div id="boardStatus" class="boardStatus" role="status" aria-live="polite"></div>
  <div id="boardOverview"><div id="boardGrid" class="boardGrid" data-layout="classic"></div></div>
  <section id="boardCategoryList" hidden><div id="boardCategoryItems" class="boardCategoryItems"></div></section>
- <section id="boardDetail" hidden><article id="boardDetailPaper" class="boardDetailPaper"><div id="boardDetailCategory" class="boardDetailCategory"></div><h3 id="boardDetailTitle"></h3><div id="boardDetailBody" class="boardDetailBody"></div><div id="boardDetailImages" class="boardDetailImages"></div><div id="boardDetailDate" class="boardDate"></div></article><div class="boardDetailActions"><button type="button" id="boardLike" class="btn"></button><button type="button" id="boardEdit" class="btn green" hidden>Rediger</button><button type="button" id="boardDelete" class="btn" hidden>Slet</button></div></section>
+ <section id="boardDetail" hidden><article id="boardDetailPaper" class="boardDetailPaper"><div id="boardDetailCategory" class="boardDetailCategory"></div><h3 id="boardDetailTitle"></h3><div id="boardDetailBody" class="boardDetailBody"></div><div id="boardDetailImages" class="boardDetailImages"></div><div id="boardDetailFiles" class="boardDetailFiles"></div><div id="boardDetailDate" class="boardDate"></div></article><div class="boardDetailActions"><button type="button" id="boardLike" class="btn"></button><button type="button" id="boardEdit" class="btn green" hidden>Rediger</button><button type="button" id="boardDelete" class="btn" hidden>Slet</button></div></section>
  <section id="boardEditor" hidden><form id="boardForm" class="boardForm"><label for="boardEditTitle">Titel</label><input id="boardEditTitle" class="fieldInput" maxlength="90" required><label for="boardEditBody">Tekst</label><div id="boardRichToolbar" class="boardRichToolbar" role="toolbar" aria-label="Formatering">
 <button type="button" class="btn" data-rich-command="bold" title="Fed"><b>B</b></button><button type="button" class="btn" data-rich-command="italic" title="Kursiv"><i>I</i></button><button type="button" class="btn" data-rich-command="underline" title="Understregning"><u>U</u></button><button type="button" class="btn" data-rich-command="formatBlock" data-rich-value="h2" title="Overskrift">H2</button><button type="button" class="btn" data-rich-command="insertUnorderedList" title="Punktopstilling">• Liste</button><button type="button" class="btn" data-rich-command="insertOrderedList" title="Nummereret liste">1. Liste</button><button type="button" class="btn" data-rich-command="formatBlock" data-rich-value="p" title="Brødtekst">Tekst</button><button type="button" class="btn" id="boardInsertImage" title="Indsæt billede">＋ 📷</button>
-</div><div class="fieldInput boardRichEditor" id="boardEditBody" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Skriv og formater teksten" spellcheck="true" data-placeholder="Skriv din guide eller dit opslag her…"></div><label class="boardCheck"><input id="boardEditPinned" type="checkbox"> Fastgør øverst</label><div id="boardImageEditor" class="boardImageEditor" hidden><strong>Billeder (maks. 4)</strong><div id="boardImageRows" class="boardImageRows"></div><label class="boardFileLabel" for="boardImageInput">＋ Indsæt billeder i teksten</label><input id="boardImageInput" type="file" accept="image/*" multiple hidden><div class="boardImageHint" id="boardImageHint">Billeder komprimeres automatisk og gemmes uden for databasen.</div></div><button id="boardSave" type="submit" class="btn green">Gem opslag</button></form></section>
+</div><div class="fieldInput boardRichEditor" id="boardEditBody" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Skriv og formater teksten" spellcheck="true" data-placeholder="Skriv din guide eller dit opslag her…"></div><label class="boardCheck"><input id="boardEditPinned" type="checkbox"> Fastgør øverst</label><div id="boardImageEditor" class="boardImageEditor" hidden><strong>Billeder (maks. 4)</strong><div id="boardImageRows" class="boardImageRows"></div><label class="boardFileLabel" for="boardImageInput">＋ Indsæt billeder i teksten</label><input id="boardImageInput" type="file" accept="image/*" multiple hidden><div class="boardImageHint" id="boardImageHint">Billeder komprimeres automatisk og gemmes uden for databasen.</div></div><div id="boardFileEditor" class="boardImageEditor" hidden><strong>Vedhæftede dokumenter (maks. 4)</strong><div id="boardFileRows" class="boardImageRows"></div><label class="boardFileLabel" for="boardFileInput">＋ Vedhæft filer</label><input id="boardFileInput" type="file" accept=".pdf,.docx,.xlsx,.pptx,.txt,.csv,.odt,.ods,.odp" multiple hidden><div class="boardImageHint" id="boardFileHint">PDF, Word, Excel, PowerPoint og tekstfiler · maks. 5 MB pr. fil.</div></div><button id="boardSave" type="submit" class="btn green">Gem opslag</button></form></section>
  </div></div>
 
 <dialog id="boardImageDialog" aria-labelledby="boardImageZoomTitle"><div class="boardImageDialogHead"><strong id="boardImageZoomTitle">Billede</strong><button type="button" id="boardImageZoomClose" aria-label="Luk billede">×</button></div><img id="boardImageZoom" alt="Billede fra opslag"></dialog>
@@ -3876,6 +3892,9 @@ const boardArtTemplates={rules:['Klubbens regler','book','⚽'],chairman:['Nyt f
 const boardArtRatios={rules:575/465,chairman:366/389,minutes:405/448,guides:510/396,contacts:296/445,fun:238/434};
 let boardPosts=[],boardLikes=[],boardCategory=null,boardSelected=null,boardEditing=null,boardBusy=false,boardLoadSerial=0,boardMode='overview',boardDataReady=false;
 const boardImageBucket='ok-board-images',boardImageMax=4;let boardImageDraft=[],boardImageSerial=0,boardRichRange=null,boardRichPreviewUrls=[];
+const boardFileBucket='ok-board-files',boardFileMax=4,boardFileBytes=5000000;
+const boardFileTypes=Object.freeze({pdf:'application/pdf',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',txt:'text/plain',csv:'text/csv',odt:'application/vnd.oasis.opendocument.text',ods:'application/vnd.oasis.opendocument.spreadsheet',odp:'application/vnd.oasis.opendocument.presentation'});
+let boardFileDraft=[];
 const boardRichPrefix='<!--ok-rich-v1-->';
 const boardStaticGuideKeys=new Set(['static:theme-switch-v1','static:notifications-v1','static:ranking-v1']);
 function boardCanEdit(p){const me=currentPerson();return !!me&&!!p&&(me.admin||(p.category==='chairman'&&String(me.id)===boardChairId))}
@@ -3929,7 +3948,7 @@ function boardRenderCategory(){
   const content=document.createElement('span');content.className='boardListContent';
   const title=document.createElement('span');title.className='boardListTitle';title.textContent=p.title;
   const preview=document.createElement('span');preview.className='boardListPreview';preview.textContent=boardPlainPreview(p.body)||'Ingen tekst endnu.';
-  const meta=document.createElement('span');meta.className='boardListMeta';meta.textContent=new Date(p.updated_at).toLocaleDateString('da-DK')+' · ♥ '+boardLikes.filter(l=>l.post_id===p.id).length;
+  const meta=document.createElement('span');meta.className='boardListMeta';meta.textContent=new Date(p.updated_at).toLocaleDateString('da-DK')+' · ♥ '+boardLikes.filter(l=>l.post_id===p.id).length+((p.file_attachments||[]).length?' · 📎 '+p.file_attachments.length:'');
   const arrow=document.createElement('span');arrow.className='boardListChevron';arrow.setAttribute('aria-hidden','true');arrow.textContent='›';
   content.append(title,preview,meta);btn.append(icon,content,arrow);btn.addEventListener('click',()=>boardOpenDetail(p.id));host.append(btn);
  });
@@ -4111,12 +4130,77 @@ async function boardRemoveUnusedImages(paths){
  const safe=(paths||[]).filter(boardStoredImage);if(!safe.length)return;
  try{const r=await supabaseClient.storage.from(boardImageBucket).remove(safe);if(r.error)console.warn('Kunne ikke rydde billeder',r.error)}catch(e){console.warn('Kunne ikke rydde billeder',e)}
 }
+function boardFileExt(name){const ext=String(name||'').split('.').pop().toLowerCase();return Object.prototype.hasOwnProperty.call(boardFileTypes,ext)?ext:''}
+function boardFilePath(path){return typeof path==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}[.](pdf|docx|xlsx|pptx|txt|csv|odt|ods|odp)$/.test(path)}
+function boardSafeFileName(name,ext){
+ const base=String(name||'').replace(/[\\/\u0000-\u001f\u007f]/g,'_').replace(/\.[^.]*$/,'').trim().slice(0,145)||'Dokument';return base+'.'+ext;
+}
+function boardFileSize(bytes){const n=Number(bytes);return n<1000000?Math.max(1,Math.round(n/1000))+' KB':(n/1000000).toLocaleString('da-DK',{maximumFractionDigits:1})+' MB'}
+function boardRenderFileDraft(){
+ const host=boardEl('boardFileRows');host.replaceChildren();
+ for(const [i,item] of boardFileDraft.entries()){
+  const row=document.createElement('div');row.className='boardImageRow';
+  const label=document.createElement('span');label.textContent=(item.file?.name||item.name)+' · '+boardFileSize(item.file?.size||item.size);
+  const remove=document.createElement('button');remove.type='button';remove.className='btn';remove.textContent='Fjern';remove.onclick=()=>{if(boardBusy||!currentPerson()?.admin)return;boardFileDraft.splice(i,1);boardRenderFileDraft()};
+  row.append(label,remove);host.append(row);
+ }
+ boardEl('boardFileInput').disabled=boardBusy||boardFileDraft.length>=boardFileMax;
+ boardEl('boardFileHint').textContent=boardFileDraft.length+' / '+boardFileMax+' filer · PDF, DOCX, XLSX, PPTX, TXT, CSV, ODT, ODS, ODP · maks. 5 MB pr. fil.';
+}
+boardEl('boardFileInput').addEventListener('change',e=>{
+ if(!currentPerson()?.admin||boardBusy){e.target.value='';return}
+ let rejected=false;for(const file of Array.from(e.target.files||[])){
+  const ext=boardFileExt(file.name);
+  if(!ext||file.size<1||file.size>boardFileBytes||boardFileDraft.length>=boardFileMax){rejected=true;continue}
+  boardFileDraft.push({file,ext,name:boardSafeFileName(file.name,ext),size:file.size});
+ }
+ e.target.value='';boardRenderFileDraft();if(rejected)boardEl('boardFileHint').textContent='En eller flere filer blev fravalgt. Maks. 4 understøttede filer på højst 5 MB pr. fil.';
+});
+async function boardUploadFiles(uploaded){
+ const files=[];
+ for(const item of boardFileDraft){
+  if(item.path){files.push({path:item.path,name:item.name,size:item.size});continue}
+  if(!item.file||!boardFileTypes[item.ext])throw Error('Ugyldig filtype');
+  const path=crypto.randomUUID()+'.'+item.ext;
+  const r=await supabaseClient.storage.from(boardFileBucket).upload(path,item.file,{contentType:boardFileTypes[item.ext],cacheControl:'3600',upsert:false});
+  if(r.error)throw r.error;uploaded.push(path);files.push({path,name:item.name,size:item.size});
+ }
+ return files;
+}
+async function boardRemoveUnusedFiles(paths){
+ const safe=(paths||[]).filter(boardFilePath);if(!safe.length)return;
+ try{const r=await supabaseClient.storage.from(boardFileBucket).remove(safe);if(r.error)console.warn('Kunne ikke rydde dokumenter',r.error)}catch(e){console.warn('Kunne ikke rydde dokumenter',e)}
+}
+async function boardDownloadFile(file,button){
+ if(!currentPerson()||!boardFilePath(file.path))return;
+ button.disabled=true;const old=button.querySelector('.boardDocAction');if(old)old.textContent='…';
+ try{
+  const result=await supabaseClient.storage.from(boardFileBucket).createSignedUrl(file.path,120,{download:file.name});
+  if(result.error||!result.data?.signedUrl)throw result.error||Error('Dokumentet kunne ikke hentes');
+  const a=document.createElement('a');a.href=result.data.signedUrl;a.download=file.name;a.rel='noopener noreferrer';document.body.append(a);a.click();a.remove();
+ }catch(e){boardStatus('Filen kunne ikke hentes. Prøv igen.');console.error('Board download',e)}
+ finally{button.disabled=false;if(old)old.textContent='↓'}
+}
+function boardShowFiles(p){
+ const host=boardEl('boardDetailFiles');host.replaceChildren();const files=Array.isArray(p.file_attachments)?p.file_attachments.filter(x=>boardFilePath(x.path)):[];
+ if(!files.length)return;
+ const title=document.createElement('h4');title.textContent='Vedhæftede filer';host.append(title);
+ for(const file of files){
+  const button=document.createElement('button');button.type='button';button.className='boardDocumentButton';button.setAttribute('aria-label','Hent '+file.name);
+  const icon=document.createElement('span');icon.className='boardDocIcon';icon.textContent=boardFileExt(file.path).toUpperCase();
+  const info=document.createElement('span');info.className='boardDocInfo';
+  const name=document.createElement('span');name.className='boardDocName';name.textContent=file.name;
+  const meta=document.createElement('span');meta.className='boardDocMeta';meta.textContent=boardFileSize(file.size)+' · Download';
+  const action=document.createElement('span');action.className='boardDocAction';action.textContent='↓';action.setAttribute('aria-hidden','true');
+  info.append(name,meta);button.append(icon,info,action);button.onclick=()=>boardDownloadFile(file,button);host.append(button);
+ }
+}
 function boardOpenDetail(id){
  const p=boardPosts.find(x=>x.id===id);if(!p)return;
  boardCategory=p.category==='news'?'fun':p.category;boardSelected=id;boardStatus();boardView('detail');
  const paper=boardEl('boardDetailPaper');paper.className='boardDetailPaper board-'+p.style;
  boardEl('boardDetailCategory').textContent=boardCategories[boardCategory]||'Opslag';
- boardEl('boardDetailTitle').textContent=p.title;const inline=boardSetBody(boardEl('boardDetailBody'),p.body,p);boardShowImages(p,inline);
+ boardEl('boardDetailTitle').textContent=p.title;const inline=boardSetBody(boardEl('boardDetailBody'),p.body,p);boardShowImages(p,inline);boardShowFiles(p);
  boardEl('boardDetailDate').textContent='Opdateret '+new Date(p.updated_at).toLocaleDateString('da-DK');
  const mine=boardLikes.some(l=>l.post_id===id&&String(l.member_id)===String(currentPerson()?.id));
  const like=boardEl('boardLike');like.textContent=(mine?'♥ Synes godt om':'♡ Synes godt om')+' · '+boardLikes.filter(l=>l.post_id===id).length;like.setAttribute('aria-pressed',String(mine));
@@ -4128,7 +4212,7 @@ function boardOpenEditor(p=null){
  const chairOnly=!currentPerson()?.admin;
  boardEl('boardEditTitle').value=p?.title||'';boardEl('boardEditTitle').disabled=chairOnly;
  boardEl('boardEditPinned').checked=!!p?.pinned;boardEl('boardEditPinned').disabled=chairOnly;
- boardImageDraft=(p?.image_paths||[]).map(path=>({path,ref:path}));boardEl('boardImageEditor').hidden=chairOnly;boardRichReset(p);boardRenderImageDraft();
+ boardImageDraft=(p?.image_paths||[]).map(path=>({path,ref:path}));boardEl('boardImageEditor').hidden=chairOnly;boardRichReset(p);boardRenderImageDraft();boardFileDraft=(p?.file_attachments||[]).map(file=>({...file}));boardEl('boardFileEditor').hidden=chairOnly;boardRenderFileDraft();
 }
 boardEl('rulesBtn').onclick=()=>{
  if(!currentPerson()){overlays.login.classList.add('open');return}
@@ -4145,16 +4229,17 @@ boardEl('boardForm').addEventListener('submit',async e=>{
  if(!title){boardStatus('Skriv en titel.');return}
  const payload=currentPerson()?.admin?{title,body,pinned:boardEl('boardEditPinned').checked}:{body};
  if(!existing){payload.category=boardCategory;payload.style=boardArtTemplates[boardCategory][1]}
- boardBusy=true;boardEl('boardSave').disabled=true;boardEl('boardImageInput').disabled=true;boardStatus('Gemmer…');
- const uploaded=[];let saved=false;
+ boardBusy=true;boardEl('boardSave').disabled=true;boardEl('boardImageInput').disabled=true;boardEl('boardFileInput').disabled=true;boardStatus('Gemmer…');
+ const uploaded=[],uploadedFiles=[];let saved=false;
  try{
-  if(currentPerson()?.admin){if(boardImageDraft.some(x=>x.file))boardStatus('Komprimerer og uploader billeder…');const refMap=new Map();payload.image_paths=await boardUploadDraft(uploaded,refMap);payload.body=boardRichSerialize(refMap)}
+  if(currentPerson()?.admin){if(boardImageDraft.some(x=>x.file))boardStatus('Komprimerer og uploader billeder…');const refMap=new Map();payload.image_paths=await boardUploadDraft(uploaded,refMap);payload.body=boardRichSerialize(refMap);if(boardFileDraft.some(x=>x.file))boardStatus('Uploader dokumenter…');payload.file_attachments=await boardUploadFiles(uploadedFiles)}
   const res=existing?await supabaseClient.from('ok_board_posts').update(payload).eq('id',existing.id).select('id').single():await supabaseClient.from('ok_board_posts').insert(payload).select('id').single();
   if(res.error)throw res.error;saved=true;
   if(payload.image_paths)await boardRemoveUnusedImages((existing?.image_paths||[]).filter(x=>!payload.image_paths.includes(x)));
+  if(payload.file_attachments)await boardRemoveUnusedFiles((existing?.file_attachments||[]).map(x=>x.path).filter(path=>!payload.file_attachments.some(x=>x.path===path)));
   if(await boardLoad()){boardOpenCategory(boardCategory);boardStatus('Opslaget er gemt.')}
- }catch(err){if(!saved)await boardRemoveUnusedImages(uploaded);boardStatus('Opslaget kunne ikke gemmes. '+(err?.message||'Prøv igen.'));console.error('Board save',err)}
- finally{boardBusy=false;boardEl('boardSave').disabled=false;boardRenderImageDraft()}
+ }catch(err){if(!saved){await boardRemoveUnusedImages(uploaded);await boardRemoveUnusedFiles(uploadedFiles)}boardStatus('Opslaget kunne ikke gemmes. '+(err?.message||'Prøv igen.'));console.error('Board save',err)}
+ finally{boardBusy=false;boardEl('boardSave').disabled=false;boardRenderImageDraft();boardRenderFileDraft()}
 });
 boardEl('boardLike').onclick=async()=>{
  if(boardBusy||!currentPerson()||!boardSelected)return;
@@ -4170,7 +4255,7 @@ boardEl('boardLike').onclick=async()=>{
 boardEl('boardDelete').onclick=async()=>{
  const id=boardSelected;if(boardBusy||!currentPerson()?.admin||['rules','chairman'].includes(id)||!confirm('Vil du slette dette opslag?'))return;
  boardBusy=true;boardEl('boardDelete').disabled=true;
- try{const images=boardPosts.find(p=>p.id===id)?.image_paths||[];const res=await supabaseClient.from('ok_board_posts').delete().eq('id',id).select('id').single();if(res.error)throw res.error;await boardRemoveUnusedImages(images);if(await boardLoad()){boardOpenCategory(boardCategory);boardStatus('Opslaget er slettet.')}}
+ try{const post=boardPosts.find(p=>p.id===id);const images=post?.image_paths||[],files=(post?.file_attachments||[]).map(x=>x.path);const res=await supabaseClient.from('ok_board_posts').delete().eq('id',id).select('id').single();if(res.error)throw res.error;await boardRemoveUnusedImages(images);await boardRemoveUnusedFiles(files);if(await boardLoad()){boardOpenCategory(boardCategory);boardStatus('Opslaget er slettet.')}}
  catch(e){boardStatus('Opslaget kunne ikke slettes.')}
  finally{boardBusy=false;boardEl('boardDelete').disabled=false}
 };
