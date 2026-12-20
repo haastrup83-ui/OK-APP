@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="oddset-app-version" content="182">
+<meta name="oddset-app-version" content="183">
 <meta name="theme-color" content="#073927">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -3059,6 +3059,7 @@ html[data-theme="olsenbanden"].clubTheme .brand::after{
  html[data-theme="olsenbanden"].clubTheme .brand::after{height:50px}
 }
 </style>
+<link rel="stylesheet" href="./ok-admin-coupons.css?v=183">
 </head>
 <body>
 <div class="snowfall" aria-hidden="true">
@@ -3270,6 +3271,7 @@ html[data-theme="olsenbanden"].clubTheme .brand::after{
   <button class="adminTab" type="button" data-admin-tab="registrations">Registreringer</button>
   <button class="adminTab" type="button" data-admin-tab="pushMessages">Pushbeskeder</button>
   <button class="adminTab" type="button" data-admin-tab="themeMessages">Temabeskeder</button>
+  <button class="adminTab" type="button" data-admin-tab="coupons">Kuponer</button>
 </div>
 <div class="adminTabPanels">
   <section class="adminPanel active" data-admin-panel="users">
@@ -3326,6 +3328,7 @@ html[data-theme="olsenbanden"].clubTheme .brand::after{
 
   <section class="adminPanel" data-admin-panel="pushMessages" id="adminPushMessages"></section>
   <section class="adminPanel" data-admin-panel="themeMessages" id="adminThemeMessages"></section>
+  <section class="adminPanel" data-admin-panel="coupons" id="adminCoupons"></section>
 
   <section class="adminPanel" data-admin-panel="registrations">
     <h3 style="font-size:16px;margin-top:0">Registreringer</h3>
@@ -5149,6 +5152,7 @@ function setAdminTab(tabName){
  if(name==='season')syncAdminSeasonUi();
  if(name==='registrations')initAdminRegistrations();
  if(name==='pushMessages'||name==='themeMessages')window.okMessageAdmin?.open(name);
+ if(name==='coupons')window.okAdminCoupons?.open();
 }
 function adminStatusLabel(status){return status==='active'?'Aktiv':status==='closed'?'Lukket':'Ikke startet'}
 function adminMemberName(id){const m=adminRegistrationMembers.find(x=>String(x.id)===String(id));return m?.nickname||m?.full_name||'Ukendt bruger'}
@@ -5780,5 +5784,6 @@ Object.values(overlays).filter(Boolean).forEach(o=>o.addEventListener('click',e=
 
 <script src="./ok-push-secure.js?v=173"></script>
 <script src="./ok-message-admin.js?v=180"></script>
+<script src="./ok-admin-coupons.js?v=183"></script>
 </body>
 </html>

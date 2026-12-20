@@ -1,0 +1,22 @@
+#adminCoupons [hidden]{display:none!important}
+#adminCoupons h3{margin:0 0 5px}
+#adminCoupons .okCouponActions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+#adminCoupons .okCouponActions .btn{flex:1;min-width:100px}
+#adminCoupons .okCouponForm{display:grid;gap:10px;border:1px solid #ffffff26;border-radius:12px;padding:12px;margin:10px 0;background:#ffffff06}
+#adminCoupons .okCouponField{display:grid;gap:3px;min-width:0}
+#adminCoupons .fieldInput{width:100%;min-width:0}
+#adminCoupons .okCouponGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#adminCoupons .okCouponMatch,#adminCoupons .okCouponCard{border:1px solid #ffffff25;border-radius:12px;padding:10px;margin:8px 0;background:#ffffff08}
+#adminCoupons .okCouponHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+#adminCoupons .okCouponStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}
+#adminCoupons .okCouponStats>div{display:grid;gap:4px;padding:7px;border-radius:8px;background:#ffffff08;overflow-wrap:anywhere}
+#adminCoupons .okCouponStats strong{font-size:14px;font-variant-numeric:tabular-nums}
+#adminCoupons .okCouponLeg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border-top:1px solid #ffffff1a;padding:10px 0}
+#adminCoupons .okCouponLeg>div:last-child{display:grid;gap:5px;text-align:right}
+#adminCoupons .okCouponPill{display:inline-block;font-size:10px;white-space:nowrap;padding:4px 7px;border:1px solid #ffffff35;border-radius:999px;color:#e3e3e3}
+#adminCoupons .okCouponPill[data-state="won"]{color:#8ef0ad;border-color:#509a65}
+#adminCoupons .okCouponPill[data-state="lost"]{color:#ffaaaa;border-color:#a94c4c}
+#adminCoupons .okCouponPill[data-state="live"],#adminCoupons .okCouponPill[data-state="cashed"]{color:#ffd477;border-color:#b6923e}
+#adminCoupons .okCouponImage{display:block;max-height:300px;max-width:100%;margin:auto;border-radius:8px;object-fit:contain}
+#adminCoupons textarea{resize:vertical}
+@media(max-width:390px){#adminCoupons .okCouponStats strong{font-size:12px}#adminCoupons .okCouponStats>div{padding:5px}}
