@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="oddset-app-version" content="166">
+<meta name="oddset-app-version" content="167">
 <meta name="theme-color" content="#073927">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2726,6 +2726,19 @@ background-color:#b98649;background-image:radial-gradient(ellipse at 32% 28%,#4c
 #rulesOverlay .boardReleaseEntry ul{margin:7px 0 0;padding-left:18px;font-size:13px;line-height:1.45}
 #rulesOverlay .boardReleaseEntry li+li{margin-top:4px}
 </style>
+<style>
+/* v167: fit the board art to the available viewport, retain accessible overflow on very short screens. */
+#rulesOverlay .boardGrid[data-layout="classic"]{gap:3px 4px!important;padding:6px 5px 8px!important;align-content:space-evenly!important}
+#rulesOverlay .boardTile.board-photo-art{justify-self:center;align-self:center!important;min-height:0!important}
+#rulesOverlay .boardTile.board-photo-art .boardArtVisual{min-height:0!important}
+#rulesOverlay .boardBottomRow{grid-column:1/-1;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 3px 3px;box-sizing:border-box}
+#rulesOverlay .boardBottomRow .boardRofusCard{flex:1 1 270px;width:auto;max-width:390px;align-self:center;gap:5px 7px;padding:9px 8px 6px}
+#rulesOverlay .boardBottomRow .boardRofusBrand strong{font-size:clamp(20px,5.9vw,29px)}
+#rulesOverlay .boardBottomRow .boardRofusInfo>strong{font-size:12px}
+#rulesOverlay .boardBottomRow .boardRofusHelp{padding-top:4px}
+#rulesOverlay .boardBottomRow .boardUpdatesKeyring{grid-column:auto;flex:0 0 52px;width:52px;min-width:44px;height:60px;padding:0!important;align-self:center;justify-self:auto;justify-content:center;transform:rotate(7deg)}
+#rulesOverlay .boardKeyTag{display:none!important}
+</style>
 </head>
 <body>
 <div class="snowfall" aria-hidden="true">
@@ -3958,14 +3971,28 @@ function boardView(mode){
  close.setAttribute('aria-label',closeText);close.title=closeText;
  if(mode==='overview'){requestAnimationFrame(boardSizeArt);}else{boardEl(panes[mode]).scrollTop=0;}
 }
+function boardFitScale(width,height,columns,ratios,footerHeight,hGap,vGap){
+ const columnWidth=Math.max(1,(width-hGap*(columns-1))/columns);
+ const rows=[];ratios.forEach((ratio,i)=>{const row=Math.floor(i/columns);rows[row]=Math.max(rows[row]||0,columnWidth*ratio)});
+ const total=rows.reduce((sum,row)=>sum+row,0);
+ const available=height-footerHeight-vGap*rows.length-8;
+ return {columnWidth,scale:Math.max(.65,Math.min(1,available/Math.max(1,total)))};
+}
 function boardSizeArt(){
  if(boardMode!=='overview'||!overlays.rules.classList.contains('open'))return;
- for(const tile of boardEl('boardGrid').querySelectorAll('.board-photo-art')){
-  const width=tile.getBoundingClientRect().width,ratio=boardArtRatios[tile.dataset.art];
-  if(width>0&&ratio){const h=Math.max(90,Math.round(width*ratio));tile.style.setProperty('height',h+'px','important');const art=tile.querySelector('.boardArtVisual');if(art)art.style.setProperty('height',h+'px','important')}
+ const grid=boardEl('boardGrid'),tiles=Array.from(grid.querySelectorAll('.board-photo-art')),footer=grid.querySelector('.boardBottomRow');
+ if(!tiles.length||!footer||grid.clientWidth<1||grid.clientHeight<1)return;
+ const css=getComputedStyle(grid),n=value=>parseFloat(value)||0,columns=css.gridTemplateColumns.trim().split(/\s+/).length||2;
+ const width=grid.clientWidth-n(css.paddingLeft)-n(css.paddingRight),height=grid.clientHeight-n(css.paddingTop)-n(css.paddingBottom);
+ const fit=boardFitScale(width,height,columns,tiles.map(t=>boardArtRatios[t.dataset.art]||1),footer.getBoundingClientRect().height,n(css.columnGap),n(css.rowGap));
+ for(const tile of tiles){
+  const w=Math.max(1,Math.floor(fit.columnWidth*fit.scale)),h=Math.max(1,Math.floor(w*(boardArtRatios[tile.dataset.art]||1)));
+  tile.style.setProperty('width',w+'px','important');tile.style.setProperty('height',h+'px','important');tile.style.setProperty('min-height','0','important');
+  const art=tile.querySelector('.boardArtVisual');if(art){art.style.setProperty('height',h+'px','important');art.style.setProperty('min-height','0','important')}
  }
 }
 window.addEventListener('resize',()=>{if(overlays.rules.classList.contains('open'))requestAnimationFrame(boardSizeArt)});
+if(typeof ResizeObserver==='function'){const boardResizeObserver=new ResizeObserver(()=>requestAnimationFrame(boardSizeArt));boardResizeObserver.observe(boardEl('boardGrid'));}
 function boardClose(){
  if(boardBusy)return;
  if(boardMode==='edit'||(boardMode==='detail'&&boardCategory!=='rules')){boardOpenCategory(boardCategory);return}
@@ -3974,6 +4001,7 @@ function boardClose(){
 }
 // Add a new entry at the beginning of this changelog whenever a new app version is published.
 const boardAppReleases=[
+ {version:'167',title:'Mere kompakt opslagstavle',items:['Nøgleringen står nu alene ved ROFUS-kortet, og tavlens illustrationer tilpasses skærmens højde.']},
  {version:'166',title:'App-opdateringer',items:['Ny computer-nøglering på opslagstavlen med versionshistorik.']},
  {version:'165',title:'Visitkort på tavlen',items:['ROFUS og StopSpillet har fået et kontaktkort med klikbare telefonnumre og links.','OK Klubbens visitkort er nu dekorativt uden en underside.']},
  {version:'164',title:'Klubbens regler',items:['Reglerne åbnes direkte fra brochuren. Krydset går tilbage til tavlen.']},
@@ -4006,8 +4034,8 @@ function boardOpenUpdates(){
 function boardRender(){
  const host=boardEl('boardGrid');host.replaceChildren();
  const updates=document.createElement('button');updates.type='button';updates.className='boardUpdatesKeyring';updates.setAttribute('aria-label','Se app-opdateringer og versionshistorik');
- updates.innerHTML='<span class="boardKeyCharm" aria-hidden="true"><span class="boardKeyRing"></span><span class="boardKeyChain"></span><span class="boardMiniLaptop"><span class="boardMiniScreen">OK<span>↗</span></span><span class="boardMiniKeyboard"></span></span></span><span class="boardKeyTag"><strong>App-opdateringer</strong><small>Version '+(document.querySelector('meta[name="oddset-app-version"]')?.content||'166')+' ↗</small></span>';
- updates.addEventListener('click',boardOpenUpdates);host.append(updates);
+ updates.innerHTML='<span class="boardKeyCharm" aria-hidden="true"><span class="boardKeyRing"></span><span class="boardKeyChain"></span><span class="boardMiniLaptop"><span class="boardMiniScreen">OK<span>↗</span></span><span class="boardMiniKeyboard"></span></span></span>';
+ updates.title='App-opdateringer';updates.addEventListener('click',boardOpenUpdates);
  for(const [category,[name,style,icon]] of Object.entries(boardArtTemplates)){
   const staticCard=category==='contacts',tile=document.createElement(staticCard?'div':'button');if(!staticCard)tile.type='button';tile.className='boardTile board-'+style+' board-photo-art'+(staticCard?' boardStaticCard':'');tile.dataset.boardCategory=category;tile.dataset.art=category;tile.title=name;tile.setAttribute('aria-label',staticCard?'OK Klubben – klubbens kontaktkort':'Åbn '+boardCategories[category]);if(staticCard)tile.setAttribute('role','img');
   const artwork=document.createElement('span');artwork.className='boardArtVisual';artwork.setAttribute('aria-hidden','true');
@@ -4017,7 +4045,7 @@ function boardRender(){
  }
  const rofus=document.createElement('aside');rofus.className='boardRofusCard';rofus.setAttribute('aria-label','ROFUS og hjælp til spilproblemer');
  rofus.innerHTML='<div class="boardRofusBrand"><strong>ROFUS<span>.</span></strong><small>Spillemyndigheden</small></div><div class="boardRofusInfo"><strong>Tag en pause fra spil</strong><div class="boardRofusLinks"><a href="https://rofus.nu/" target="_blank" rel="noopener noreferrer">rofus.nu ↗</a><a href="tel:+4572386020">72 38 60 20</a></div><small>Man–tors 9–15 · fre 9–14</small></div><div class="boardRofusHelp">Brug for rådgivning? <a href="https://www.stopspillet.dk/" target="_blank" rel="noopener noreferrer">StopSpillet</a> · <a href="tel:+4570222825">70 22 28 25</a></div>';
- host.append(rofus);
+ const bottom=document.createElement('div');bottom.className='boardBottomRow';bottom.append(rofus,updates);host.append(bottom);
  boardSizeArt();requestAnimationFrame(boardSizeArt);
 }
 function boardCategoryRows(category){
