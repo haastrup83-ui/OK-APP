@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="oddset-app-version" content="171">
+<meta name="oddset-app-version" content="172">
 <meta name="theme-color" content="#073927">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2900,6 +2900,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #rulesOverlay .boardTearOffs>span.boardTearGone{background:none!important;border:0!important;box-shadow:none!important;transform:none!important;position:relative}
 #rulesOverlay .boardTearOffs>span.boardTearGone:before{content:'';position:absolute;top:0;left:0;right:0;height:5px;background:#f7f1e4;clip-path:polygon(0 0,100% 0,100% 40%,83% 75%,67% 30%,48% 100%,30% 46%,13% 88%,0 40%);border-top:1px dashed #7c89a9}
 </style>
+<style>
+#okPushOverlay .okPushPostLink{display:block;position:relative;text-align:left;width:100%;padding:5px 31px 5px 4px!important;border:0!important;border-radius:4px;background:transparent!important;color:inherit!important;font:inherit;line-height:inherit;cursor:pointer;overflow-wrap:anywhere}
+#okPushOverlay .okPushPostLink:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+#okPushOverlay .okPushPostLink:active{background:#8882!important}
+#okPushOverlay .okPushPostArrow{position:absolute;right:4px;top:50%;transform:translateY(-50%);font-size:25px;line-height:1;font-weight:700;color:inherit;opacity:.8}
+</style>
 </head>
 <body>
 <div class="snowfall" aria-hidden="true">
@@ -4163,6 +4169,7 @@ function boardClose(){
 }
 // Add a new entry at the beginning of this changelog whenever a new app version is published.
 const boardAppReleases=[
+ {version:'172',title:'Klikbare klubbeskeder',items:['Notifikationer om opslag fra formanden og guides kan nu åbne det konkrete opslag direkte fra klokkemenuen eller en pushbesked.']},
  {version:'171',title:'Temavalg gemmes på kontoen',items:['Dit valgte tema hentes fra databasen, så det også bevares ved nyt login og på en ny telefon. Kun et aktivt temavalg ændrer det gemte valg.']},
  {version:'170',title:'Efterlysning med kuglepen',items:['Djonni-opslaget har fået ægte håndskrift, blå kuglepensfarve, kontaktoplysninger og et par afrivne sedler.']},
  {version:'169',title:'En ny seddel på tavlen',items:['Referatkortet er erstattet af en humoristisk efterlysning af Djonni. Humørsedlen er nu dekorativ uden link.']},
@@ -4534,10 +4541,22 @@ function boardOpenEditor(p=null){
  boardEl('boardEditPinned').checked=!!p?.pinned;boardEl('boardEditPinned').disabled=chairOnly;
  boardImageDraft=(p?.image_paths||[]).map(path=>({path,ref:path}));boardEl('boardImageEditor').hidden=chairOnly;boardRichReset(p);boardRenderImageDraft();boardFileDraft=(p?.file_attachments||[]).map(file=>({...file}));boardEl('boardFileEditor').hidden=chairOnly;boardRenderFileDraft();
 }
-boardEl('rulesBtn').onclick=()=>{
- if(!currentPerson()){overlays.login.classList.add('open');return}
+function boardStart(){
+ if(!currentPerson()){overlays.login.classList.add('open');return Promise.resolve(false)}
  boardPosts=[];boardLikes=[];boardCategory=null;boardSelected=null;boardEditing=null;boardDataReady=false;
- boardView('overview');overlays.rules.classList.add('open');boardRender();boardLoad();
+ boardView('overview');overlays.rules.classList.add('open');boardRender();return boardLoad();
+}
+boardEl('rulesBtn').onclick=()=>boardStart();
+window.openBoardPostFromNotification=async function(id){
+ if(!currentPerson()||!dbReady||typeof id!=='string'||!/^[a-zA-Z0-9_-]{1,160}$/.test(id))return;
+ if(boardBusy){showToast('Vent til opslaget er færdigt med at gemme.');return}
+ if(overlays.rules.classList.contains('open')&&boardMode==='edit'&&!confirm('Forlad redigeringen og åbn det nye opslag? Ikke gemte ændringer går tabt.'))return;
+ document.getElementById('okPushOverlay')?.classList.remove('open');
+ const opened=await boardStart();
+ if(!opened||!overlays.rules.classList.contains('open')||boardMode!=='overview')return;
+ const post=boardPosts.find(p=>p.id===id&&['rules','chairman','guides'].includes(p.category));
+ if(post){boardOpenDetail(post.id);return}
+ boardStatus('Opslaget findes ikke længere på tavlen.');
 };
 boardEl('boardAdd').onclick=()=>boardOpenEditor();
 boardEl('boardEdit').onclick=()=>boardOpenEditor(boardPosts.find(x=>x.id===boardSelected));
@@ -5486,7 +5505,7 @@ Object.values(overlays).filter(Boolean).forEach(o=>o.addEventListener('click',e=
 })();
 </script>
 
-<script src="./ok-push-secure.js?v=163"></script>
+<script src="./ok-push-secure.js?v=172"></script>
 <script src="./ok-message-admin.js?v=146"></script>
 </body>
 </html>
