@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="oddset-app-version" content="172">
+<meta name="oddset-app-version" content="173">
 <meta name="theme-color" content="#073927">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -4169,6 +4169,7 @@ function boardClose(){
 }
 // Add a new entry at the beginning of this changelog whenever a new app version is published.
 const boardAppReleases=[
+ {version:'173',title:'Direkte links til rangering og stilling',items:['Rangeringsbeskeder åbner sæsonens afstemning eller resultat. Beskeder om ny fører og overhalinger åbner stillingen for den relevante sæson.']},
  {version:'172',title:'Klikbare klubbeskeder',items:['Notifikationer om opslag fra formanden og guides kan nu åbne det konkrete opslag direkte fra klokkemenuen eller en pushbesked.']},
  {version:'171',title:'Temavalg gemmes på kontoen',items:['Dit valgte tema hentes fra databasen, så det også bevares ved nyt login og på en ny telefon. Kun et aktivt temavalg ændrer det gemte valg.']},
  {version:'170',title:'Efterlysning med kuglepen',items:['Djonni-opslaget har fået ægte håndskrift, blå kuglepensfarve, kontaktoplysninger og et par afrivne sedler.']},
@@ -5090,6 +5091,7 @@ document.getElementById('season')?.addEventListener('change',async e=>{
 });
 
 let favoriteBallots=[],favoriteSeasonId='',favoriteLoadError='',favoriteBusy=false,favoriteConfirmKey='';
+let notificationViewBusy=false,notificationSuppressFavoritesUntil=0;
 const promptedFavorites=new Set();
 const favOverlay=document.getElementById('favoritesOverlay');
 const favBody=document.getElementById('favoritesBody');
@@ -5149,7 +5151,7 @@ function renderFavoritesBar(){
  if(!st.complete&&!voted&&st.ids.includes(me)&&!favoriteLoadError&&!isSeasonReadOnly()){
   const key=dbSeason.id+'|'+me;
   if(!promptedFavorites.has(key))setTimeout(()=>{
-   if(promptedFavorites.has(key)||String(dbSeason?.id)+'|'+String(currentPerson()?.id||'')!==key||document.querySelector('.overlay.open')||balanceBufferDirty)return;
+   if(Date.now()<notificationSuppressFavoritesUntil||promptedFavorites.has(key)||String(dbSeason?.id)+'|'+String(currentPerson()?.id||'')!==key||document.querySelector('.overlay.open')||balanceBufferDirty)return;
    if(favoriteState().ballots.some(b=>String(b.voter_id)===me))return;
    promptedFavorites.add(key);favOverlay.classList.add('open');renderFavoriteDialog();
   },300);
@@ -5254,7 +5256,7 @@ renderFavoritesBar=function(){
  const st=favoriteState(),me=String(currentPerson()?.id||''),voted=st.ballots.some(b=>String(b.voter_id)===me);
  if(!isSeasonReadOnly()&&st.ids.includes(me)){
   if(!st.complete&&!voted)document.getElementById('favoritesProgress').textContent=st.count+'/'+st.ids.length+' har stemt · Husk din stemme';
-  if(st.complete&&!favoriteResultSeen()){const key=favoriteResultKey();setTimeout(()=>{if(key!==favoriteResultKey()||favoriteResultSeen()||document.querySelector('.overlay.open')||balanceBufferDirty||!favoriteState().complete||favoriteLoadError||isSeasonReadOnly())return;favOverlay.classList.add('open');renderFavoriteDialog()},300)}
+  if(st.complete&&!favoriteResultSeen()){const key=favoriteResultKey();setTimeout(()=>{if(Date.now()<notificationSuppressFavoritesUntil||key!==favoriteResultKey()||favoriteResultSeen()||document.querySelector('.overlay.open')||balanceBufferDirty||!favoriteState().complete||favoriteLoadError||isSeasonReadOnly())return;favOverlay.classList.add('open');renderFavoriteDialog()},300)}
  }
  paintFavoriteComparison();
 };
@@ -5357,6 +5359,34 @@ function setMobileView(view){
   }
   const mainScroller=document.querySelector('#oddsetApp>.main');if(mainScroller)mainScroller.scrollTop=0;else window.scrollTo({top:0,behavior:'auto'});
 }
+window.openSeasonNotification=async function(view,seasonId){
+ if(!currentPerson()||!dbReady||!['ranking','standings'].includes(view)||notificationViewBusy)return;
+ if(balanceBufferDirty||favoriteBusy||boardBusy||renewalSaving||adminPinSaving){showToast('Vent eller gem dine ændringer, før du åbner beskeden.');return}
+ const actor=String(currentPerson().id),target=seasonId?allSeasons.find(s=>String(s.id)===String(seasonId)):dbSeason;
+ if(!target){showToast('Sæsonen findes ikke længere.');return}
+ const sameSeason=String(dbSeason?.id)===String(target.id);
+ const bell=document.getElementById('okPushOverlay');
+ if(view==='ranking'&&sameSeason&&favOverlay.classList.contains('open')){bell?.classList.remove('open');return}
+ const otherDialogs=[...document.querySelectorAll('.overlay.open')].filter(o=>o!==bell);
+ if(otherDialogs.length&&!confirm('Luk den åbne dialog og gå til beskedens side? Ikke gemte indtastninger kan gå tabt.'))return;
+ notificationViewBusy=true;notificationSuppressFavoritesUntil=Date.now()+10000;
+ try{
+  // Wait for the login load or an already-running refresh before requesting the event's season.
+  for(let i=0;databaseLoads&&i<40;i++)await new Promise(resolve=>setTimeout(resolve,50));
+  if(databaseLoads){showToast('Data opdateres. Prøv beskeden igen om lidt.');return}
+  if(String(currentPerson()?.id||'')!==actor||balanceBufferDirty||favoriteBusy||boardBusy||renewalSaving||adminPinSaving)return;
+  const ok=await loadDatabase({seasonId:String(target.id),showLoginWhenMissing:false});
+  if(!ok||String(currentPerson()?.id||'')!==actor||String(dbSeason?.id)!==String(target.id))return;
+  bell?.classList.remove('open');for(const modal of otherDialogs)if(modal!==overlays.login)modal.classList.remove('open');
+  setMobileView('standings');
+  if(!window.matchMedia('(max-width:760px)').matches)document.getElementById('standingsSection')?.scrollIntoView({block:'start',behavior:'auto'});
+  if(view==='ranking'){
+   if(!favoriteEligible()){showToast('Der er ingen rangering for denne sæson.');return}
+   favOverlay.classList.add('open');renderFavoritesBar();renderFavoriteDialog();
+  }
+ }catch(e){showToast('Beskedens side kunne ikke åbnes. Prøv igen.');console.warn('Notification route',e)}
+ finally{notificationViewBusy=false;notificationSuppressFavoritesUntil=Date.now()+1500}
+};
 document.querySelectorAll('.mobileNav [data-view]').forEach(a=>a.addEventListener('click',e=>{
   if(window.matchMedia('(max-width:760px)').matches){
     e.preventDefault();
@@ -5505,7 +5535,7 @@ Object.values(overlays).filter(Boolean).forEach(o=>o.addEventListener('click',e=
 })();
 </script>
 
-<script src="./ok-push-secure.js?v=172"></script>
+<script src="./ok-push-secure.js?v=173"></script>
 <script src="./ok-message-admin.js?v=146"></script>
 </body>
 </html>
