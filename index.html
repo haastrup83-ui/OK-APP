@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="oddset-app-version" content="168">
+<meta name="oddset-app-version" content="169">
 <meta name="theme-color" content="#073927">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2775,6 +2775,22 @@ background-color:#b98649;background-image:radial-gradient(ellipse at 32% 28%,#4c
 #rulesOverlay .boardCategoryItems[data-category="chairman"] .boardListItem:active,#rulesOverlay .boardCategoryItems[data-category="guides"] .boardListItem:active{transform:translateY(1px)}
 @media(max-width:360px){#rulesOverlay .boardCategoryItems[data-category="guides"] .boardListIcon{width:50px;flex-basis:50px;height:69px}#rulesOverlay .boardCategoryItems[data-category="guides"] .boardListItem{gap:8px;padding-right:8px!important}#rulesOverlay .boardCategoryItems[data-category="chairman"] .boardListItem{gap:8px}}
 </style>
+<style>
+/* v169: handwritten notice with individual tear-off slips, sized with the same board geometry. */
+#rulesOverlay .boardMissingPoster{container-type:inline-size;overflow:visible!important;cursor:default!important;filter:drop-shadow(2px 3px 2px #3a1c0c88)!important}
+#rulesOverlay .boardMissingPoster:active{transform:none!important}
+#rulesOverlay .boardMissingPaper{box-sizing:border-box;position:relative;display:flex;flex-direction:column;justify-content:space-between;width:94%;height:96%;margin:2%;transform:rotate(-2.2deg);color:#163d76;text-align:left;background:repeating-linear-gradient(0deg,transparent 0 11px,#98bbd526 11px 12px),linear-gradient(112deg,#fffdfa,#f7f1e4 69%,#eee6d4);border:1px solid #d5c9b3;border-bottom:0;border-radius:1px 3px 0 0;box-shadow:2px 3px 3px #4e291e4a;font-family:"Bradley Hand","Marker Felt","Comic Sans MS",cursive;font-weight:600;line-height:1.12}
+#rulesOverlay .boardMissingPaper:before{content:'';position:absolute;top:-6px;left:45%;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#ffb09d,#d53020 49%,#8d1c10 90%);box-shadow:2px 3px 3px #56312b66;z-index:2}
+#rulesOverlay .boardMissingWriting{display:flex;flex-direction:column;gap:3px;flex:1;min-height:0;padding:7% 6% 3%;font-size:clamp(7px,7cqw,15px);overflow-wrap:normal}
+#rulesOverlay .boardMissingWriting>strong{display:block;color:#17396b;font-size:clamp(9px,9cqw,18px);font-weight:900;letter-spacing:-.04em;text-decoration:underline;text-underline-offset:2px;white-space:nowrap;transform:rotate(-2deg)}
+#rulesOverlay .boardMissingWriting b{font-weight:900;text-decoration:underline}
+#rulesOverlay .boardMissingWriting em{font-size:.9em;font-weight:700;color:#17396b;white-space:nowrap;margin-top:1px}
+#rulesOverlay .boardTearOffs{box-sizing:border-box;position:relative;display:flex;height:27%;min-height:23px;max-height:49px;flex:none;border-top:1px dashed #7c89a9}
+#rulesOverlay .boardTearOffs>span{display:flex;align-items:center;justify-content:center;flex:1;min-width:0;background:linear-gradient(100deg,#eee7d9,#fffdfa 70%);border-right:1px dashed #8b887c;box-shadow:1px 2px 1px #593a1b36;transform-origin:top;overflow:visible}
+#rulesOverlay .boardTearOffs>span:last-child{border-right:0;transform:rotate(-4deg);margin-left:1px}
+#rulesOverlay .boardTearOffs>span:nth-child(2){transform:rotate(2deg)}
+#rulesOverlay .boardTearOffs>span>span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:clamp(5px,4.7cqw,9px);line-height:1;white-space:nowrap}
+</style>
 </head>
 <body>
 <div class="snowfall" aria-hidden="true">
@@ -3986,7 +4002,7 @@ document.querySelector('.closeMember').onclick=()=>overlays.member.classList.rem
 const boardChairId='14688114-a8b6-4647-8fbe-540901c4290f';
 const boardCategories={rules:'Klubbens regler',chairman:'Nyt fra formanden',minutes:'Referater',guides:'Guides',contacts:'Klubbens kontaktkort',fun:'Sjov',news:'Sjov'};
 const boardArtTemplates={rules:['Klubbens regler','book','⚽'],chairman:['Nyt fra formanden','sticky','✎'],minutes:['Referater','paper','☑'],guides:['Guides','folder','📱'],contacts:['Klubbens kontaktkort','card','⚽'],fun:['Husk det gode humør!','sticky','✎']};
-const boardArtRatios={rules:575/465,chairman:366/389,minutes:405/448,guides:510/396,contacts:296/445,fun:238/434};
+const boardArtRatios={rules:575/465,chairman:366/389,minutes:1.22,guides:510/396,contacts:296/445,fun:238/434};
 let boardPosts=[],boardLikes=[],boardCategory=null,boardSelected=null,boardEditing=null,boardBusy=false,boardLoadSerial=0,boardMode='overview',boardDataReady=false;
 const boardImageBucket='ok-board-images',boardImageMax=4;let boardImageDraft=[],boardImageSerial=0,boardRichRange=null,boardRichPreviewUrls=[];
 const boardFileBucket='ok-board-files',boardFileMax=4,boardFileBytes=5000000;
@@ -4037,6 +4053,7 @@ function boardClose(){
 }
 // Add a new entry at the beginning of this changelog whenever a new app version is published.
 const boardAppReleases=[
+ {version:'169',title:'En ny seddel på tavlen',items:['Referatkortet er erstattet af en humoristisk efterlysning af Djonni. Humørsedlen er nu dekorativ uden link.']},
  {version:'168',title:'Nye oversigter på tavlen',items:['Nyt fra formanden præsenteres som gule noter, og guides vises som små illustrative brochurer med et bedre tekstoverblik.']},
  {version:'167',title:'Mere kompakt opslagstavle',items:['Nøgleringen står nu alene ved ROFUS-kortet, og tavlens illustrationer tilpasses skærmens højde.']},
  {version:'166',title:'App-opdateringer',items:['Ny computer-nøglering på opslagstavlen med versionshistorik.']},
@@ -4074,7 +4091,13 @@ function boardRender(){
  updates.innerHTML='<span class="boardKeyCharm" aria-hidden="true"><span class="boardKeyRing"></span><span class="boardKeyChain"></span><span class="boardMiniLaptop"><span class="boardMiniScreen">OK<span>↗</span></span><span class="boardMiniKeyboard"></span></span></span>';
  updates.title='App-opdateringer';updates.addEventListener('click',boardOpenUpdates);
  for(const [category,[name,style,icon]] of Object.entries(boardArtTemplates)){
-  const staticCard=category==='contacts',tile=document.createElement(staticCard?'div':'button');if(!staticCard)tile.type='button';tile.className='boardTile board-'+style+' board-photo-art'+(staticCard?' boardStaticCard':'');tile.dataset.boardCategory=category;tile.dataset.art=category;tile.title=name;tile.setAttribute('aria-label',staticCard?'OK Klubben – klubbens kontaktkort':'Åbn '+boardCategories[category]);if(staticCard)tile.setAttribute('role','img');
+  const staticCard=['contacts','fun','minutes'].includes(category),tile=document.createElement(staticCard?'div':'button');if(!staticCard)tile.type='button';tile.className='boardTile board-'+style+' board-photo-art'+(staticCard?' boardStaticCard':'');tile.dataset.boardCategory=category;tile.dataset.art=category;tile.title=category==='minutes'?'Efterlysning: Djonni':name;tile.setAttribute('aria-label',category==='contacts'?'OK Klubben – klubbens kontaktkort':category==='fun'?'Husk det gode humør!':category==='minutes'?'Efterlysning af Djonni. Har ikke set ham i træningscentret længe. Er lidt bekymret. Er han mon stadig i restitutionsfasen? Dusør: en proteinshake. Telefonnumre ikke angivet.':'Åbn '+boardCategories[category]);if(staticCard)tile.setAttribute('role','img');
+  if(category==='minutes'){
+   tile.classList.add('boardMissingPoster');
+   const paper=document.createElement('span');paper.className='boardMissingPaper';paper.setAttribute('aria-hidden','true');
+   paper.innerHTML='<span class="boardMissingWriting"><strong>EFTERLYSNING!</strong><span>Jeg leder efter <b>Djonni.</b><br>Har ikke set ham i træningscentret længe. Er lidt bekymret…<br>Er han mon stadig i restitutionsfasen?</span><em>Dusør: en proteinshake!</em></span><span class="boardTearOffs">'+Array.from({length:5},()=>'<span><span>XX XX XX XX</span></span>').join('')+'</span>';
+   tile.append(paper);host.append(tile);continue;
+  }
   const artwork=document.createElement('span');artwork.className='boardArtVisual';artwork.setAttribute('aria-hidden','true');
   const label=document.createElement('span');label.className='boardArtText';label.textContent=name;artwork.append(label);tile.append(artwork);
   if(category==='rules'){const n=Number(dbSeason?.season_number);if(n&&n!==4){const season=document.createElement('span');season.className='boardArtSeason';season.textContent='SÆSON '+n;tile.append(season)}}
@@ -4117,7 +4140,7 @@ function boardRenderCategory(){
  });
 }
 function boardOpenCategory(category){
- if(category==='contacts'||!Object.prototype.hasOwnProperty.call(boardArtTemplates,category))return;
+ if(['contacts','fun','minutes'].includes(category)||!Object.prototype.hasOwnProperty.call(boardArtTemplates,category))return;
  boardCategory=category;boardSelected=null;boardEditing=null;boardStatus();boardView('category');boardRenderCategory();
 }
 async function boardLoad(){
