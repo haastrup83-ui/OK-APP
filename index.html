@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="oddset-app-version" content="160">
+<meta name="oddset-app-version" content="161">
 <meta name="theme-color" content="#073927">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2627,7 +2627,7 @@ background-color:#b98649;background-image:radial-gradient(ellipse at 32% 28%,#4c
 .boardListEmpty{padding:18px 12px;font-size:13px;text-align:center;border:1px dashed currentColor;border-radius:8px;opacity:.85}
 #rulesOverlay .boardDetailBody a{color:inherit;text-decoration:underline;overflow-wrap:anywhere}
 </style>
-<script src="./ok-board-guides.js?v=160"></script>
+<script src="./ok-board-guides.js?v=161"></script>
 <style>
 #rulesOverlay .boardDetailImages{display:flex;flex-direction:column;gap:12px;margin:12px 0}
 #rulesOverlay .boardDetailImages:empty{display:none!important}
@@ -2647,6 +2647,21 @@ background-color:#b98649;background-image:radial-gradient(ellipse at 32% 28%,#4c
 #boardImageDialog .boardImageDialogHead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
 #boardImageZoomClose{border:1px solid #777;background:#263b30;color:white;border-radius:8px;width:36px;height:36px;font-size:25px;line-height:1;cursor:pointer}
 #boardImageZoom{display:block;width:100%;height:auto;object-fit:contain}
+</style>
+<style>
+#rulesOverlay .boardRichToolbar{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border:1px solid currentColor;border-radius:8px 8px 0 0;background:#8882}
+#rulesOverlay .boardRichToolbar .btn{min-height:33px!important;min-width:32px;padding:5px 8px!important;font-size:12px;line-height:1.2}
+#rulesOverlay .boardRichEditor{min-height:230px;padding:12px!important;border-radius:0 0 8px 8px!important;font-size:14px;line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap;outline-offset:2px;box-sizing:border-box}
+#rulesOverlay .boardRichEditor:empty:before{content:attr(data-placeholder);opacity:.55;pointer-events:none}
+#rulesOverlay .boardRichEditor p,#rulesOverlay .boardDetailBody p{margin:0 0 8px;line-height:1.5}
+#rulesOverlay .boardRichEditor h2,#rulesOverlay .boardDetailBody h2{font-size:20px!important;margin:12px 0 5px!important;line-height:1.2;color:inherit!important}
+#rulesOverlay .boardRichEditor h3,#rulesOverlay .boardDetailBody h3{font-size:17px!important;margin:10px 0 5px!important;line-height:1.2;color:inherit!important}
+#rulesOverlay .boardRichEditor ul,#rulesOverlay .boardRichEditor ol,#rulesOverlay .boardDetailBody ul,#rulesOverlay .boardDetailBody ol{margin:6px 0 9px;padding-left:23px}
+#rulesOverlay .boardRichEditor .boardRichMedia{display:block;max-width:100%;margin:9px 0;padding:7px;border:1px dashed currentColor;border-radius:8px;background:#8882;white-space:normal;user-select:all;cursor:default}
+#rulesOverlay .boardRichEditor .boardRichMedia img{display:block;max-width:100%;max-height:250px;object-fit:contain;margin:5px auto;border-radius:5px}
+#rulesOverlay .boardRichEditor .boardRichMedia span{display:block;font-size:11px;text-align:center}
+#rulesOverlay .boardDetailBody .boardRichInlineImage{display:block;margin:11px 0;white-space:normal}
+#rulesOverlay .boardImageRow button{min-width:44px}
 </style>
 </head>
 <body>
@@ -2822,7 +2837,9 @@ background-color:#b98649;background-image:radial-gradient(ellipse at 32% 28%,#4c
  <div id="boardOverview"><div id="boardGrid" class="boardGrid" data-layout="classic"></div></div>
  <section id="boardCategoryList" hidden><div id="boardCategoryItems" class="boardCategoryItems"></div></section>
  <section id="boardDetail" hidden><article id="boardDetailPaper" class="boardDetailPaper"><div id="boardDetailCategory" class="boardDetailCategory"></div><h3 id="boardDetailTitle"></h3><div id="boardDetailBody" class="boardDetailBody"></div><div id="boardDetailImages" class="boardDetailImages"></div><div id="boardDetailDate" class="boardDate"></div></article><div class="boardDetailActions"><button type="button" id="boardLike" class="btn"></button><button type="button" id="boardEdit" class="btn green" hidden>Rediger</button><button type="button" id="boardDelete" class="btn" hidden>Slet</button></div></section>
- <section id="boardEditor" hidden><form id="boardForm" class="boardForm"><label for="boardEditTitle">Titel</label><input id="boardEditTitle" class="fieldInput" maxlength="90" required><label for="boardEditBody">Tekst</label><textarea class="fieldInput" id="boardEditBody" rows="9" maxlength="12000"></textarea><label class="boardCheck"><input id="boardEditPinned" type="checkbox"> Fastgør øverst</label><div id="boardImageEditor" class="boardImageEditor" hidden><strong>Billeder (maks. 4)</strong><div id="boardImageRows" class="boardImageRows"></div><label class="boardFileLabel" for="boardImageInput">＋ Tilføj billeder</label><input id="boardImageInput" type="file" accept="image/*" multiple hidden><div class="boardImageHint" id="boardImageHint">Billeder komprimeres automatisk og gemmes uden for databasen.</div></div><button id="boardSave" type="submit" class="btn green">Gem opslag</button></form></section>
+ <section id="boardEditor" hidden><form id="boardForm" class="boardForm"><label for="boardEditTitle">Titel</label><input id="boardEditTitle" class="fieldInput" maxlength="90" required><label for="boardEditBody">Tekst</label><div id="boardRichToolbar" class="boardRichToolbar" role="toolbar" aria-label="Formatering">
+<button type="button" class="btn" data-rich-command="bold" title="Fed"><b>B</b></button><button type="button" class="btn" data-rich-command="italic" title="Kursiv"><i>I</i></button><button type="button" class="btn" data-rich-command="underline" title="Understregning"><u>U</u></button><button type="button" class="btn" data-rich-command="formatBlock" data-rich-value="h2" title="Overskrift">H2</button><button type="button" class="btn" data-rich-command="insertUnorderedList" title="Punktopstilling">• Liste</button><button type="button" class="btn" data-rich-command="insertOrderedList" title="Nummereret liste">1. Liste</button><button type="button" class="btn" data-rich-command="formatBlock" data-rich-value="p" title="Brødtekst">Tekst</button><button type="button" class="btn" id="boardInsertImage" title="Indsæt billede">＋ 📷</button>
+</div><div class="fieldInput boardRichEditor" id="boardEditBody" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Skriv og formater teksten" spellcheck="true" data-placeholder="Skriv din guide eller dit opslag her…"></div><label class="boardCheck"><input id="boardEditPinned" type="checkbox"> Fastgør øverst</label><div id="boardImageEditor" class="boardImageEditor" hidden><strong>Billeder (maks. 4)</strong><div id="boardImageRows" class="boardImageRows"></div><label class="boardFileLabel" for="boardImageInput">＋ Indsæt billeder i teksten</label><input id="boardImageInput" type="file" accept="image/*" multiple hidden><div class="boardImageHint" id="boardImageHint">Billeder komprimeres automatisk og gemmes uden for databasen.</div></div><button id="boardSave" type="submit" class="btn green">Gem opslag</button></form></section>
  </div></div>
 
 <dialog id="boardImageDialog" aria-labelledby="boardImageZoomTitle"><div class="boardImageDialogHead"><strong id="boardImageZoomTitle">Billede</strong><button type="button" id="boardImageZoomClose" aria-label="Luk billede">×</button></div><img id="boardImageZoom" alt="Billede fra opslag"></dialog>
@@ -3858,7 +3875,9 @@ const boardCategories={rules:'Klubbens regler',chairman:'Nyt fra formanden',minu
 const boardArtTemplates={rules:['Klubbens regler','book','⚽'],chairman:['Nyt fra formanden','sticky','✎'],minutes:['Referater','paper','☑'],guides:['Guides','folder','📱'],contacts:['Klubbens kontaktkort','card','⚽'],fun:['Husk det gode humør!','sticky','✎']};
 const boardArtRatios={rules:575/465,chairman:366/389,minutes:405/448,guides:510/396,contacts:296/445,fun:238/434};
 let boardPosts=[],boardLikes=[],boardCategory=null,boardSelected=null,boardEditing=null,boardBusy=false,boardLoadSerial=0,boardMode='overview',boardDataReady=false;
-const boardImageBucket='ok-board-images',boardImageMax=4;let boardImageDraft=[],boardImageSerial=0;
+const boardImageBucket='ok-board-images',boardImageMax=4;let boardImageDraft=[],boardImageSerial=0,boardRichRange=null,boardRichPreviewUrls=[];
+const boardRichPrefix='<!--ok-rich-v1-->';
+const boardStaticGuideKeys=new Set(['static:theme-switch-v1','static:notifications-v1','static:ranking-v1']);
 function boardCanEdit(p){const me=currentPerson();return !!me&&!!p&&(me.admin||(p.category==='chairman'&&String(me.id)===boardChairId))}
 function boardStatus(msg=''){boardEl('boardStatus').textContent=msg}
 function boardView(mode){
@@ -3909,7 +3928,7 @@ function boardRenderCategory(){
   const icon=document.createElement('span');icon.className='boardListIcon';icon.setAttribute('aria-hidden','true');icon.textContent=p.pinned?'📌':boardArtTemplates[boardCategory]?.[2]||'▤';
   const content=document.createElement('span');content.className='boardListContent';
   const title=document.createElement('span');title.className='boardListTitle';title.textContent=p.title;
-  const preview=document.createElement('span');preview.className='boardListPreview';preview.textContent=p.body||'Ingen tekst endnu.';
+  const preview=document.createElement('span');preview.className='boardListPreview';preview.textContent=boardPlainPreview(p.body)||'Ingen tekst endnu.';
   const meta=document.createElement('span');meta.className='boardListMeta';meta.textContent=new Date(p.updated_at).toLocaleDateString('da-DK')+' · ♥ '+boardLikes.filter(l=>l.post_id===p.id).length;
   const arrow=document.createElement('span');arrow.className='boardListChevron';arrow.setAttribute('aria-hidden','true');arrow.textContent='›';
   content.append(title,preview,meta);btn.append(icon,content,arrow);btn.addEventListener('click',()=>boardOpenDetail(p.id));host.append(btn);
@@ -3932,8 +3951,40 @@ async function boardLoad(){
   boardStatus();return true;
  }catch(e){if(serial===boardLoadSerial){boardStatus('Kunne ikke hente opslag. Luk og åbn tavlen igen.');console.error('Board load',e)}return false}
 }
-function boardSetBody(el,body){
- el.replaceChildren();const source=body||'Ingen tekst endnu.';
+function boardRichParse(body){const t=document.createElement('template');t.innerHTML=String(body||'').slice(boardRichPrefix.length);return t.content}
+function boardPlainPreview(body){return String(body||'').startsWith(boardRichPrefix)?boardRichParse(body).textContent.replace(/\s+/g,' ').trim():String(body||'')}
+const boardRichTags=new Set(['P','DIV','BR','B','STRONG','I','EM','U','H2','H3','UL','OL','LI','BLOCKQUOTE','A','SPAN']);
+function boardRichCopy(source,target,allowedRefs,mode,refMap=new Map(),inline=[]){
+ for(const child of source.childNodes){
+  if(child.nodeType===3){target.append(document.createTextNode(child.nodeValue));continue}
+  if(child.nodeType!==1)continue;
+  const tag=child.tagName;
+  if(['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','SVG','MATH','VIDEO','AUDIO','FORM','INPUT','BUTTON','IMG','LINK','META','TEMPLATE'].includes(tag))continue;
+  const ref=child.getAttribute('data-board-ref');
+  if(ref&&allowedRefs.has(ref)){
+   const key=refMap.get(ref)||ref;
+   if(mode==='save'){const marker=document.createElement('span');marker.setAttribute('data-board-ref',key);target.append(marker)}
+   else if(mode==='editor'){target.append(boardRichMediaNode(key))}
+   else{const block=document.createElement('span');block.className='boardRichInlineImage';target.append(block);inline.push({path:key,host:block})}
+   continue;
+  }
+  if(ref)continue;
+  if(!boardRichTags.has(tag)){boardRichCopy(child,target,allowedRefs,mode,refMap,inline);continue}
+  const out=document.createElement(tag.toLowerCase());let dest=out;
+  if(tag==='SPAN'){
+   const styles=child.style||{};const marks=[];
+   if(styles.fontWeight==='bold'||Number(styles.fontWeight)>=600)marks.push('strong');
+   if(styles.fontStyle==='italic')marks.push('em');
+   if(String(styles.textDecorationLine||styles.textDecoration||'').includes('underline'))marks.push('u');
+   for(const mark of marks){const m=document.createElement(mark);dest.append(m);dest=m}
+  }
+  if(tag==='A'){try{const u=new URL(child.getAttribute('href')||'');if(['http:','https:'].includes(u.protocol)){out.href=u.href;out.target='_blank';out.rel='noopener noreferrer'}}catch{}}
+  target.append(out);boardRichCopy(child,dest,allowedRefs,mode,refMap,inline);
+ }
+ return inline;
+}
+function boardSetBody(el,body,p=null){
+ el.replaceChildren();if(String(body||'').startsWith(boardRichPrefix)){return boardRichCopy(boardRichParse(body),el,new Set(p?.image_paths||[]),'detail')}const source=body||'Ingen tekst endnu.';
  const re=/https?:\/\/[^\s<>]+/g;let pos=0;
  for(const m of source.matchAll(re)){
   el.append(document.createTextNode(source.slice(pos,m.index)));
@@ -3941,22 +3992,22 @@ function boardSetBody(el,body){
   try{const parsed=new URL(url);if(['http:','https:'].includes(parsed.protocol)){link=document.createElement('a');link.textContent=url;link.href=parsed.href;link.target='_blank';link.rel='noopener noreferrer'}}catch{}
   el.append(link||document.createTextNode(url));pos=m.index+url.length;
  }
- el.append(document.createTextNode(source.slice(pos)));
+ el.append(document.createTextNode(source.slice(pos)));return [];
 }
 function boardStoredImage(path){return typeof path==='string'&&/^[0-9a-f-]{36}[.]jpg$/.test(path)}
 async function boardImageUrl(path){
- if(path==='static:theme-switch-v1'){const url=window.OK_BOARD_GUIDE_IMAGES?.[path];if(!url)throw Error('Illustrationen mangler');return url}
+ if(boardStaticGuideKeys.has(path)){const url=window.OK_BOARD_GUIDE_IMAGES?.[path];if(!url)throw Error('Illustrationen mangler');return url}
  if(!boardStoredImage(path))throw Error('Ugyldig billedehenvisning');
  const r=await supabaseClient.storage.from(boardImageBucket).createSignedUrl(path,900);
  if(r.error||!r.data?.signedUrl)throw r.error||Error('Billedet kunne ikke hentes');
  return r.data.signedUrl;
 }
-async function boardShowImages(p){
+async function boardShowImages(p,inline=[]){
  const serial=++boardImageSerial,host=boardEl('boardDetailImages');host.replaceChildren();
- const paths=Array.isArray(p.image_paths)?p.image_paths:[];
- for(let i=0;i<paths.length;i++){
-  const path=paths[i],wrap=document.createElement('div'),button=document.createElement('button'),img=document.createElement('img'),note=document.createElement('div');
-  button.type='button';button.className='boardAttachmentButton';button.disabled=true;button.setAttribute('aria-label','Forstør billede '+(i+1));img.alt=p.title+' – billede '+(i+1);img.loading='lazy';note.className='boardAttachmentNote';note.textContent='Henter billede…';button.append(img);wrap.append(button,note);host.append(wrap);
+ const refs=new Set(inline.map(x=>x.path));const entries=[...inline,...(p.image_paths||[]).filter(path=>!refs.has(path)).map(path=>({path,host}))];
+ for(let i=0;i<entries.length;i++){
+  const {path,host:imageHost}=entries[i],wrap=document.createElement('span'),button=document.createElement('button'),img=document.createElement('img'),note=document.createElement('div');wrap.style.display='block';
+  button.type='button';button.className='boardAttachmentButton';button.disabled=true;button.setAttribute('aria-label','Forstør billede '+(i+1));img.alt=p.title+' – billede '+(i+1);img.loading='lazy';note.className='boardAttachmentNote';note.textContent='Henter billede…';button.append(img);wrap.append(button,note);imageHost.append(wrap);
   try{
    const url=await boardImageUrl(path);
    if(serial!==boardImageSerial||boardSelected!==p.id||boardMode!=='detail')return;
@@ -3969,19 +4020,61 @@ async function boardShowImages(p){
 }
 boardEl('boardImageZoomClose').onclick=()=>boardEl('boardImageDialog').close();
 boardEl('boardImageDialog').addEventListener('close',()=>boardEl('boardImageZoom').removeAttribute('src'));
+function boardRichMediaNode(ref){
+ const node=document.createElement('span');node.className='boardRichMedia';node.dataset.boardRef=ref;node.contentEditable='false';
+ const item=boardImageDraft.find(x=>x.ref===ref||x.path===ref),caption=document.createElement('span');caption.textContent=item?.file?.name||'Billede';node.append(caption);
+ const img=document.createElement('img');img.alt='Billede i opslag';img.loading='lazy';
+ if(item?.file){const url=URL.createObjectURL(item.file);boardRichPreviewUrls.push(url);img.src=url;node.prepend(img)}else if(item?.path){boardImageUrl(item.path).then(url=>{if(node.isConnected){img.src=url;node.prepend(img)}}).catch(()=>{})}
+ return node;
+}
+function boardRememberRange(){
+ if(boardMode!=='edit')return;const sel=window.getSelection();const editor=boardEl('boardEditBody');if(sel?.rangeCount&&editor.contains(sel.getRangeAt(0).commonAncestorContainer))boardRichRange=sel.getRangeAt(0).cloneRange();
+}
+function boardRestoreRange(){
+ const editor=boardEl('boardEditBody');editor.focus();const sel=window.getSelection();if(!sel)return null;
+ let range=boardRichRange;
+ if(!range||!editor.contains(range.commonAncestorContainer)){range=document.createRange();range.selectNodeContents(editor);range.collapse(false)}
+ sel.removeAllRanges();sel.addRange(range);return range;
+}
+function boardInsertMedia(ref){
+ const editor=boardEl('boardEditBody');const old=[...editor.querySelectorAll('[data-board-ref]')].find(x=>x.dataset.boardRef===ref);if(old){old.scrollIntoView({block:'nearest'});return}
+ const range=boardRestoreRange();const node=boardRichMediaNode(ref);
+ if(range){range.deleteContents();range.insertNode(node);const after=document.createTextNode('\u00a0');node.after(after);range.setStartAfter(after);range.collapse(true);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);boardRichRange=range.cloneRange()}else editor.append(node);
+}
+function boardRichSerialize(refMap=new Map()){
+ const target=document.createElement('div');const allowed=new Set(boardImageDraft.map(i=>i.ref||i.path));
+ boardRichCopy(boardEl('boardEditBody'),target,allowed,'save',refMap);
+ return boardRichPrefix+target.innerHTML;
+}
+function boardRichReset(p){
+ boardRichRange=null;for(const u of boardRichPreviewUrls)URL.revokeObjectURL(u);boardRichPreviewUrls=[];
+ const editor=boardEl('boardEditBody');editor.replaceChildren();const body=p?.body||'';
+ if(String(body).startsWith(boardRichPrefix))boardRichCopy(boardRichParse(body),editor,new Set(p?.image_paths||[]),'editor');
+ else for(const paragraph of String(body).split(/\n\n/)){const block=document.createElement('p');block.textContent=paragraph;editor.append(block)}
+}
+document.addEventListener('selectionchange',boardRememberRange);
+boardEl('boardRichToolbar').querySelectorAll('[data-rich-command]').forEach(btn=>{
+ btn.addEventListener('mousedown',e=>e.preventDefault());
+ btn.addEventListener('click',()=>{if(boardBusy)return;boardRestoreRange();document.execCommand(btn.dataset.richCommand,false,btn.dataset.richValue||null);boardRememberRange()})
+});
+boardEl('boardInsertImage').addEventListener('mousedown',e=>e.preventDefault());
+boardEl('boardInsertImage').onclick=()=>{if(!currentPerson()?.admin||boardBusy||boardImageDraft.length>=boardImageMax)return;boardRememberRange();boardEl('boardImageInput').click()};
+boardEl('boardEditBody').addEventListener('paste',e=>{e.preventDefault();const text=e.clipboardData?.getData('text/plain')||'';document.execCommand('insertText',false,text)});
+boardEl('boardEditBody').addEventListener('drop',e=>e.preventDefault());
 function boardRenderImageDraft(){
  const host=boardEl('boardImageRows');host.replaceChildren();
  boardImageDraft.forEach((item,i)=>{
   const row=document.createElement('div');row.className='boardImageRow';const label=document.createElement('span');label.textContent=item.file?item.file.name:item.path?.startsWith('static:')?'Guideillustration':'Billede '+(i+1);
-  const remove=document.createElement('button');remove.type='button';remove.className='btn';remove.textContent='Fjern';remove.onclick=()=>{if(boardBusy||!currentPerson()?.admin)return;boardImageDraft.splice(i,1);boardRenderImageDraft()};row.append(label,remove);host.append(row);
+  const insert=document.createElement('button');insert.type='button';insert.className='btn';insert.textContent='Indsæt';insert.addEventListener('mousedown',e=>e.preventDefault());insert.onclick=()=>{if(!boardBusy&&currentPerson()?.admin)boardInsertMedia(item.ref||item.path)};
+  const remove=document.createElement('button');remove.type='button';remove.className='btn';remove.textContent='Fjern';remove.onclick=()=>{if(boardBusy||!currentPerson()?.admin)return;for(const node of boardEl('boardEditBody').querySelectorAll('[data-board-ref]'))if(node.dataset.boardRef===(item.ref||item.path))node.remove();boardImageDraft.splice(i,1);boardRenderImageDraft()};row.append(label,insert,remove);host.append(row);
  });
- boardEl('boardImageInput').disabled=boardImageDraft.length>=boardImageMax||boardBusy;
+ boardEl('boardImageInput').disabled=boardImageDraft.length>=boardImageMax||boardBusy;boardEl('boardInsertImage').disabled=boardImageDraft.length>=boardImageMax||boardBusy;boardEl('boardInsertImage').hidden=!currentPerson()?.admin;
  boardEl('boardImageHint').textContent=boardImageDraft.length+' / '+boardImageMax+' billeder · komprimeres automatisk og gemmes separat.';
 }
 boardEl('boardImageInput').addEventListener('change',e=>{
  if(!currentPerson()?.admin||boardBusy){e.target.value='';return}
  const files=Array.from(e.target.files||[]);let rejected=false;
- for(const file of files){if(boardImageDraft.length>=boardImageMax||file.size>20*1024*1024||(!file.type.startsWith('image/')&&file.type)){rejected=true;continue}boardImageDraft.push({file})}
+ for(const file of files){if(boardImageDraft.length>=boardImageMax||file.size>20*1024*1024||(!file.type.startsWith('image/')&&file.type)){rejected=true;continue}const ref='pending:'+crypto.randomUUID();boardImageDraft.push({file,ref});boardInsertMedia(ref)}
  e.target.value='';boardRenderImageDraft();if(rejected)boardEl('boardImageHint').textContent='Maks. fire billeder og 20 MB pr. originalfil.';
 });
 async function boardCompressImage(file){
@@ -4003,14 +4096,14 @@ async function boardCompressImage(file){
   throw Error('Billedet kunne ikke komprimeres til under 450 KB');
  }finally{URL.revokeObjectURL(url)}
 }
-async function boardUploadDraft(uploaded){
+async function boardUploadDraft(uploaded,refMap){
  const paths=[];
  for(const item of boardImageDraft){
   if(item.path){paths.push(item.path);continue}
   if(!item.file)continue;
   const blob=await boardCompressImage(item.file),path=crypto.randomUUID()+'.jpg';
   const r=await supabaseClient.storage.from(boardImageBucket).upload(path,blob,{contentType:'image/jpeg',cacheControl:'3600',upsert:false});
-  if(r.error)throw r.error;uploaded.push(path);paths.push(path);
+  if(r.error)throw r.error;uploaded.push(path);if(item.ref)refMap.set(item.ref,path);paths.push(path);
  }
  return paths;
 }
@@ -4023,7 +4116,7 @@ function boardOpenDetail(id){
  boardCategory=p.category==='news'?'fun':p.category;boardSelected=id;boardStatus();boardView('detail');
  const paper=boardEl('boardDetailPaper');paper.className='boardDetailPaper board-'+p.style;
  boardEl('boardDetailCategory').textContent=boardCategories[boardCategory]||'Opslag';
- boardEl('boardDetailTitle').textContent=p.title;boardSetBody(boardEl('boardDetailBody'),p.body);boardShowImages(p);
+ boardEl('boardDetailTitle').textContent=p.title;const inline=boardSetBody(boardEl('boardDetailBody'),p.body,p);boardShowImages(p,inline);
  boardEl('boardDetailDate').textContent='Opdateret '+new Date(p.updated_at).toLocaleDateString('da-DK');
  const mine=boardLikes.some(l=>l.post_id===id&&String(l.member_id)===String(currentPerson()?.id));
  const like=boardEl('boardLike');like.textContent=(mine?'♥ Synes godt om':'♡ Synes godt om')+' · '+boardLikes.filter(l=>l.post_id===id).length;like.setAttribute('aria-pressed',String(mine));
@@ -4034,8 +4127,8 @@ function boardOpenEditor(p=null){
  boardEditing=p?.id||null;boardStatus();boardView('edit');
  const chairOnly=!currentPerson()?.admin;
  boardEl('boardEditTitle').value=p?.title||'';boardEl('boardEditTitle').disabled=chairOnly;
- boardEl('boardEditBody').value=p?.body||'';boardEl('boardEditPinned').checked=!!p?.pinned;boardEl('boardEditPinned').disabled=chairOnly;
- boardImageDraft=(p?.image_paths||[]).map(path=>({path}));boardEl('boardImageEditor').hidden=chairOnly;boardRenderImageDraft();
+ boardEl('boardEditPinned').checked=!!p?.pinned;boardEl('boardEditPinned').disabled=chairOnly;
+ boardImageDraft=(p?.image_paths||[]).map(path=>({path,ref:path}));boardEl('boardImageEditor').hidden=chairOnly;boardRichReset(p);boardRenderImageDraft();
 }
 boardEl('rulesBtn').onclick=()=>{
  if(!currentPerson()){overlays.login.classList.add('open');return}
@@ -4048,14 +4141,14 @@ boardEl('boardForm').addEventListener('submit',async e=>{
  e.preventDefault();if(boardBusy)return;
  const existing=boardPosts.find(p=>p.id===boardEditing);
  if(!boardCategory||(existing?!boardCanEdit(existing):!currentPerson()?.admin))return;
- const body=boardEl('boardEditBody').value.trim(),title=boardEl('boardEditTitle').value.trim();
+ const body=boardRichSerialize(),title=boardEl('boardEditTitle').value.trim();if(body.length>12000){boardStatus('Teksten er for lang – forkort opslaget.');return}
  if(!title){boardStatus('Skriv en titel.');return}
  const payload=currentPerson()?.admin?{title,body,pinned:boardEl('boardEditPinned').checked}:{body};
  if(!existing){payload.category=boardCategory;payload.style=boardArtTemplates[boardCategory][1]}
  boardBusy=true;boardEl('boardSave').disabled=true;boardEl('boardImageInput').disabled=true;boardStatus('Gemmer…');
  const uploaded=[];let saved=false;
  try{
-  if(currentPerson()?.admin){if(boardImageDraft.some(x=>x.file))boardStatus('Komprimerer og uploader billeder…');payload.image_paths=await boardUploadDraft(uploaded)}
+  if(currentPerson()?.admin){if(boardImageDraft.some(x=>x.file))boardStatus('Komprimerer og uploader billeder…');const refMap=new Map();payload.image_paths=await boardUploadDraft(uploaded,refMap);payload.body=boardRichSerialize(refMap)}
   const res=existing?await supabaseClient.from('ok_board_posts').update(payload).eq('id',existing.id).select('id').single():await supabaseClient.from('ok_board_posts').insert(payload).select('id').single();
   if(res.error)throw res.error;saved=true;
   if(payload.image_paths)await boardRemoveUnusedImages((existing?.image_paths||[]).filter(x=>!payload.image_paths.includes(x)));
