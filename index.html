@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="oddset-app-version" content="156">
+<meta name="oddset-app-version" content="157">
 <meta name="theme-color" content="#073927">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2576,6 +2576,7 @@ background-color:#b98649;background-image:radial-gradient(ellipse at 32% 28%,#4c
 @media(min-width:650px){.boardGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;padding:24px}#rulesOverlay .boardTile{min-height:112px}#rulesOverlay .boardTile.board-card{min-height:82px}}
 @media(max-width:360px){#rulesOverlay{padding-left:6px!important;padding-right:6px!important}#rulesOverlay .boardModal{padding:8px!important}.boardGrid{padding:12px 8px;gap:12px 9px}#rulesOverlay .boardTile .boardTitle{font-size:14px!important}}
 </style>
+<link rel="stylesheet" href="./ok-board-art.css?v=157">
 </head>
 <body>
 <div class="snowfall" aria-hidden="true">
@@ -3781,6 +3782,7 @@ document.querySelector('.closeMember').onclick=()=>overlays.member.classList.rem
 const boardChairId='14688114-a8b6-4647-8fbe-540901c4290f';
 const boardCategories={rules:'Regler',chairman:'Formanden',minutes:'Referater',guides:'Guides',contacts:'Kontakt',news:'Nyheder',fun:'Sjov'};
 const boardIcons={book:'⚽',sticky:'✎',paper:'☑',folder:'📱',card:'⚽',news:'📰'};
+const boardArtTemplates={rules:['Klubbens regler','book'],chairman:['Nyt fra formanden','sticky'],minutes:['Referater','paper'],guides:['Guides','folder'],contacts:['Klubbens kontaktkort','card'],fun:['Husk det gode humør!','sticky']};
 let boardPosts=[],boardLikes=[],boardSelected=null,boardEditing=null,boardBusy=false,boardLoadSerial=0;
 function boardCanEdit(p){const me=currentPerson();return !!me&&(me.admin||(p?.id==='chairman'&&String(me.id)===boardChairId))}
 function boardStatus(msg=''){boardEl('boardStatus').textContent=msg}
@@ -3800,7 +3802,21 @@ function boardRender(){
   const meta=document.createElement('span');meta.className='boardMeta';
   const pin=document.createElement('span');pin.textContent=p.pinned?'📌 Fastgjort':'Åbn ↗';
   const like=document.createElement('span');like.textContent='♥ '+boardLikes.filter(l=>l.post_id===p.id).length;meta.append(pin,like);
-  tile.append(title);if(p.style==='book'||p.style==='folder'||p.style==='card'||p.style==='paper')tile.append(icon);if(p.category==='chairman'||p.category==='news'){if(p.body&&!p.body.startsWith('Der er endnu ingen besked'))tile.append(preview)}const count=boardLikes.filter(l=>l.post_id===p.id).length;if(count){meta.replaceChildren(like);tile.append(meta)}tile.addEventListener('click',()=>boardOpenDetail(p.id));host.append(tile)
+  const artTemplate=boardArtTemplates[p.category];
+  const useArtwork=artTemplate&&artTemplate[0]===p.title&&artTemplate[1]===p.style;
+  if(useArtwork){
+   tile.classList.add('board-photo-art');tile.dataset.art=p.category;tile.setAttribute('aria-label','Åbn '+p.title);
+   const artwork=document.createElement('span');artwork.className='boardArtVisual';artwork.setAttribute('aria-hidden','true');
+   title.className='boardArtText';artwork.append(title);tile.append(artwork);
+   if(p.category==='rules'){
+    const n=Number(dbSeason?.season_number);
+    if(n&&n!==4){const season=document.createElement('span');season.className='boardArtSeason';season.textContent='SÆSON '+n;tile.append(season)}
+   }
+  }else{
+   tile.append(title);if(p.style==='book'||p.style==='folder'||p.style==='card'||p.style==='paper')tile.append(icon);
+   if(p.category==='chairman'||p.category==='news'){if(p.body&&!p.body.startsWith('Der er endnu ingen besked'))tile.append(preview)}
+  }
+  const count=boardLikes.filter(l=>l.post_id===p.id).length;if(count){meta.replaceChildren(like);tile.append(meta)}tile.addEventListener('click',()=>boardOpenDetail(p.id));host.append(tile)
  });
 }
 async function boardLoad(){
