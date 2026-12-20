@@ -1,0 +1,21 @@
+#okRoundCouponBadgeLine{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+#okRoundCouponsBtn{font:inherit;font-weight:700;font-size:12px;line-height:1.2;color:inherit;background:#ffffff0b;border:1px solid currentColor;border-radius:10px;padding:8px 12px;white-space:nowrap;cursor:pointer}
+#okRoundCouponsBtn[hidden]{display:none!important}
+#okRoundCouponsHelp.okCouponPilot{font-size:0}
+#okRoundCouponsHelp.okCouponPilot:after{font-size:13px;content:"Kuponer opdaterer rundens saldo automatisk."}
+#okRoundCouponsOverlay .modal{width:min(480px,94%);max-height:85dvh;overflow-y:auto}
+#okRoundCouponsOverlay .okRoundCouponHead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#okRoundCouponsOverlay .okRoundCouponHead h3{margin:0}
+#okRoundCouponsOverlay .okRoundCouponAmounts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+#okRoundCouponsOverlay .okRoundCouponAmounts>div,#okRoundCouponsOverlay label{display:grid;gap:4px;min-width:0}
+#okRoundCouponsOverlay .fieldInput{width:100%;min-width:0}
+#okRoundCouponsOverlay .okRoundCouponCard{border:1px solid #ffffff30;background:#ffffff06;padding:12px;margin:10px 0;border-radius:12px}
+#okRoundCouponsOverlay .okRoundCouponActions{display:flex;gap:6px;flex-wrap:wrap}
+#okRoundCouponsOverlay .okRoundCouponActions button{flex:1;padding:8px 5px}
+#okRoundCouponsOverlay .okRoundCouponBadge{font-size:11px;padding:4px 8px;border-radius:999px;border:1px solid currentColor;color:#e5c77a}
+#okRoundCouponsOverlay .okRoundCouponBadge[data-status=won]{color:#8fe0a2}
+#okRoundCouponsOverlay .okRoundCouponBadge[data-status=lost]{color:#ff9999}
+#okRoundCouponsOverlay .okRoundCouponBadge[data-status=cancelled]{color:#b8c2bb}
+#okRoundCouponsOverlay #okRoundCouponsSave{width:100%;margin-top:5px}
+#okRoundCouponsOverlay #okRoundCouponsMessage{min-height:1.2em;margin:8px 0}
+#okRoundCouponsOverlay .okRoundCouponBalance{border-radius:10px;background:#ffffff0a;padding:10px;margin:10px 0;display:flex;justify-content:space-between;align-items:center}
