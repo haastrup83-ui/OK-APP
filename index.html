@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="oddset-app-version" content="178">
+<meta name="oddset-app-version" content="179">
 <meta name="theme-color" content="#073927">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2974,6 +2974,12 @@ html[data-theme="midtomnatten"].clubTheme #playSection #roundPep strong{display:
 #favoritesBody .ownFavoritePick{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:13px}
 #favoritesBody .ownFavoritePick strong{color:var(--green)}
 </style>
+<style>
+/* v179 – scored ballot comparisons */
+#favoritesBody .fortunePick{grid-template-columns:30px minmax(0,1fr) 39px 38px;gap:6px}
+#favoritesBody .fortunePick>:nth-child(3),#favoritesBody .fortunePick>:nth-child(4){text-align:right}
+#favoritesBody .fortuneNear{color:#d9b84d}
+</style>
 </head>
 <body>
 <div class="snowfall" aria-hidden="true">
@@ -4238,6 +4244,7 @@ function boardClose(){
 }
 // Add a new entry at the beginning of this changelog whenever a new app version is published.
 const boardAppReleases=[
+ {version:'179',title:'Point til sæsonens spåmand',items:['Præcise bud giver 3 point, bud én plads fra facit giver 1 point, øvrige 0. Egen placering fjernes før sammenligningen.']},
  {version:'178',title:'Se dine egne sæsonbud',items:['Åbn Se mine bud under Sæsonfavoritter og se din indsendte rangering. De øvrige individuelle stemmer vises først efter sæsonlukningen.']},
  {version:'177',title:'Farver på rangering',items:['Bedre placering end forventet vises med grøn pil op, dårligere placering med rød pil ned.']},
  {version:'176',title:'Sæsonens spåmand',items:['Når sæsonen er lukket, afsløres alle individuelle rangeringer og den bedste forudsigelse kåres. Stillingen viser nu kun stjerne, forskel og rød retningspil.']},
@@ -5334,12 +5341,12 @@ function fortuneTellerScores(ids,ballots,finalRows){
   }
   const picks=ballot.ranked_members.map((raw,i)=>{
    const id=String(raw),position=i+1,range=actual.get(id);
-   return {id,position,...range,error:Math.max(range.low-position,position-range.high,0)};
+   const error=Math.max(range.low-position,position-range.high,0);return {id,position,...range,error,points:error===0?3:error===1?1:0};
   });
-  const errors=picks.reduce((sum,p)=>sum+p.error,0);
-  results.push({voter,picks,errors});
+  const points=picks.reduce((sum,p)=>sum+p.points,0);
+  results.push({voter,picks,points});
  }
- return results.sort((a,b)=>a.errors-b.errors||a.voter.localeCompare(b.voter));
+ return results.sort((a,b)=>b.points-a.points||a.voter.localeCompare(b.voter));
 }
 function appendFortuneTeller(st){
  // Explicit closure in the DB, not simply the deadline or completion of voting.
@@ -5347,29 +5354,29 @@ function appendFortuneTeller(st){
  const section=document.createElement('section');section.className='fortuneSection';
  const h=document.createElement('h3');h.textContent='🔮 Sæsonens spåmand';section.append(h);
  const note=document.createElement('p');note.className='sub';
- note.textContent='Hvem ramte bedst? Hvert bud sammenlignes med de øvrige spilleres slutplaceringer, uden spillerens egen placering. Færrest placeringer fra facit vinder. Delte slutplaceringer accepteres i hele deres placeringsinterval.';
+ note.textContent='Egen placering fjernes fra slutstillingen. Præcis placering: 3 point. Én plads fra facit: 1 point. Øvrige: 0 point. Flest point vinder. Delte slutplaceringer accepteres i hele deres placeringsinterval.';
  section.append(note);
  const rows=st.ids.map(id=>memberSummary(people.find(p=>String(p.id)===id)||{id,real:favoriteName(id)}));
  const results=fortuneTellerScores(st.ids,st.ballots,rows);
  if(!results.length){const p=document.createElement('p');p.className='sub';p.textContent='Ingen gyldige stemmer at afsløre.';section.append(p);favBody.append(section);return}
- const winners=results.filter(r=>r.errors===results[0].errors);
+ const winners=results.filter(r=>r.points===results[0].points);
  const winner=document.createElement('div');winner.className='fortuneWinner';
  const names=winners.map(r=>favoriteName(r.voter)).join(' / ');
- winner.textContent='🔮 '+(winners.length>1?'Delte vindere: ':'Vinder: ')+names+' · '+results[0].errors+' fra facit';
+ winner.textContent='🔮 '+(winners.length>1?'Delte vindere: ':'Vinder: ')+names+' · '+results[0].points+' / '+(3*(st.ids.length-1))+' point';
  section.append(winner);
  for(const r of results){
   const details=document.createElement('details');details.className='fortuneVote';
-  const summary=document.createElement('summary');summary.textContent=(r.errors===results[0].errors?'🏆 ':'')+favoriteName(r.voter)+' · '+r.errors+' fra facit';
+  const summary=document.createElement('summary');summary.textContent=(r.points===results[0].points?'🏆 ':'')+favoriteName(r.voter)+' · '+r.points+' point';
   details.append(summary);
   const labels=document.createElement('div');labels.className='fortunePick fortuneLabels';
-  for(const name of ['Bud','Medlem','Facit']){const el=document.createElement('span');el.textContent=name;labels.append(el)}details.append(labels);
+  for(const name of ['Bud','Medlem','Facit','Point']){const el=document.createElement('span');el.textContent=name;labels.append(el)}details.append(labels);
   for(const p of r.picks){
    const row=document.createElement('div');row.className='fortunePick';
    const rank=document.createElement('span');rank.textContent=String(p.position);
    const name=document.createElement('span');name.textContent=favoriteName(p.id);
    const actual=document.createElement('strong');actual.textContent=p.low===p.high?String(p.low):p.low+'–'+p.high;
-   if(p.error===0)actual.className='fortuneCorrect';
-   row.append(rank,name,actual);details.append(row);
+   const points=document.createElement('strong');points.textContent=String(p.points);if(p.points===3)points.className='fortuneCorrect';else if(p.points===1)points.className='fortuneNear';
+   row.append(rank,name,actual,points);details.append(row);
   }
   section.append(details);
  }
