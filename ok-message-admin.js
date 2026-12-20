@@ -1,7 +1,7 @@
 (() => {
  'use strict';
  const PUSH_NAMES={"bank":"Bankninger","overtake":"Overhalinger","leader":"Ny fører","round":"Afsluttet runde","winner":"Rundevinder","end":"Sæsonvinder","start":"Ny sæson","poll":"Forhåndsrangering","test":"Testnotifikation","clubs":"Klubnavne i push"};
- const THEME_NAMES={standard:'Standard – generelle beskeder',liverpool:'Liverpool',brondby:'Brøndby',barcelona:'FC Barcelona',realmadrid:'Real Madrid',manunited:'Manchester United',arsenal:'Arsenal',fck:'FC København',mancity:'Manchester City',betis:'Real Betis',fiorentina:'Fiorentina',bayern:'Bayern München',dortmund:'Borussia Dortmund',christmas:'Jul',roles:'Særlige roller'};
+ const THEME_NAMES={standard:'Standard – generelle beskeder',liverpool:'Liverpool',brondby:'Brøndby',barcelona:'FC Barcelona',realmadrid:'Real Madrid',manunited:'Manchester United',arsenal:'Arsenal',fck:'FC København',mancity:'Manchester City',betis:'Real Betis',fiorentina:'Fiorentina',bayern:'Bayern München',dortmund:'Borussia Dortmund',midtomnatten:'Midt om natten',christmas:'Jul',roles:'Særlige roller'};
  const samples={name:'Madsen',navn:'Madsen',amount:'850 kr.',round:'7',season:'4',club:'The Kop',passed:'Simon og Kristian',rank:'2',previous:'4'};
  const panels={},drafts=new Map();let rows=[],lookup=new Map(),fetching=null,busy=false,lastFetch=0,emailCache='';
  const admin=()=>!!currentPerson()?.admin;
