@@ -9,6 +9,8 @@
  const rememberPrefs=(id,value)=>{if(id)try{localStorage.setItem(prefsKey(id),JSON.stringify({enabled:value.enabled!==false,settings:{...defaultSettings(),...value.settings}}))}catch{}};
  const who=()=>String(currentPerson()?.id||'');
  const validBoardPost=id=>typeof id==='string'&&/^[a-zA-Z0-9_-]{1,160}$/.test(id);
+ const validView=view=>view==='ranking'||view==='standings';
+ const validSeason=id=>typeof id==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
  const getToken=(id=who())=>id?localStorage.getItem(tokenKey(id))||'':'';
  const status=t=>{$('okPushStatus').textContent=t};
  const supports=()=>('serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window);
@@ -46,10 +48,11 @@
   else for(const event of state.events){
    const item=document.createElement('article'),title=document.createElement('strong'),body=document.createElement('p'),time=document.createElement('time');
    title.textContent=event.title||'Klubbesked';body.textContent=event.body||'';const date=new Date(event.created_at);time.textContent=Number.isNaN(date.getTime())?'':date.toLocaleString('da-DK',{dateStyle:'short',timeStyle:'short'});
-   if(event.kind==='board'&&validBoardPost(event.post_id)){
-    const link=document.createElement('button');link.type='button';link.className='okPushPostLink';link.setAttribute('aria-label',(event.title||'Klubbesked')+' – åbn opslag');
+   const board=event.kind==='board'&&validBoardPost(event.post_id),view=event.kind==='poll'?'ranking':event.kind==='leader'?'standings':null;
+   if(board||view){
+    const link=document.createElement('button');link.type='button';link.className='okPushPostLink';link.setAttribute('aria-label',(event.title||'Klubbesked')+' – '+(board?'åbn opslag':view==='ranking'?'åbn rangering':'se stillingen'));
     const arrow=document.createElement('span');arrow.className='okPushPostArrow';arrow.textContent='›';arrow.setAttribute('aria-hidden','true');
-    link.append(title,body,time,arrow);link.addEventListener('click',()=>requestBoardPost(event.post_id));item.append(link);
+    link.append(title,body,time,arrow);link.addEventListener('click',()=>board?requestBoardPost(event.post_id):requestSeasonView(view,event.season_id));item.append(link);
    }else item.append(title,body,time);
    feed.append(item);
   }
@@ -181,21 +184,29 @@
  $('profileTheme')?.addEventListener('change',()=>{if(getToken())api('settings',{theme:theme()}).catch(()=>{})});
  function requestBoardPost(postId){
   if(!validBoardPost(postId)){show();return}
-  const url=new URL(location.href);url.searchParams.set('ok_board_post',postId);url.searchParams.set('ok_messages','1');history.replaceState(null,'',url);
+  const url=new URL(location.href);url.searchParams.delete('ok_view');url.searchParams.delete('ok_season');url.searchParams.set('ok_board_post',postId);url.searchParams.set('ok_messages','1');history.replaceState(null,'',url);
+  if(!who()){overlays.login.classList.add('open');return}
+  tryOpen();
+ }
+ function requestSeasonView(view,seasonId){
+  if(!validView(view)){show();return}
+  const url=new URL(location.href);url.searchParams.delete('ok_board_post');url.searchParams.set('ok_view',view);url.searchParams.delete('ok_season');if(validSeason(seasonId))url.searchParams.set('ok_season',seasonId);url.searchParams.set('ok_messages','1');history.replaceState(null,'',url);
   if(!who()){overlays.login.classList.add('open');return}
   tryOpen();
  }
  function tryOpen(){
   if(!who()||!dbReady)return;
-  const url=new URL(location.href),postId=url.searchParams.get('ok_board_post');
+  const url=new URL(location.href),postId=url.searchParams.get('ok_board_post'),view=url.searchParams.get('ok_view'),seasonId=url.searchParams.get('ok_season');
+  const clear=()=>{for(const key of ['ok_board_post','ok_messages','ok_view','ok_season'])url.searchParams.delete(key);history.replaceState(null,'',url)};
   if(validBoardPost(postId)&&typeof window.openBoardPostFromNotification==='function'){
-   url.searchParams.delete('ok_board_post');url.searchParams.delete('ok_messages');history.replaceState(null,'',url);
-   window.openBoardPostFromNotification(postId);
-  }else if(url.searchParams.has('ok_messages')||url.searchParams.has('ok_board_post')){
-   url.searchParams.delete('ok_board_post');url.searchParams.delete('ok_messages');history.replaceState(null,'',url);show();
+   clear();window.openBoardPostFromNotification(postId);
+  }else if(validView(view)&&typeof window.openSeasonNotification==='function'){
+   clear();window.openSeasonNotification(view,validSeason(seasonId)?seasonId:null);
+  }else if(url.searchParams.has('ok_messages')||url.searchParams.has('ok_board_post')||url.searchParams.has('ok_view')){
+   clear();show();
   }
  }
- if(supports()){worker().catch(()=>{});navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.type==='OK_PUSH_OPEN'){if(validBoardPost(e.data.post_id))requestBoardPost(e.data.post_id);else show()}else if(e.data?.type==='OK_PUSH_RECEIVED')refresh()})}
+ if(supports()){worker().catch(()=>{});navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.type==='OK_PUSH_OPEN'){if(validBoardPost(e.data.post_id))requestBoardPost(e.data.post_id);else if(validView(e.data.view))requestSeasonView(e.data.view,e.data.season_id);else show()}else if(e.data?.type==='OK_PUSH_RECEIVED')refresh()})}
  window.okPush={register,logout,refresh:()=>{refresh();tryOpen()}};
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refresh()});
  window.addEventListener('focus',refresh);
