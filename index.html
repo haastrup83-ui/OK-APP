@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="oddset-app-version" content="155">
+<meta name="oddset-app-version" content="156">
 <meta name="theme-color" content="#073927">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2516,38 +2516,65 @@ html[data-theme="brondby"].clubTheme .progressTrack span{
 #memberPhotoLarge{display:block;width:100%;height:auto;max-height:70vh;max-height:70dvh;object-fit:contain;border-radius:9px;cursor:default}
 </style>
 <style>
-/* v155: text-only clubhouse corkboard */
-#rulesOverlay .boardModal{width:min(720px,96vw);max-width:720px;overflow-y:auto!important}
-#rulesOverlay .boardHead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px}
-#rulesOverlay .boardHead h3{margin:0 0 3px!important;font-size:21px}
-.boardHeadActions{display:flex;gap:6px;flex:none}.boardHeadActions .btn{min-width:38px;padding:4px 10px!important;font-size:23px;line-height:1}
+/* v156: a compact, physical clubhouse corkboard */
+#rulesBtn{gap:6px!important}
+.miniNoticeBoard{width:29px;height:24px;position:relative;display:inline-block;flex:0 0 29px;vertical-align:middle;border:2px solid #82512c;border-radius:3px;background:radial-gradient(circle at 30% 25%,#deb273,#bf8a51 70%);box-shadow:0 2px 3px #0005,inset 0 0 2px #6b3b20;transform:rotate(-4deg)}
+.miniNoticeBoard i{position:absolute;display:block;width:9px;height:13px;border-radius:1px;box-shadow:1px 1px 1px #5b361a80}
+.miniNoticeBoard i:nth-child(1){left:2px;top:3px;background:#fff3d4;transform:rotate(-9deg)}
+.miniNoticeBoard i:nth-child(2){right:2px;top:2px;background:#fce477;transform:rotate(9deg)}
+.miniNoticeBoard i:nth-child(3){right:3px;bottom:1px;width:11px;height:5px;background:#d3e2e8;transform:rotate(-8deg)}
+.miniNoticeBoard i:after{content:'';position:absolute;top:-1px;left:45%;width:3px;height:3px;border-radius:100%;background:#c82f21}
+#rulesOverlay{z-index:550!important;padding:12px!important;padding-top:max(12px,env(safe-area-inset-top))!important;padding-bottom:max(12px,env(safe-area-inset-bottom))!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;background:#000b}
+#rulesOverlay .boardModal{width:min(620px,100%);max-width:620px;max-height:calc(100vh - 28px)!important;max-height:calc(100dvh - max(24px,env(safe-area-inset-top) + env(safe-area-inset-bottom)))!important;overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:12px!important;border-radius:15px!important;position:relative;min-width:0}
+#rulesOverlay .boardHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+#rulesOverlay .boardHead h3{margin:0 0 2px!important;font-size:19px!important;line-height:1.15;text-transform:uppercase;letter-spacing:.025em}
+#rulesOverlay .boardHead .sub{font-size:10px!important;margin:0!important}
+.boardHeadActions{display:flex;gap:5px;flex:none}.boardHeadActions .btn{min-width:35px;min-height:34px!important;padding:4px 8px!important;font-size:21px;line-height:1}
 #rulesOverlay [hidden]{display:none!important}.boardStatus{font-size:12px;line-height:1.4;color:inherit;margin:5px 0}.boardStatus:empty{display:none}
-.boardFilter{display:flex;align-items:center;gap:10px;margin-bottom:9px;font-size:12px}
-.boardFilter select{flex:1;min-width:0;padding:7px!important}
-.boardGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 13px;padding:21px 14px 22px;border:6px ridge #986133;border-radius:4px;box-shadow:inset 0 0 18px #522c16aa;background-color:#b98649;background-image:radial-gradient(ellipse at 20% 30%,#79451f77 0 1px,transparent 1.8px),radial-gradient(ellipse at 70% 65%,#edbb7877 0 1.5px,transparent 2.5px),radial-gradient(ellipse at 50% 40%,#5f341b66 0 .7px,transparent 1.5px),linear-gradient(115deg,#c2945a,#a87639);background-size:9px 7px,13px 10px,6px 5px,100% 100%}
-.boardTile{position:relative;min-width:0;min-height:145px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;text-align:left;border:0;border-radius:2px!important;padding:21px 12px 12px!important;font-family:inherit;color:#292d26!important;background:#f5eace!important;box-shadow:2px 6px 7px #3e210e75;transform:rotate(-2deg);cursor:pointer;overflow:visible}
-.boardTile:nth-child(even){transform:rotate(2deg)}.boardTile:nth-child(3n){transform:rotate(-1deg)}
-.boardTile:focus-visible{outline:3px solid white;outline-offset:3px}.boardTile:active{transform:rotate(0) scale(.98)}
-.boardTile:before{content:'';position:absolute;z-index:2;top:-8px;left:48%;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#ffb09d,#d53020 49%,#8d1c10 90%);box-shadow:3px 4px 4px #38200da0}
-.boardTile .boardCategory{font-size:10px;text-transform:uppercase;letter-spacing:.07em;font-weight:800;opacity:.76}.boardTile .boardTitle{font-size:clamp(16px,4.2vw,24px);line-height:1.1;font-weight:900;overflow-wrap:anywhere;letter-spacing:-.02em}
-.boardTile .boardTilePreview{font-size:11px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.boardTile .boardMeta{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:11px;font-weight:700}
-.boardTile.board-book,.boardDetailPaper.board-book{background:linear-gradient(105deg,#e9e1c4 0 8px,#214f3a 9px 12px,#20523c 13px 100%)!important;color:#fff4d8!important;border:4px double #f1e4be;box-shadow:3px 5px 0 #f4e3ba,4px 8px 7px #3e210e80}
-.boardTile.board-sticky,.boardDetailPaper.board-sticky{background:linear-gradient(145deg,#fff195,#f5d960)!important;color:#183852!important}
-.boardTile.board-sticky:before{border-radius:1px;width:43px;height:15px;left:calc(50% - 21px);background:#eee0aeaf;transform:rotate(-5deg);box-shadow:none}
-.boardTile.board-paper,.boardDetailPaper.board-paper{background:repeating-linear-gradient(#fffefa 0 23px,#c6deea 24px,#fffefa 25px 26px)!important;color:#243b38!important;border-left:3px solid #d5ab99}
-.boardTile.board-folder,.boardDetailPaper.board-folder{background:linear-gradient(160deg,#fffdf5 0 84%,#214d70 84% 90%,#fffdf5 90% 93%,#214d70 93%)!important;color:#214d70!important;border-bottom:3px solid #214d70;box-shadow:3px 4px 0 #214d70,4px 8px 7px #3e210e80}
-.boardTile.board-card,.boardDetailPaper.board-card{background:linear-gradient(135deg,#164343,#326f5d)!important;color:#f9f2d8!important;border:2px solid #d5d9bb;min-height:122px}
-.boardTile.board-news,.boardDetailPaper.board-news{background:#e8e1d3!important;color:#252525!important;font-family:Georgia,serif;border:1px solid #b7ad9c}
-.boardTileIcon{font-size:23px;line-height:1}.boardEmpty{grid-column:1/-1;color:#291c0d;background:#fff2cf;padding:14px;border-radius:3px;font-size:13px}
-.boardBack{margin:4px 0 12px!important}.boardDetailPaper{padding:20px!important;border-radius:3px;box-shadow:2px 5px 13px #0004}
+.boardFilter{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:11px}
+#rulesOverlay .boardFilter select{flex:1;min-width:0;padding:4px 7px!important;min-height:29px!important;font-size:12px!important}
+.boardGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:14px 12px;padding:13px 10px 15px;border:6px solid #88502d;border-image:none;border-radius:3px;box-shadow:inset 0 0 13px #492812a0,0 2px 3px #0004,0 0 0 1px #d5a071;
+background-color:#b98649;background-image:radial-gradient(ellipse at 32% 28%,#4c280e88 0 0.6px,transparent 1.6px),radial-gradient(ellipse at 60% 70%,#ffe4a28a 0 1.1px,transparent 2.2px),radial-gradient(ellipse at 12% 41%,#72451e99 0 1px,transparent 2.4px),radial-gradient(ellipse at 77% 18%,#efd3a66b 0 1.8px,transparent 2.5px),linear-gradient(120deg,#c59a62,#a97338);background-size:7px 11px,12px 9px,17px 13px,23px 15px,100% 100%}
+#rulesOverlay .boardTile{position:relative;min-width:0;width:100%;min-height:92px;height:105px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:4px;text-align:left;border:0;border-radius:1px!important;padding:10px 9px!important;font-family:inherit;color:#292d26!important;background:#f5eace!important;box-shadow:2px 5px 6px #3e210e7a;transform:rotate(-3deg);cursor:pointer;overflow:visible}
+#rulesOverlay .boardTile:nth-child(even){transform:rotate(3deg)}#rulesOverlay .boardTile:nth-child(3n){transform:rotate(-1.5deg)}
+#rulesOverlay .boardTile:focus-visible{outline:3px solid white;outline-offset:3px}#rulesOverlay .boardTile:active{transform:rotate(0) scale(.98)}
+.boardTile:before{content:'';position:absolute;z-index:2;top:-6px;left:48%;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#ffb09d,#d53020 49%,#8d1c10 90%);box-shadow:3px 4px 4px #38200da0}
+#rulesOverlay .boardTile .boardTitle{font-size:clamp(15px,4vw,21px)!important;line-height:1.06;font-weight:900;overflow-wrap:anywhere;letter-spacing:-.02em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-width:100%}
+#rulesOverlay .boardTile .boardTilePreview{font-size:10px!important;line-height:1.18;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;max-width:100%}
+.boardTile .boardMeta{position:absolute;right:5px;bottom:3px;font-size:9px;line-height:1;color:inherit;font-weight:700;opacity:.85}
+.boardTileIcon{font-size:17px!important;line-height:1;display:block;margin:0;pointer-events:none}
+#rulesOverlay .boardTile.board-book,.boardDetailPaper.board-book{background:linear-gradient(90deg,#f7e8c5 0 6px,#295e40 7px,#183f2c 100%)!important;color:#fff4d8!important;border:4px solid #e8d9b8;outline:1px solid #876d4e;box-shadow:3px 4px 0 #f4e3ba,4px 7px 7px #3e210e80}
+#rulesOverlay .boardTile.board-book{height:124px;align-items:center;text-align:center;padding:8px 11px!important;justify-content:center}
+.boardTile.board-book:after{content:'SÆSONREGLER';font-size:8px;letter-spacing:.08em;font-weight:800;border-top:1px solid #e8d9b8;padding-top:4px;width:78%;text-align:center}
+#rulesOverlay .boardTile.board-book .boardTitle{text-transform:uppercase;font-size:17px!important}
+#rulesOverlay .boardTile.board-book .boardTileIcon{font-size:22px!important}
+#rulesOverlay .boardTile.board-sticky,.boardDetailPaper.board-sticky{background:linear-gradient(145deg,#fff195,#f5d960)!important;color:#183852!important}
+#rulesOverlay .boardTile.board-sticky{width:96%;justify-self:center;height:106px;box-shadow:2px 5px 5px #3e210e80}
+.boardTile.board-sticky:before{border-radius:1px;width:42px;height:13px;left:calc(50% - 21px);background:#eee0aeaf;transform:rotate(-6deg);box-shadow:none}
+#rulesOverlay .boardTile.board-sticky .boardTitle{font-family:"Marker Felt","Bradley Hand","Comic Sans MS",cursive;font-size:17px!important;font-weight:800;text-transform:uppercase;letter-spacing:0}
+#rulesOverlay .boardTile.board-paper,.boardDetailPaper.board-paper{background:repeating-linear-gradient(#fffefa 0 17px,#c6deea 18px,#fffefa 19px 21px)!important;color:#243b38!important;border-left:3px solid #d5ab99}
+#rulesOverlay .boardTile.board-paper{height:109px;padding-left:17px!important}
+.boardTile.board-paper:after{content:'';position:absolute;left:1px;top:5px;bottom:4px;width:5px;background:radial-gradient(circle at center,#ac7945 0 2px,transparent 2.8px) left top/5px 12px repeat-y}
+#rulesOverlay .boardTile.board-paper .boardTitle{text-transform:uppercase;text-decoration:underline;text-underline-offset:3px}
+#rulesOverlay .boardTile.board-folder,.boardDetailPaper.board-folder{background:linear-gradient(160deg,#fffdf5 0 82%,#214d70 82% 89%,#fffdf5 89% 92%,#214d70 92%)!important;color:#214d70!important;border-bottom:3px solid #214d70;box-shadow:3px 4px 0 #214d70,4px 8px 7px #3e210e80}
+#rulesOverlay .boardTile.board-folder{height:120px;align-items:center;text-align:center;padding-bottom:18px!important}
+#rulesOverlay .boardTile.board-folder .boardTitle{text-transform:uppercase}
+#rulesOverlay .boardTile.board-card,.boardDetailPaper.board-card{background:linear-gradient(135deg,#164343,#326f5d)!important;color:#f9f2d8!important;border:2px solid #d5d9bb}
+#rulesOverlay .boardTile.board-card{height:76px;min-height:76px;align-items:center;text-align:center;padding:6px!important}
+#rulesOverlay .boardTile.board-card .boardTitle{font-size:14px!important}
+#rulesOverlay .boardTile.board-card .boardTileIcon{font-size:16px!important}
+#rulesOverlay .boardTile.board-news,.boardDetailPaper.board-news{background:#e8e1d3!important;color:#252525!important;font-family:Georgia,serif;border:1px solid #b7ad9c}
+#rulesOverlay .boardTile[data-board-category="fun"]{height:80px;min-height:80px;background:linear-gradient(135deg,#fff3b7,#f5d98a)!important;border-bottom:3px dashed #d1b56c;transform:rotate(4deg)}
+#rulesOverlay .boardTile[data-board-category="fun"] .boardTitle{font-size:15px!important;text-transform:none}
+.boardEmpty{grid-column:1/-1;color:#291c0d;background:#fff2cf;padding:14px;border-radius:3px;font-size:13px}
+.boardBack{margin:4px 0 12px!important}.boardDetailPaper{padding:20px!important;border-radius:3px;box-shadow:2px 5px 13px #0004;min-height:100px}
 .boardDetailPaper h3{font-size:23px!important;line-height:1.15;overflow-wrap:anywhere;margin:8px 0 15px!important;color:inherit!important}
 .boardDetailCategory{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
 .boardDetailBody{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;font-size:14px;color:inherit}
 .boardDate{font-size:11px;margin-top:16px;opacity:.8}.boardDetailActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.boardDetailActions .btn{flex:1;min-width:85px}
 .boardForm{display:grid;gap:7px}.boardForm label{font-size:12px;font-weight:700}.boardForm textarea{width:100%;resize:vertical;min-height:130px;font:inherit;line-height:1.4}.boardForm .boardCheck{display:flex;align-items:center;gap:8px;margin:6px 0}.boardForm button{margin-top:5px}
-@media(min-width:650px){.boardGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:23px;padding:25px}.boardTile{min-height:180px}}
-@media(max-width:370px){.boardGrid{padding:16px 9px;gap:14px 8px}.boardTile{padding:19px 8px 9px!important;min-height:137px}.boardTile .boardTitle{font-size:16px}}
+@media(min-width:650px){.boardGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;padding:24px}#rulesOverlay .boardTile{min-height:112px}#rulesOverlay .boardTile.board-card{min-height:82px}}
+@media(max-width:360px){#rulesOverlay{padding-left:6px!important;padding-right:6px!important}#rulesOverlay .boardModal{padding:8px!important}.boardGrid{padding:12px 8px;gap:12px 9px}#rulesOverlay .boardTile .boardTitle{font-size:14px!important}}
 </style>
 </head>
 <body>
@@ -2595,7 +2622,7 @@ html[data-theme="brondby"].clubTheme .progressTrack span{
 <div class="snowDriftLayer" aria-hidden="true"></div>
 <div class="app overviewMode" id="oddsetApp">
 <div class="stickyShell">
-<header class="top"><div class="brand"><button class="trophyBtn" id="hallOfFameBtn" type="button" title="Hall of Fame" aria-label="Åbn Hall of Fame">🏆</button> <span>ODDSET KLUBBEN</span><img id="clubThemeLogo" alt="" hidden></div><div class="topTools"><select id="season" class="seasonPick"><option>Indlæser…</option></select><div class="toolCluster"><button id="okPushBell" class="toolChip toolIconOnly" type="button" aria-label="Klubbeskeder" title="Klubbeskeder" style="display:none"><span class="toolIcon">🔔</span><span id="okPushCount" hidden>0</span></button><button id="rulesBtn" class="toolChip" type="button" aria-label="Opslagstavle" title="Opslagstavle"><span class="toolIcon">📌</span><span class="toolLabel">Tavle</span></button><button id="adminBtn" class="toolChip toolIconOnly" type="button" title="Administration" style="display:none"><span class="toolIcon">⚙</span></button></div></div><button id="profileBtn" class="profile" type="button" style="background:none;border:0;color:inherit"><img id="topAvatar" class="avatar" alt="Profilbillede"><span><b id="topNickname">…</b><br><span class="small" id="topRole">Ikke logget ind</span></span></button></header>
+<header class="top"><div class="brand"><button class="trophyBtn" id="hallOfFameBtn" type="button" title="Hall of Fame" aria-label="Åbn Hall of Fame">🏆</button> <span>ODDSET KLUBBEN</span><img id="clubThemeLogo" alt="" hidden></div><div class="topTools"><select id="season" class="seasonPick"><option>Indlæser…</option></select><div class="toolCluster"><button id="okPushBell" class="toolChip toolIconOnly" type="button" aria-label="Klubbeskeder" title="Klubbeskeder" style="display:none"><span class="toolIcon">🔔</span><span id="okPushCount" hidden>0</span></button><button id="rulesBtn" class="toolChip" type="button" aria-label="Opslagstavle" title="Opslagstavle"><span class="miniNoticeBoard" aria-hidden="true"><i></i><i></i><i></i></span><span class="toolLabel">Tavle</span></button><button id="adminBtn" class="toolChip toolIconOnly" type="button" title="Administration" style="display:none"><span class="toolIcon">⚙</span></button></div></div><button id="profileBtn" class="profile" type="button" style="background:none;border:0;color:inherit"><img id="topAvatar" class="avatar" alt="Profilbillede"><span><b id="topNickname">…</b><br><span class="small" id="topRole">Ikke logget ind</span></span></button></header>
 <nav class="mobileNav" aria-label="Hurtig navigation">
   <a href="#overviewSection" data-view="overview" class="active">Overblik</a>
   <a href="#standingsSection" data-view="standings">Stilling</a>
@@ -2718,7 +2745,7 @@ html[data-theme="brondby"].clubTheme .progressTrack span{
 <dialog id="memberPhotoDialog" aria-labelledby="memberPhotoTitle"><div class="memberPhotoDialogHead"><h3 id="memberPhotoTitle">Profilbillede</h3><button id="memberPhotoClose" type="button" aria-label="Luk profilbillede" autofocus>×</button></div><img id="memberPhotoLarge" alt=""></dialog>
 
 <div id="rulesOverlay" class="overlay"><div class="modal boardModal" role="dialog" aria-modal="true" aria-labelledby="boardTitle">
- <div class="boardHead"><div><h3 id="boardTitle">📌 Opslagstavle</h3><div class="sub" id="rulesSeasonInfo">Klubben</div></div><div class="boardHeadActions"><button id="boardAdd" type="button" class="btn green" hidden aria-label="Opret opslag">＋</button><button type="button" class="btn closeRules" aria-label="Luk opslagstavle">×</button></div></div>
+ <div class="boardHead"><div><h3 id="boardTitle">Opslagstavle</h3><div class="sub" id="rulesSeasonInfo">Klubben</div></div><div class="boardHeadActions"><button id="boardAdd" type="button" class="btn green" hidden aria-label="Opret opslag">＋</button><button type="button" class="btn closeRules" aria-label="Luk opslagstavle">×</button></div></div>
  <div id="boardStatus" class="boardStatus" role="status" aria-live="polite"></div>
  <div id="boardOverview"><div class="boardFilter"><label for="boardFilter">Vis</label><select class="fieldInput" id="boardFilter"><option value="all">Alle opslag</option><option value="rules">Regler</option><option value="chairman">Nyt fra formanden</option><option value="minutes">Referater</option><option value="guides">Guides</option><option value="contacts">Kontakt</option><option value="news">Nyheder</option><option value="fun">Sjov</option></select></div><div id="boardGrid" class="boardGrid"></div></div>
  <section id="boardDetail" hidden><button type="button" class="btn boardBack" id="boardBack">‹ Tilbage til tavlen</button><article id="boardDetailPaper" class="boardDetailPaper"><div id="boardDetailCategory" class="boardDetailCategory"></div><h3 id="boardDetailTitle"></h3><div id="boardDetailBody" class="boardDetailBody"></div><div id="boardDetailDate" class="boardDate"></div></article><div class="boardDetailActions"><button type="button" id="boardLike" class="btn"></button><button type="button" id="boardEdit" class="btn green" hidden>Rediger</button><button type="button" id="boardDelete" class="btn" hidden>Slet</button></div></section>
@@ -3753,7 +3780,7 @@ memberPhotoDialog.addEventListener('close',()=>{document.getElementById('memberP
 document.querySelector('.closeMember').onclick=()=>overlays.member.classList.remove('open');document.querySelector('.closeMemberX').onclick=()=>overlays.member.classList.remove('open');const boardEl=id=>document.getElementById(id);
 const boardChairId='14688114-a8b6-4647-8fbe-540901c4290f';
 const boardCategories={rules:'Regler',chairman:'Formanden',minutes:'Referater',guides:'Guides',contacts:'Kontakt',news:'Nyheder',fun:'Sjov'};
-const boardIcons={book:'📕',sticky:'✎',paper:'▤',folder:'▱',card:'✉',news:'📰'};
+const boardIcons={book:'⚽',sticky:'✎',paper:'☑',folder:'📱',card:'⚽',news:'📰'};
 let boardPosts=[],boardLikes=[],boardSelected=null,boardEditing=null,boardBusy=false,boardLoadSerial=0;
 function boardCanEdit(p){const me=currentPerson();return !!me&&(me.admin||(p?.id==='chairman'&&String(me.id)===boardChairId))}
 function boardStatus(msg=''){boardEl('boardStatus').textContent=msg}
@@ -3761,11 +3788,11 @@ function boardView(mode){boardEl('boardOverview').hidden=mode!=='overview';board
 function boardRender(){
  const host=boardEl('boardGrid');host.replaceChildren();
  const filter=boardEl('boardFilter').value;
- const fixedOrder=p=>p.id==='rules'?0:p.id==='chairman'?1:p.pinned?2:3;
- const list=boardPosts.filter(p=>filter==='all'||p.category===filter).sort((a,b)=>fixedOrder(a)-fixedOrder(b)||String(b.updated_at).localeCompare(String(a.updated_at)));
+ const fixedOrder=p=>p.id==='rules'?0:p.id==='chairman'?1:p.pinned?2:3;const typeOrder=p=>({minutes:0,guides:1,contacts:2,fun:3,news:4}[p.category]??5);
+ const list=boardPosts.filter(p=>filter==='all'||p.category===filter).sort((a,b)=>fixedOrder(a)-fixedOrder(b)||typeOrder(a)-typeOrder(b)||String(b.updated_at).localeCompare(String(a.updated_at)));
  if(!list.length){const empty=document.createElement('div');empty.className='boardEmpty';empty.textContent='Ingen opslag i denne kategori.';host.append(empty);return}
  list.forEach(p=>{
-  const tile=document.createElement('button');tile.type='button';tile.className='boardTile board-'+p.style;
+  const tile=document.createElement('button');tile.type='button';tile.className='boardTile board-'+p.style;tile.dataset.boardCategory=p.category;tile.title=p.title;
   const cat=document.createElement('span');cat.className='boardCategory';cat.textContent=boardCategories[p.category]||'Opslag';
   const icon=document.createElement('span');icon.className='boardTileIcon';icon.setAttribute('aria-hidden','true');icon.textContent=boardIcons[p.style]||'▤';
   const title=document.createElement('span');title.className='boardTitle';title.textContent=p.title;
@@ -3773,7 +3800,7 @@ function boardRender(){
   const meta=document.createElement('span');meta.className='boardMeta';
   const pin=document.createElement('span');pin.textContent=p.pinned?'📌 Fastgjort':'Åbn ↗';
   const like=document.createElement('span');like.textContent='♥ '+boardLikes.filter(l=>l.post_id===p.id).length;meta.append(pin,like);
-  tile.append(cat,icon,title,preview,meta);tile.addEventListener('click',()=>boardOpenDetail(p.id));host.append(tile)
+  tile.append(title);if(p.style==='book'||p.style==='folder'||p.style==='card'||p.style==='paper')tile.append(icon);if(p.category==='chairman'||p.category==='news'){if(p.body&&!p.body.startsWith('Der er endnu ingen besked'))tile.append(preview)}const count=boardLikes.filter(l=>l.post_id===p.id).length;if(count){meta.replaceChildren(like);tile.append(meta)}tile.addEventListener('click',()=>boardOpenDetail(p.id));host.append(tile)
  });
 }
 async function boardLoad(){
