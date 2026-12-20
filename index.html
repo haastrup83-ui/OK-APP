@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="oddset-app-version" content="177">
+<meta name="oddset-app-version" content="178">
 <meta name="theme-color" content="#073927">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2968,6 +2968,12 @@ html[data-theme="midtomnatten"].clubTheme #playSection #roundPep strong{display:
 .fortuneCorrect{color:#43c98d}
 .fortuneOpen{margin-top:10px;width:100%}
 </style>
+<style>
+#favoritesBody .ownFavoriteVote{margin:12px 0 6px}
+#favoritesBody .ownFavoriteVote .sub{margin:8px 0}
+#favoritesBody .ownFavoritePick{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:13px}
+#favoritesBody .ownFavoritePick strong{color:var(--green)}
+</style>
 </head>
 <body>
 <div class="snowfall" aria-hidden="true">
@@ -4232,6 +4238,7 @@ function boardClose(){
 }
 // Add a new entry at the beginning of this changelog whenever a new app version is published.
 const boardAppReleases=[
+ {version:'178',title:'Se dine egne sæsonbud',items:['Åbn Se mine bud under Sæsonfavoritter og se din indsendte rangering. De øvrige individuelle stemmer vises først efter sæsonlukningen.']},
  {version:'177',title:'Farver på rangering',items:['Bedre placering end forventet vises med grøn pil op, dårligere placering med rød pil ned.']},
  {version:'176',title:'Sæsonens spåmand',items:['Når sæsonen er lukket, afsløres alle individuelle rangeringer og den bedste forudsigelse kåres. Stillingen viser nu kun stjerne, forskel og rød retningspil.']},
  {version:'175',title:'Midt om natten',items:['Nyt blå-gult filmtema med original filmscene i toppen, gul titelskrift og personlige, filminspirerede klubkommentarer. Vælg temaet under Min profil.']},
@@ -5369,12 +5376,28 @@ function appendFortuneTeller(st){
  favBody.append(section);
 }
 
+function appendOwnFavorite(st){
+ const p=currentPerson(),me=String(p?.id||'');
+ if(!p||favoriteLoadError||favoriteSeasonId!==String(dbSeason?.id||''))return;
+ const ballot=st.ballots.find(b=>String(b.voter_id)===me);if(!ballot)return;
+ const details=document.createElement('details');details.className='fortuneVote ownFavoriteVote';
+ const summary=document.createElement('summary');summary.textContent='📋 Se mine bud';details.append(summary);
+ const intro=document.createElement('p');intro.className='sub';intro.textContent='Din indsendte rækkefølge er låst. De øvrige medlemmers individuelle bud afsløres først, når sæsonen er lukket.';details.append(intro);
+ for(const [index,id] of ballot.ranked_members.entries()){
+  const row=document.createElement('div');row.className='ownFavoritePick';
+  const rank=document.createElement('strong');rank.textContent=String(index+1);
+  const name=document.createElement('span');name.textContent=favoriteName(String(id));
+  row.append(rank,name);details.append(row);
+ }
+ favBody.append(details);
+}
 const baseRenderFavoriteDialog=renderFavoriteDialog;
 renderFavoriteDialog=function(){
- baseRenderFavoriteDialog();const st=favoriteState();if(favoriteLoadError)return;if(!st.complete){appendFortuneTeller(st);return;}
+ baseRenderFavoriteDialog();const st=favoriteState();if(favoriteLoadError)return;if(!st.complete){appendOwnFavorite(st);appendFortuneTeller(st);return;}
  if(currentPerson()&&favOverlay.classList.contains('open'))markFavoriteResultSeen();
  const actual=actualRanks();
  favBody.querySelectorAll('.favoritesRow').forEach((row,i)=>{const r=favoriteScores(st.ids,st.ballots)[i],rank=actual.get(r?.id);if(!rank)return;const sub=document.createElement('span');sub.className='favStanding';sub.textContent='Aktuel stilling: nr. '+rank;row.querySelector('strong')?.append(sub)});
+ appendOwnFavorite(st);
  appendFortuneTeller(st);
  paintFavoriteComparison();
 };
