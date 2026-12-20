@@ -1,6 +1,6 @@
 (() => {
  const $=id=>document.getElementById(id);
- const types={bank:'Bankninger',leader:'Overhalinger og ny fører',round:'Afsluttede runder',winner:'Rundevindere',season:'Sæsonstart og -afslutning',poll:'Afstemningsresultater'};
+ const types={bank:'Bankninger',leader:'Overhalinger og ny fører',round:'Afsluttede runder',winner:'Rundevindere',season:'Sæsonstart og -afslutning',poll:'Afstemningsresultater',board:'Opslagstavlen'};
  const defaultSettings=()=>Object.fromEntries(Object.keys(types).map(k=>[k,true]));
  let state={settings:defaultSettings(),enabled:true,subscribed:false,events:[],unread:0}, busy=false, loading=false, registration=null, activeMember='', syncedEndpoint='', syncing=null, loggingOut=false;
  const tokenKey=id=>'oddset_push_token:'+id;
