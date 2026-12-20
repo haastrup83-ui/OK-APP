@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="oddset-app-version" content="165">
+<meta name="oddset-app-version" content="166">
 <meta name="theme-color" content="#073927">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2699,6 +2699,33 @@ background-color:#b98649;background-image:radial-gradient(ellipse at 32% 28%,#4c
 #rulesOverlay .boardRofusHelp a{font-weight:800}
 @media(min-width:650px){#rulesOverlay .boardRofusCard{width:min(100%,370px)}}
 </style>
+<style>
+/* Small laptop charm suspended on a keyring, with a readable paper tag. */
+#rulesOverlay .boardUpdatesKeyring{grid-column:1/-1;justify-self:end;align-self:start;display:flex;align-items:center;gap:4px;position:relative;width:auto;max-width:100%;height:58px;padding:0 6px 1px 5px!important;border:0!important;border-radius:4px;background:transparent!important;box-shadow:none!important;color:#163146!important;cursor:pointer;transform:rotate(2deg);isolation:isolate;text-align:left}
+#rulesOverlay .boardUpdatesKeyring:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#rulesOverlay .boardKeyCharm{width:53px;height:58px;position:relative;display:block;flex:none;filter:drop-shadow(2px 3px 2px #40271088)}
+#rulesOverlay .boardKeyRing{position:absolute;width:18px;height:19px;border-radius:50%;border:3px solid #b1b8bb;box-shadow:inset 1px 1px 1px #555,1px 1px 1px #5b4530;top:0;left:17px;background:transparent}
+#rulesOverlay .boardKeyRing:before{content:'';position:absolute;top:-5px;left:2px;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#ffe4be,#c39250 60%,#76522e);box-shadow:1px 2px 2px #422b18}
+#rulesOverlay .boardKeyChain{position:absolute;top:17px;left:23px;width:7px;height:15px;border:2px solid #b7c1c6;border-radius:6px;transform:rotate(-20deg);box-shadow:inset 1px 1px 1px #52616a}
+#rulesOverlay .boardMiniLaptop{position:absolute;left:3px;top:27px;width:47px;height:30px;transform:rotate(-7deg);display:flex;flex-direction:column;align-items:center}
+#rulesOverlay .boardMiniScreen{box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:3px;width:41px;height:24px;border:3px solid #919b9e;border-bottom:3px solid #717a7d;border-radius:3px 3px 1px 1px;background:linear-gradient(145deg,#172e3c,#436878);color:#eaf1f3;font-size:10px;font-weight:900;letter-spacing:.03em;box-shadow:inset 0 0 4px #071821;line-height:1}
+#rulesOverlay .boardMiniScreen span{font-size:9px;color:#90d3b1}
+#rulesOverlay .boardMiniKeyboard{display:block;width:47px;height:6px;border-radius:1px 1px 4px 4px;background:linear-gradient(#dce2e5,#8b9499);border-bottom:1px solid #777;box-shadow:0 1px 1px #443325;position:relative}
+#rulesOverlay .boardMiniKeyboard:before{content:'';position:absolute;left:19px;top:1px;width:9px;height:2px;border-radius:1px;background:#a2aab0}
+#rulesOverlay .boardKeyTag{display:flex;flex-direction:column;gap:2px;background:linear-gradient(115deg,#fcf8df,#e9e1c0);border-radius:2px 4px 4px 2px;border:1px solid #c8b991;box-shadow:1px 3px 3px #44290e80;color:#163146!important;padding:7px 10px 6px 8px;transform:rotate(-3deg);white-space:nowrap;line-height:1.15}
+#rulesOverlay .boardKeyTag strong{font-size:12px;font-weight:850}#rulesOverlay .boardKeyTag small{font-size:10px}
+#rulesOverlay #boardUpdates{flex:1;min-height:0;overflow-y:auto!important;overscroll-behavior:contain;padding:2px 2px 14px}
+#rulesOverlay #boardUpdates[hidden]{display:none!important}
+#rulesOverlay #boardUpdatesList{display:grid;gap:9px}
+#rulesOverlay .boardReleaseCurrent{margin:0;padding:4px 3px 3px;font-size:13px;font-weight:700;color:var(--club-text,#fff)}
+#rulesOverlay .boardReleaseEntry{padding:13px 12px 12px;background:var(--club-inset,#162b21)!important;border:1px solid var(--club-border,#587363);border-radius:9px;color:var(--club-text,#fff)!important}
+#rulesOverlay .boardReleaseHeading{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#rulesOverlay .boardReleaseVersion{font-size:11px;font-weight:850;white-space:nowrap;color:var(--club-accent,#e2aa35)}
+#rulesOverlay .boardReleaseHeading h4{margin:0!important;font-size:16px!important;flex:1;min-width:100px;color:inherit!important}
+#rulesOverlay .boardReleaseLatest{font-size:10px;white-space:nowrap;color:var(--club-accent,#e2aa35)}
+#rulesOverlay .boardReleaseEntry ul{margin:7px 0 0;padding-left:18px;font-size:13px;line-height:1.45}
+#rulesOverlay .boardReleaseEntry li+li{margin-top:4px}
+</style>
 </head>
 <body>
 <div class="snowfall" aria-hidden="true">
@@ -2871,6 +2898,7 @@ background-color:#b98649;background-image:radial-gradient(ellipse at 32% 28%,#4c
  <div class="boardHead"><div><h3 id="boardTitle">Opslagstavle</h3><div class="sub" id="rulesSeasonInfo">Klubben</div></div><div class="boardHeadActions"><button id="boardAdd" type="button" class="btn green" hidden aria-label="Opret opslag">＋</button><button type="button" class="btn closeRules" aria-label="Luk opslagstavle">×</button></div></div>
  <div id="boardStatus" class="boardStatus" role="status" aria-live="polite"></div>
  <div id="boardOverview"><div id="boardGrid" class="boardGrid" data-layout="classic"></div></div>
+ <section id="boardUpdates" hidden aria-label="Appens versionshistorik"><div id="boardUpdatesList"></div></section>
  <section id="boardCategoryList" hidden><div id="boardCategoryItems" class="boardCategoryItems"></div></section>
  <section id="boardDetail" hidden><article id="boardDetailPaper" class="boardDetailPaper"><div id="boardDetailCategory" class="boardDetailCategory"></div><h3 id="boardDetailTitle"></h3><div id="boardDetailBody" class="boardDetailBody"></div><div id="boardDetailImages" class="boardDetailImages"></div><div id="boardDetailFiles" class="boardDetailFiles"></div><div id="boardDetailDate" class="boardDate"></div></article><div class="boardDetailActions"><button type="button" id="boardLike" class="btn"></button><button type="button" id="boardEdit" class="btn green" hidden>Rediger</button><button type="button" id="boardDelete" class="btn" hidden>Slet</button><button type="button" id="boardNotifyAgain" class="btn boardNotifyAgain" hidden>🔔 Send / gensend notifikation</button></div></section>
  <section id="boardEditor" hidden><form id="boardForm" class="boardForm"><label for="boardEditTitle">Titel</label><input id="boardEditTitle" class="fieldInput" maxlength="90" required><label for="boardEditBody">Tekst</label><div id="boardRichToolbar" class="boardRichToolbar" role="toolbar" aria-label="Formatering">
@@ -3920,13 +3948,13 @@ const boardStaticGuideKeys=new Set(['static:theme-switch-v1','static:notificatio
 function boardCanEdit(p){const me=currentPerson();return !!me&&!!p&&(me.admin||(p.category==='chairman'&&String(me.id)===boardChairId))}
 function boardStatus(msg=''){boardEl('boardStatus').textContent=msg}
 function boardView(mode){
- boardMode=mode;const panes={overview:'boardOverview',category:'boardCategoryList',detail:'boardDetail',edit:'boardEditor'};
+ boardMode=mode;const panes={overview:'boardOverview',category:'boardCategoryList',detail:'boardDetail',edit:'boardEditor',updates:'boardUpdates'};
  for(const [key,id] of Object.entries(panes))boardEl(id).hidden=key!==mode;
- boardEl('boardTitle').textContent=mode==='overview'?'Opslagstavle':(boardCategories[boardCategory]||'Opslag');
+ boardEl('boardTitle').textContent=mode==='overview'?'Opslagstavle':mode==='updates'?'App-opdateringer':(boardCategories[boardCategory]||'Opslag');
  boardEl('rulesSeasonInfo').hidden=mode!=='overview';
  boardEl('boardAdd').hidden=mode!=='category'||boardCategory==='rules'||!currentPerson()?.admin;
  const close=boardEl('rulesOverlay').querySelector('.closeRules');
- const closeText=mode==='overview'?'Luk opslagstavle':mode==='category'||(mode==='detail'&&boardCategory==='rules')?'Tilbage til opslagstavlen':mode==='edit'&&boardCategory==='rules'?'Tilbage til reglerne':'Tilbage til kategorien';
+ const closeText=mode==='overview'?'Luk opslagstavle':mode==='category'||mode==='updates'||(mode==='detail'&&boardCategory==='rules')?'Tilbage til opslagstavlen':mode==='edit'&&boardCategory==='rules'?'Tilbage til reglerne':'Tilbage til kategorien';
  close.setAttribute('aria-label',closeText);close.title=closeText;
  if(mode==='overview'){requestAnimationFrame(boardSizeArt);}else{boardEl(panes[mode]).scrollTop=0;}
 }
@@ -3941,11 +3969,45 @@ window.addEventListener('resize',()=>{if(overlays.rules.classList.contains('open
 function boardClose(){
  if(boardBusy)return;
  if(boardMode==='edit'||(boardMode==='detail'&&boardCategory!=='rules')){boardOpenCategory(boardCategory);return}
- if(boardMode==='category'||(boardMode==='detail'&&boardCategory==='rules')){boardSelected=null;boardCategory=null;boardStatus();boardView('overview');return}
+ if(boardMode==='category'||boardMode==='updates'||(boardMode==='detail'&&boardCategory==='rules')){boardSelected=null;boardCategory=null;boardStatus();boardView('overview');return}
  overlays.rules.classList.remove('open');
+}
+// Add a new entry at the beginning of this changelog whenever a new app version is published.
+const boardAppReleases=[
+ {version:'166',title:'App-opdateringer',items:['Ny computer-nøglering på opslagstavlen med versionshistorik.']},
+ {version:'165',title:'Visitkort på tavlen',items:['ROFUS og StopSpillet har fået et kontaktkort med klikbare telefonnumre og links.','OK Klubbens visitkort er nu dekorativt uden en underside.']},
+ {version:'164',title:'Klubbens regler',items:['Reglerne åbnes direkte fra brochuren. Krydset går tilbage til tavlen.']},
+ {version:'163',title:'Notifikationer på opslag',items:['Admin og formanden kan vælge at sende en notifikation ved gemning og gensende fra opslaget. Formanden har kun adgang i eget område.','Medlemmerne kan slå opslagstavlens pushbeskeder til eller fra i klokkemenuen.']},
+ {version:'162',title:'Dokumenter og læsbarhed',items:['Understøttelse af PDF, Word, Excel, PowerPoint og flere tekstformater.','Blå dekoration fjernet inde i guiderne, så teksten ikke skjules.']},
+ {version:'161',title:'Guides og formatering',items:['Rich text-editor med overskrifter, lister, links og billeder i teksten.','Illustrerede guides til notifikationer og sæsonrangering.']},
+ {version:'160',title:'Guide til temaer',items:['Guide til temaskift og understøttelse af komprimerede billeder i opslag.']},
+ {version:'155–159',title:'Den nye opslagstavle',items:['Regler, nyt fra formanden, referater, guides, kontaktkort og sjov samlet på en illustreret korktavle.','Faste kategorier, bedre visning på mobil, adgangsstyring og mulighed for at synes godt om opslag.']},
+ {version:'154',title:'Profilbilleder',items:['Tryk på et medlems profilbillede under stillingen for at se det i større størrelse.']},
+ {version:'152–153',title:'Brøndby-tema',items:['Den gule klubfarve er justeret med blødere, varme overgange.']},
+ {version:'150–151',title:'Login og PIN-koder',items:['Forbedret login og adgangsbeskyttelse. Admin kan nulstille medlemmernes PIN-koder.']},
+ {version:'146–149',title:'Nye fodboldtemaer',items:['Bayern München og Borussia Dortmund tilføjet, og Liverpool-temaet har fået nyt visuelt udtryk.','Medlemmets valgte klublogo kan ses på profilen.']},
+ {version:'142–145',title:'Sæsonrangering og mobil',items:['Forhåndsrangering, resultater og sæsonhistorik er forbedret.','Justeringer af login og indsendelse på Android og Samsung.']},
+ {version:'138–141',title:'Klubbens beskeder',items:['Pushnotifikationer, testbesked, genforbindelse og personlige beskedindstillinger.','Admin kan rette beskedtekster og temakommentarer.']}
+];
+function boardOpenUpdates(){
+ boardSelected=null;boardCategory=null;boardEditing=null;boardStatus();boardView('updates');
+ const host=boardEl('boardUpdatesList');host.replaceChildren();
+ const current=document.createElement('p');current.className='boardReleaseCurrent';current.textContent='Aktuel version '+(document.querySelector('meta[name="oddset-app-version"]')?.content||'166');host.append(current);
+ for(const [index,release] of boardAppReleases.entries()){
+  const entry=document.createElement('article');entry.className='boardReleaseEntry';
+  const heading=document.createElement('div');heading.className='boardReleaseHeading';
+  const version=document.createElement('span');version.className='boardReleaseVersion';version.textContent='v'+release.version;
+  const title=document.createElement('h4');title.textContent=release.title;heading.append(version,title);
+  if(index===0){const latest=document.createElement('span');latest.className='boardReleaseLatest';latest.textContent='Nyeste';heading.append(latest)}
+  const list=document.createElement('ul');for(const text of release.items){const item=document.createElement('li');item.textContent=text;list.append(item)}
+  entry.append(heading,list);host.append(entry);
+ }
 }
 function boardRender(){
  const host=boardEl('boardGrid');host.replaceChildren();
+ const updates=document.createElement('button');updates.type='button';updates.className='boardUpdatesKeyring';updates.setAttribute('aria-label','Se app-opdateringer og versionshistorik');
+ updates.innerHTML='<span class="boardKeyCharm" aria-hidden="true"><span class="boardKeyRing"></span><span class="boardKeyChain"></span><span class="boardMiniLaptop"><span class="boardMiniScreen">OK<span>↗</span></span><span class="boardMiniKeyboard"></span></span></span><span class="boardKeyTag"><strong>App-opdateringer</strong><small>Version '+(document.querySelector('meta[name="oddset-app-version"]')?.content||'166')+' ↗</small></span>';
+ updates.addEventListener('click',boardOpenUpdates);host.append(updates);
  for(const [category,[name,style,icon]] of Object.entries(boardArtTemplates)){
   const staticCard=category==='contacts',tile=document.createElement(staticCard?'div':'button');if(!staticCard)tile.type='button';tile.className='boardTile board-'+style+' board-photo-art'+(staticCard?' boardStaticCard':'');tile.dataset.boardCategory=category;tile.dataset.art=category;tile.title=name;tile.setAttribute('aria-label',staticCard?'OK Klubben – klubbens kontaktkort':'Åbn '+boardCategories[category]);if(staticCard)tile.setAttribute('role','img');
   const artwork=document.createElement('span');artwork.className='boardArtVisual';artwork.setAttribute('aria-hidden','true');
