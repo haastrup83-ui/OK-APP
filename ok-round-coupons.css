@@ -103,3 +103,15 @@
 
 #okRoundCouponsOverlay .okRoundCouponInlineActions [data-coupon-action=cashed] .okRoundCouponActionSymbol{color:#f1d6a5;display:flex;align-items:center;justify-content:center;height:19px;width:21px}
 #okRoundCouponsOverlay .okRoundCouponInlineActions [data-coupon-action=cashed] .okRoundCouponActionSymbol svg{width:21px;height:21px;display:block}
+
+/* v194 — round selector and compact round statistics */
+#okRoundCouponsOverlay .okCouponRoundPicker{display:flex;gap:4px;padding-top:8px;overflow-x:auto}
+#okRoundCouponsOverlay .okCouponRoundChoice{flex:1 0 29px;min-width:29px;min-height:32px;border:1px solid currentColor;border-radius:7px;background:transparent;color:inherit;font:inherit;font-size:12px;padding:4px;opacity:.65}
+#okRoundCouponsOverlay .okCouponRoundChoice[data-status=active]{opacity:1;font-weight:700}
+#okRoundCouponsOverlay .okCouponRoundChoice[aria-pressed=true]{background:var(--accent,#a72d22);color:white;opacity:1;border-color:#ffffff60}
+#okRoundCouponsOverlay .okCouponRoundSummary{display:grid;grid-template-columns:0.65fr 1fr 1.15fr;gap:5px;margin:5px 0 9px;padding:0 2px}
+#okRoundCouponsOverlay .okCouponRoundSummary[hidden],#okRoundCouponsOverlay .okRoundCouponAdd[hidden]{display:none!important}
+#okRoundCouponsOverlay .okCouponRoundSummary>span{display:flex;flex-direction:column;gap:2px;font-size:10px;opacity:.95}
+#okRoundCouponsOverlay .okCouponRoundSummary strong{font-size:12px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#okRoundCouponsOverlay #okRoundCouponsNet[data-sign=positive]{color:#8fe0a2}
+#okRoundCouponsOverlay #okRoundCouponsNet[data-sign=negative]{color:#ff9999}

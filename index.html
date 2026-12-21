@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="oddset-app-version" content="193">
+<meta name="oddset-app-version" content="194">
 <meta name="theme-color" content="#073927">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -3059,7 +3059,7 @@ html[data-theme="olsenbanden"].clubTheme .brand::after{
  html[data-theme="olsenbanden"].clubTheme .brand::after{height:50px}
 }
 </style>
-<link rel="stylesheet" href="./ok-round-coupons.css?v=193">
+<link rel="stylesheet" href="./ok-round-coupons.css?v=194">
 </head>
 <body>
 <div class="snowfall" aria-hidden="true">
@@ -3244,8 +3244,8 @@ html[data-theme="olsenbanden"].clubTheme .brand::after{
 
 <div id="okRoundCouponsOverlay" class="overlay"><div class="modal">
 <div class="okRoundCouponHead okRoundCouponFixedHead"><h3 class="okCouponTitle"><span class="okOddsSlip" aria-hidden="true"><span>1 X 2</span><i></i><i></i><i></i></span><span>Mine kuponer</span></h3><button class="btn" type="button" id="okRoundCouponsClose" aria-label="Luk kuponer">✕ Luk</button></div><div class="okRoundCouponScroll" id="okRoundCouponScroll">
-<div class="okRoundCouponBalance"><span>Saldo i runden</span><strong id="okRoundCouponsBalance">–</strong></div>
-<button class="btn okRoundCouponAdd" type="button" id="okRoundCouponsAdd" aria-expanded="false" aria-controls="okRoundCouponsForm">+ Tilføj kupon</button><form id="okRoundCouponsForm" hidden><div class="okRoundCouponImport"><strong>📷 Upload screenshot af kupon</strong><input id="okRoundCouponsImage" type="file" accept="image/*" aria-label="Vælg kuponbillede"><span class="small">Beløbene aflæses automatisk. Billedet gemmes ikke.</span></div><div class="okRoundCouponAmounts">
+<div id="okRoundCouponsRounds" class="okCouponRoundPicker" aria-label="Vælg runde"></div><div class="okRoundCouponBalance"><span id="okRoundCouponsBalanceLabel">Saldo i runden</span><strong id="okRoundCouponsBalance">–</strong></div>
+<div id="okRoundCouponsSummary" class="okCouponRoundSummary" hidden><span>Kuponer <strong id="okRoundCouponsTotal">0</strong></span><span>Indsats <strong id="okRoundCouponsTotalStake">–</strong></span><span>Netto afsluttet <strong id="okRoundCouponsNet">–</strong></span></div><button class="btn okRoundCouponAdd" type="button" id="okRoundCouponsAdd" aria-expanded="false" aria-controls="okRoundCouponsForm">+ Tilføj kupon</button><form id="okRoundCouponsForm" hidden><div class="okRoundCouponImport"><strong>📷 Upload screenshot af kupon</strong><input id="okRoundCouponsImage" type="file" accept="image/*" aria-label="Vælg kuponbillede"><span class="small">Beløbene aflæses automatisk. Billedet gemmes ikke.</span></div><div class="okRoundCouponAmounts">
 <label><span class="small">Indsats (kr.)</span><input id="okRoundCouponsStake" class="fieldInput" inputmode="decimal" autocomplete="off" placeholder="0,00" required></label>
 <label><span class="small">Mulig udbetaling (valgfri)</span><input id="okRoundCouponsPayout" class="fieldInput" inputmode="decimal" autocomplete="off" placeholder="0,00"></label>
 </div><div class="small">Udbetaling inkl. indsats. Indsatsen trækkes automatisk ved oprettelse.</div><button id="okRoundCouponsSave" class="btn green" type="button">+ Opret kupon</button></form>
@@ -5792,6 +5792,6 @@ Object.values(overlays).filter(Boolean).forEach(o=>o.addEventListener('click',e=
 <script src="./ok-push-secure.js?v=173"></script>
 <script src="./ok-message-admin.js?v=180"></script>
 <script src="./coupon-ocr-parser.js?v=185"></script>
-<script src="./ok-round-coupons.js?v=193"></script>
+<script src="./ok-round-coupons.js?v=194"></script>
 </body>
 </html>
