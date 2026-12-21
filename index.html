@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="oddset-app-version" content="197">
+<meta name="oddset-app-version" content="198">
 <meta name="theme-color" content="#073927">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2650,7 +2650,17 @@ background-color:#b98649;background-image:radial-gradient(ellipse at 32% 28%,#4c
 </style>
 <style>
 #rulesOverlay .boardRichToolbar{position:sticky;top:0;z-index:5;align-self:start;display:flex;flex-wrap:wrap;gap:4px;padding:5px;border:1px solid var(--line,currentColor);border-radius:8px;background:var(--panel,#121817);box-shadow:0 3px 8px #0003}
-#rulesOverlay #boardEditor{scroll-padding-top:96px}
+#rulesOverlay #boardEditor{scroll-padding-top:var(--board-toolbar-height,96px)}
+#rulesOverlay .boardRichMore{display:flex;flex:0 0 100%;flex-wrap:wrap;gap:4px;padding-top:4px;border-top:1px solid var(--line,#777)}
+#rulesOverlay .boardRichMore[hidden]{display:none!important}
+#rulesOverlay .boardRichMore select{flex:1 1 88px;width:auto;min-width:0;max-width:100%;font-size:12px;padding:5px;border:1px solid var(--line,#777);border-radius:5px;background:var(--panel2,#171f1d);color:var(--text,#fff);min-height:33px}
+#rulesOverlay .boardRichEditor{background:#fff!important;color:#18202a!important}
+#rulesOverlay .boardRichEditor table,#rulesOverlay .boardDetailBody table{display:block;width:fit-content;max-width:100%;overflow-x:auto;border-collapse:collapse;white-space:normal;margin:9px 0;font:inherit}
+#rulesOverlay .boardRichEditor td,#rulesOverlay .boardRichEditor th,#rulesOverlay .boardDetailBody td,#rulesOverlay .boardDetailBody th{border:1px solid #8794a2;padding:5px 8px;vertical-align:top;min-width:55px;overflow-wrap:anywhere;white-space:normal}
+#rulesOverlay .boardRichEditor th,#rulesOverlay .boardDetailBody th{font-weight:700;background:#e4e9ef;color:#18202a}
+#rulesOverlay .boardRichEditor td p,#rulesOverlay .boardRichEditor th p,#rulesOverlay .boardDetailBody td p,#rulesOverlay .boardDetailBody th p{margin:0 0 3px}
+#rulesOverlay .boardWordContent{background:#fff;color:#18202a;border-radius:4px;padding:5px;max-width:100%;overflow-wrap:anywhere}
+#rulesOverlay .boardRichEditor [data-board-word]{background:transparent;padding:0}
 #rulesOverlay .boardRichToolbar .btn{margin-top:0}
 #rulesOverlay .boardRichToolbar .btn{min-height:33px!important;min-width:32px;padding:5px 8px!important;font-size:12px;line-height:1.2}
 #rulesOverlay .boardRichEditor{min-height:230px;padding:12px!important;border-radius:0 0 8px 8px!important;font-size:14px;line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap;outline-offset:2px;box-sizing:border-box}
@@ -3240,7 +3250,7 @@ html[data-theme="olsenbanden"].clubTheme .brand::after{
  <section id="boardCategoryList" hidden><div id="boardCategoryItems" class="boardCategoryItems"></div></section>
  <section id="boardDetail" hidden><div class="boardDetailActions"><button type="button" id="boardLike" class="btn"></button><button type="button" id="boardEdit" class="btn green" hidden>Rediger</button><button type="button" id="boardDelete" class="btn" hidden>Slet</button><button type="button" id="boardNotifyAgain" class="btn boardNotifyAgain" hidden>🔔 Send / gensend notifikation</button></div><article id="boardDetailPaper" class="boardDetailPaper"><div id="boardDetailCategory" class="boardDetailCategory"></div><h3 id="boardDetailTitle"></h3><div id="boardDetailBody" class="boardDetailBody"></div><div id="boardDetailImages" class="boardDetailImages"></div><div id="boardDetailFiles" class="boardDetailFiles"></div><div id="boardDetailDate" class="boardDate"></div></article></section>
  <section id="boardEditor" hidden><form id="boardForm" class="boardForm"><label for="boardEditTitle">Titel</label><input id="boardEditTitle" class="fieldInput" maxlength="90" required><label for="boardEditDate">Opslagsdato</label><input id="boardEditDate" class="fieldInput" type="date" required><label for="boardEditBody">Tekst</label><div id="boardRichToolbar" class="boardRichToolbar" role="toolbar" aria-label="Formatering">
-<button type="button" class="btn" data-rich-command="bold" title="Fed"><b>B</b></button><button type="button" class="btn" data-rich-command="italic" title="Kursiv"><i>I</i></button><button type="button" class="btn" data-rich-command="underline" title="Understregning"><u>U</u></button><button type="button" class="btn" data-rich-command="formatBlock" data-rich-value="h1" title="Overskrift 1" aria-label="Overskrift 1">H1</button><button type="button" class="btn" data-rich-command="formatBlock" data-rich-value="h2" title="Overskrift 2" aria-label="Overskrift 2">H2</button><button type="button" class="btn" data-rich-command="formatBlock" data-rich-value="h3" title="Overskrift 3" aria-label="Overskrift 3">H3</button><button type="button" class="btn" data-rich-command="formatBlock" data-rich-value="h4" title="Overskrift 4" aria-label="Overskrift 4">H4</button><button type="button" class="btn" data-rich-command="insertUnorderedList" title="Punktopstilling">• Liste</button><button type="button" class="btn" data-rich-command="insertOrderedList" title="Nummereret liste">1. Liste</button><button type="button" class="btn" data-rich-command="formatBlock" data-rich-value="p" title="Brødtekst">Tekst</button><button type="button" class="btn" id="boardInsertImage" title="Indsæt billede">＋ 📷</button>
+<button type="button" class="btn" data-rich-command="bold" title="Fed"><b>B</b></button><button type="button" class="btn" data-rich-command="italic" title="Kursiv"><i>I</i></button><button type="button" class="btn" data-rich-command="underline" title="Understregning"><u>U</u></button><button type="button" class="btn" data-rich-command="formatBlock" data-rich-value="h1" title="Overskrift 1" aria-label="Overskrift 1">H1</button><button type="button" class="btn" data-rich-command="formatBlock" data-rich-value="h2" title="Overskrift 2" aria-label="Overskrift 2">H2</button><button type="button" class="btn" data-rich-command="formatBlock" data-rich-value="h3" title="Overskrift 3" aria-label="Overskrift 3">H3</button><button type="button" class="btn" data-rich-command="formatBlock" data-rich-value="h4" title="Overskrift 4" aria-label="Overskrift 4">H4</button><button type="button" class="btn" data-rich-command="insertUnorderedList" title="Punktopstilling">• Liste</button><button type="button" class="btn" data-rich-command="insertOrderedList" title="Nummereret liste">1. Liste</button><button type="button" class="btn" data-rich-command="formatBlock" data-rich-value="p" title="Brødtekst">Tekst</button><button type="button" class="btn" id="boardInsertImage" title="Indsæt billede">＋ 📷</button><button type="button" class="btn" id="boardRichMoreToggle" aria-expanded="false" aria-controls="boardRichMore">Aa ▾</button><div class="boardRichMore" id="boardRichMore" hidden><select data-rich-select="fontName" aria-label="Skrift"><option value="">Skrift</option><option value="Arial">Arial</option><option value="Calibri">Calibri</option><option value="Aptos">Aptos</option><option value="Times New Roman">Times New Roman</option><option value="Georgia">Georgia</option><option value="Verdana">Verdana</option><option value="Tahoma">Tahoma</option><option value="Courier New">Courier New</option></select><select data-rich-select="fontSize" aria-label="Størrelse"><option value="">Størrelse</option><option value="1">10 px</option><option value="2">13 px</option><option value="3">16 px</option><option value="4">18 px</option><option value="5">24 px</option><option value="6">32 px</option><option value="7">48 px</option></select><select data-rich-select="foreColor" aria-label="Tekstfarve"><option value="">Tekstfarve</option><option value="#18202a">Sort</option><option value="#ffffff">Hvid</option><option value="#b91c1c">Rød</option><option value="#1d4ed8">Blå</option><option value="#15803d">Grøn</option><option value="#a16207">Guld</option><option value="#64748b">Grå</option></select><select data-rich-select="hiliteColor" aria-label="Markering"><option value="">Markering</option><option value="#fff59d">Gul</option><option value="#bbf7d0">Grøn</option><option value="#bfdbfe">Blå</option><option value="#fecaca">Rød</option><option value="transparent">Ingen</option></select><select data-rich-select="align" aria-label="Justering"><option value="">Justering</option><option value="justifyLeft">Venstre</option><option value="justifyCenter">Centreret</option><option value="justifyRight">Højre</option><option value="justifyFull">Justeret</option></select><select data-rich-select="table" aria-label="Indsæt tabel"><option value="">Indsæt tabel</option><option value="2x2">2 × 2</option><option value="3x3">3 × 3</option><option value="4x4">4 × 4</option><option value="5x3">5 rækker × 3 kolonner</option></select><button type="button" class="btn" data-rich-command="undo" aria-label="Fortryd" title="Fortryd">↶</button><button type="button" class="btn" data-rich-command="redo" aria-label="Gentag" title="Gentag">↷</button><button type="button" class="btn" data-rich-command="removeFormat" title="Fjern formatering">Ryd format</button></div>
 </div><div class="fieldInput boardRichEditor" id="boardEditBody" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Skriv og formater teksten" spellcheck="true" data-placeholder="Skriv din guide eller dit opslag her…"></div><label class="boardCheck"><input id="boardEditPinned" type="checkbox"> Fastgør øverst</label><div id="boardImageEditor" class="boardImageEditor" hidden><strong>Billeder (maks. 4)</strong><div id="boardImageRows" class="boardImageRows"></div><label class="boardFileLabel" for="boardImageInput">＋ Indsæt billeder i teksten</label><input id="boardImageInput" type="file" accept="image/*" multiple hidden><div class="boardImageHint" id="boardImageHint">Billeder komprimeres automatisk og gemmes uden for databasen.</div></div><div id="boardFileEditor" class="boardImageEditor" hidden><strong>Vedhæftede dokumenter (maks. 4)</strong><div id="boardFileRows" class="boardImageRows"></div><label class="boardFileLabel" for="boardFileInput">＋ Vedhæft filer</label><input id="boardFileInput" type="file" accept=".pdf,.docx,.xlsx,.pptx,.txt,.csv,.odt,.ods,.odp" multiple hidden><div class="boardImageHint" id="boardFileHint">PDF, Word, Excel, PowerPoint og tekstfiler · maks. 5 MB pr. fil.</div></div><label class="boardCheck" id="boardNotifyChoice" hidden><input id="boardNotifyOnSave" type="checkbox"> Sende notifikation til medlemmerne</label><button id="boardSave" type="submit" class="btn green">Gem opslag</button></form></section>
  </div></div>
 
@@ -4338,6 +4348,7 @@ function boardClose(){
 }
 // Add a new entry at the beginning of this changelog whenever a new app version is published.
 const boardAppReleases=[
+ {version:'198',title:'Word-formatering og tabeller',items:['Kopiér formateret tekst fra Word med tabeller, typografi, farver og justeringer. Flere værktøjer til skrifttype, størrelse, farve, justering, tabel og fortryd.']},
  {version:'197',title:'Fire overskriftsniveauer',items:['Rich text-editoren understøtter nu H1, H2, H3 og H4 i både redigering og visning.']},
  {version:'196',title:'Nem redigering af opslag',items:['Synes godt om, rediger, slet og notifikation er flyttet op over opslaget. Formateringslinjen bliver stående, når der scrolles i lange opslag.']},
  {version:'195',title:'Dato på opslag',items:['Nye opslag får automatisk dags dato. Admin kan ændre opslagsdatoen, og opslag sorteres efter dato frem for seneste redigering. Fastgjorte opslag beholder deres prioritet.']},
@@ -4478,13 +4489,48 @@ async function boardLoad(){
 }
 function boardRichParse(body){const t=document.createElement('template');t.innerHTML=String(body||'').slice(boardRichPrefix.length);return t.content}
 function boardPlainPreview(body){return String(body||'').startsWith(boardRichPrefix)?boardRichParse(body).textContent.replace(/\s+/g,' ').trim():String(body||'')}
-const boardRichTags=new Set(['P','DIV','BR','B','STRONG','I','EM','U','H1','H2','H3','H4','UL','OL','LI','BLOCKQUOTE','A','SPAN']);
+const boardRichTags=new Set(['P','DIV','BR','B','STRONG','I','EM','U','H1','H2','H3','H4','UL','OL','LI','BLOCKQUOTE','A','SPAN','S','STRIKE','DEL','SUB','SUP','TABLE','THEAD','TBODY','TFOOT','TR','TH','TD','CAPTION','COLGROUP','COL','FONT']);
+function boardRichColor(value){
+ const v=String(value||'').trim();
+ return /^(?:#[0-9a-f]{3,8}|[a-z]{3,24}|(?:rgba?|hsla?)\([0-9.,%+\s-]+\))$/i.test(v)?v:'';
+}
+function boardRichLength(value,min,max,units){
+ const m=String(value||'').trim().match(/^(\d+(?:\.\d+)?)(px|pt|em|rem|%)$/i);
+ if(!m||!units.includes(m[2].toLowerCase()))return '';
+ const n=Number(m[1]);return n>=min&&n<=max?m[1]+m[2].toLowerCase():'';
+}
+function boardRichStyle(child,out){
+ const style=child.style||{},heading=/^H[1-4]$/.test(child.tagName),set=(key,value)=>{if(!value)return;if(heading&&(key==='fontSize'||key==='color'))out.style.setProperty(key==='fontSize'?'font-size':'color',value,'important');else out.style[key]=value};
+ const font=String(style.fontFamily||child.getAttribute('face')||'').trim();
+ if(font.length<=160&&/^[\p{L}\d ,'"_-]+$/u.test(font))set('fontFamily',font);
+ const size=boardRichLength(style.fontSize,6,96,['px','pt'])||boardRichLength(style.fontSize,0.5,5,['em','rem'])||boardRichLength(style.fontSize,50,300,['%']);
+ if(size)set('fontSize',size);
+ else if(child.tagName==='FONT'){const legacy=['','10px','13px','16px','18px','24px','32px','48px'][Number(child.getAttribute('size'))];set('fontSize',legacy)}
+ set('color',boardRichColor(style.color||child.getAttribute('color')));
+ set('backgroundColor',boardRichColor(style.backgroundColor||child.getAttribute('bgcolor')));
+ const weight=String(style.fontWeight||'');if(/^(?:normal|bold|[1-9]00)$/.test(weight))set('fontWeight',weight);
+ if(/^(?:normal|italic|oblique)$/.test(style.fontStyle||''))set('fontStyle',style.fontStyle);
+ const deco=String(style.textDecorationLine||style.textDecoration||'');if(/^(?:none|underline|line-through)(?:\s+(?:underline|line-through))?$/.test(deco))set('textDecorationLine',deco);
+ const align=String(style.textAlign||child.getAttribute('align')||'').toLowerCase();if(/^(left|right|center|justify|start|end)$/.test(align))set('textAlign',align);
+ if(/^(top|middle|bottom|baseline|sub|super)$/.test(style.verticalAlign||''))set('verticalAlign',style.verticalAlign);
+ if(/^(normal|pre-wrap|pre-line)$/.test(style.whiteSpace||''))set('whiteSpace',style.whiteSpace);
+ if(['TABLE','TD','TH','COL'].includes(child.tagName)){
+  const width=boardRichLength(style.width||(/^\d+$/.test(child.getAttribute('width')||'')?child.getAttribute('width')+'px':child.getAttribute('width')),1,1200,['px','pt','%']);set('width',width);
+  for(const side of ['Top','Right','Bottom','Left']){
+   const w=boardRichLength(style['border'+side+'Width'],0,12,['px','pt']);set('border'+side+'Width',w);
+   const v=style['border'+side+'Style'];if(/^(none|solid|dashed|dotted|double)$/.test(v||''))set('border'+side+'Style',v);
+   set('border'+side+'Color',boardRichColor(style['border'+side+'Color']));
+  }
+ }
+ if(['TD','TH'].includes(child.tagName)){for(const attr of ['rowspan','colspan']){const n=Number(child.getAttribute(attr));if(Number.isInteger(n)&&n>=2&&n<=50)out.setAttribute(attr,String(n))}}
+ if(child.tagName==='COL'){const n=Number(child.getAttribute('span'));if(Number.isInteger(n)&&n>=2&&n<=50)out.setAttribute('span',String(n))}
+}
 function boardRichCopy(source,target,allowedRefs,mode,refMap=new Map(),inline=[]){
  for(const child of source.childNodes){
   if(child.nodeType===3){target.append(document.createTextNode(child.nodeValue));continue}
   if(child.nodeType!==1)continue;
   const tag=child.tagName;
-  if(['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','SVG','MATH','VIDEO','AUDIO','FORM','INPUT','BUTTON','IMG','LINK','META','TEMPLATE'].includes(tag))continue;
+  if(['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','SVG','MATH','VIDEO','AUDIO','FORM','INPUT','BUTTON','IMG','LINK','META','TEMPLATE','HEAD','TITLE','BASE','NOSCRIPT'].includes(tag))continue;
   const ref=child.getAttribute('data-board-ref');
   if(ref&&allowedRefs.has(ref)){
    const key=refMap.get(ref)||ref;
@@ -4495,14 +4541,9 @@ function boardRichCopy(source,target,allowedRefs,mode,refMap=new Map(),inline=[]
   }
   if(ref)continue;
   if(!boardRichTags.has(tag)){boardRichCopy(child,target,allowedRefs,mode,refMap,inline);continue}
-  const out=document.createElement(tag.toLowerCase());let dest=out;
-  if(tag==='SPAN'){
-   const styles=child.style||{};const marks=[];
-   if(styles.fontWeight==='bold'||Number(styles.fontWeight)>=600)marks.push('strong');
-   if(styles.fontStyle==='italic')marks.push('em');
-   if(String(styles.textDecorationLine||styles.textDecoration||'').includes('underline'))marks.push('u');
-   for(const mark of marks){const m=document.createElement(mark);dest.append(m);dest=m}
-  }
+  const out=document.createElement(tag==='FONT'?'span':tag.toLowerCase());let dest=out;
+  boardRichStyle(child,out);
+  if(tag==='DIV'&&child.getAttribute('data-board-word')==='1'){out.setAttribute('data-board-word','1');out.className='boardWordContent'}
   if(tag==='A'){try{const u=new URL(child.getAttribute('href')||'');if(['http:','https:'].includes(u.protocol)){out.href=u.href;out.target='_blank';out.rel='noopener noreferrer'}}catch{}}
   target.append(out);boardRichCopy(child,dest,allowedRefs,mode,refMap,inline);
  }
@@ -4584,7 +4625,40 @@ boardEl('boardRichToolbar').querySelectorAll('[data-rich-command]').forEach(btn=
 });
 boardEl('boardInsertImage').addEventListener('mousedown',e=>e.preventDefault());
 boardEl('boardInsertImage').onclick=()=>{if(!currentPerson()?.admin||boardBusy||boardImageDraft.length>=boardImageMax)return;boardRememberRange();boardEl('boardImageInput').click()};
-boardEl('boardEditBody').addEventListener('paste',e=>{e.preventDefault();const text=e.clipboardData?.getData('text/plain')||'';document.execCommand('insertText',false,text)});
+function boardRichInsertHtml(html){boardRestoreRange();const ok=document.execCommand('insertHTML',false,html);boardRememberRange();return ok}
+function boardRichInsertTable(value){
+ const [rows,cols]=value.split('x').map(Number);if(!rows||!cols)return;
+ let html='<table><tbody>';
+ for(let r=0;r<rows;r++){html+='<tr>';for(let c=0;c<cols;c++)html+='<td><br></td>';html+='</tr>'}
+ boardRichInsertHtml(html+'</tbody></table><p><br></p>');
+}
+boardEl('boardRichMoreToggle').addEventListener('mousedown',e=>e.preventDefault());
+boardEl('boardRichMoreToggle').onclick=()=>{const more=boardEl('boardRichMore'),open=more.hidden;more.hidden=!open;boardEl('boardRichMoreToggle').setAttribute('aria-expanded',String(open));boardEl('boardRichMoreToggle').textContent=open?'Aa ▴':'Aa ▾'};
+boardEl('boardRichMore').querySelectorAll('select').forEach(select=>{
+ select.addEventListener('pointerdown',boardRememberRange);
+ select.addEventListener('change',()=>{const value=select.value,cmd=select.dataset.richSelect;select.value='';if(!value||boardBusy)return;
+  if(cmd==='table'){boardRichInsertTable(value);return}
+  boardRestoreRange();
+  document.execCommand(cmd==='align'?value:cmd,false,cmd==='align'?null:value);boardRememberRange();
+ });
+});
+if(typeof ResizeObserver==='function'){const richToolbarResize=new ResizeObserver(()=>{const toolbar=boardEl('boardRichToolbar');boardEl('boardEditor').style.setProperty('--board-toolbar-height',(toolbar.offsetHeight+12)+'px')});richToolbarResize.observe(boardEl('boardRichToolbar'))}
+boardEl('boardEditBody').addEventListener('paste',e=>{
+ e.preventDefault();if(boardBusy)return;
+ const clip=e.clipboardData,html=clip?.getData('text/html')||'',plain=clip?.getData('text/plain')||'';
+ boardRememberRange();
+ if(html&&html.length<=2000000){
+  const source=document.createElement('template');source.innerHTML=html;
+  const clean=document.createElement('div');boardRichCopy(source.content,clean,new Set(),'save');
+  if(clean.textContent.trim()||clean.querySelector('table')){
+   if(clean.innerHTML.length<=120000){
+    const wrapper=document.createElement('div');wrapper.setAttribute('data-board-word','1');wrapper.className='boardWordContent';wrapper.append(...clean.childNodes);
+    if(boardRichInsertHtml(wrapper.outerHTML+'<p><br></p>'))return;
+   }else{boardStatus('Den formaterede tekst er for stor. Indsæt dokumentet i mindre dele.');return}
+  }
+ }
+ boardRestoreRange();document.execCommand('insertText',false,plain);boardRememberRange();
+});
 boardEl('boardEditBody').addEventListener('drop',e=>e.preventDefault());
 function boardRenderImageDraft(){
  const host=boardEl('boardImageRows');host.replaceChildren();
@@ -4754,7 +4828,7 @@ boardEl('boardForm').addEventListener('submit',async e=>{
  e.preventDefault();if(boardBusy)return;
  const existing=boardPosts.find(p=>p.id===boardEditing);
  if(!boardCategory||(!existing&&boardCategory==='rules')||(existing?!boardCanEdit(existing):!currentPerson()?.admin))return;
- const body=boardRichSerialize(),title=boardEl('boardEditTitle').value.trim();if(body.length>12000){boardStatus('Teksten er for lang – forkort opslaget.');return}
+ const body=boardRichSerialize(),title=boardEl('boardEditTitle').value.trim();if(body.length>120000){boardStatus('Opslaget er for langt – forkort teksten eller del det op.');return}
  if(!title){boardStatus('Skriv en titel.');return}
  const publishedOn=boardEl('boardEditDate').value;
  if(currentPerson()?.admin&&!/^\d{4}-\d{2}-\d{2}$/.test(publishedOn)){boardStatus('Vælg en gyldig opslagsdato.');return}
