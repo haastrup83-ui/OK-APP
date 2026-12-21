@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="oddset-app-version" content="196">
+<meta name="oddset-app-version" content="197">
 <meta name="theme-color" content="#073927">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2656,8 +2656,10 @@ background-color:#b98649;background-image:radial-gradient(ellipse at 32% 28%,#4c
 #rulesOverlay .boardRichEditor{min-height:230px;padding:12px!important;border-radius:0 0 8px 8px!important;font-size:14px;line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap;outline-offset:2px;box-sizing:border-box}
 #rulesOverlay .boardRichEditor:empty:before{content:attr(data-placeholder);opacity:.55;pointer-events:none}
 #rulesOverlay .boardRichEditor p,#rulesOverlay .boardDetailBody p{margin:0 0 8px;line-height:1.5}
+#rulesOverlay .boardRichEditor h1,#rulesOverlay .boardDetailBody h1{font-size:24px!important;font-weight:800;margin:15px 0 7px!important;line-height:1.15;color:inherit!important}
 #rulesOverlay .boardRichEditor h2,#rulesOverlay .boardDetailBody h2{font-size:20px!important;margin:12px 0 5px!important;line-height:1.2;color:inherit!important}
 #rulesOverlay .boardRichEditor h3,#rulesOverlay .boardDetailBody h3{font-size:17px!important;margin:10px 0 5px!important;line-height:1.2;color:inherit!important}
+#rulesOverlay .boardRichEditor h4,#rulesOverlay .boardDetailBody h4{font-size:15px!important;font-weight:700;margin:9px 0 4px!important;line-height:1.3;color:inherit!important}
 #rulesOverlay .boardRichEditor ul,#rulesOverlay .boardRichEditor ol,#rulesOverlay .boardDetailBody ul,#rulesOverlay .boardDetailBody ol{margin:6px 0 9px;padding-left:23px}
 #rulesOverlay .boardRichEditor .boardRichMedia{display:block;max-width:100%;margin:9px 0;padding:7px;border:1px dashed currentColor;border-radius:8px;background:#8882;white-space:normal;user-select:all;cursor:default}
 #rulesOverlay .boardRichEditor .boardRichMedia img{display:block;max-width:100%;max-height:250px;object-fit:contain;margin:5px auto;border-radius:5px}
@@ -3238,7 +3240,7 @@ html[data-theme="olsenbanden"].clubTheme .brand::after{
  <section id="boardCategoryList" hidden><div id="boardCategoryItems" class="boardCategoryItems"></div></section>
  <section id="boardDetail" hidden><div class="boardDetailActions"><button type="button" id="boardLike" class="btn"></button><button type="button" id="boardEdit" class="btn green" hidden>Rediger</button><button type="button" id="boardDelete" class="btn" hidden>Slet</button><button type="button" id="boardNotifyAgain" class="btn boardNotifyAgain" hidden>🔔 Send / gensend notifikation</button></div><article id="boardDetailPaper" class="boardDetailPaper"><div id="boardDetailCategory" class="boardDetailCategory"></div><h3 id="boardDetailTitle"></h3><div id="boardDetailBody" class="boardDetailBody"></div><div id="boardDetailImages" class="boardDetailImages"></div><div id="boardDetailFiles" class="boardDetailFiles"></div><div id="boardDetailDate" class="boardDate"></div></article></section>
  <section id="boardEditor" hidden><form id="boardForm" class="boardForm"><label for="boardEditTitle">Titel</label><input id="boardEditTitle" class="fieldInput" maxlength="90" required><label for="boardEditDate">Opslagsdato</label><input id="boardEditDate" class="fieldInput" type="date" required><label for="boardEditBody">Tekst</label><div id="boardRichToolbar" class="boardRichToolbar" role="toolbar" aria-label="Formatering">
-<button type="button" class="btn" data-rich-command="bold" title="Fed"><b>B</b></button><button type="button" class="btn" data-rich-command="italic" title="Kursiv"><i>I</i></button><button type="button" class="btn" data-rich-command="underline" title="Understregning"><u>U</u></button><button type="button" class="btn" data-rich-command="formatBlock" data-rich-value="h2" title="Overskrift">H2</button><button type="button" class="btn" data-rich-command="insertUnorderedList" title="Punktopstilling">• Liste</button><button type="button" class="btn" data-rich-command="insertOrderedList" title="Nummereret liste">1. Liste</button><button type="button" class="btn" data-rich-command="formatBlock" data-rich-value="p" title="Brødtekst">Tekst</button><button type="button" class="btn" id="boardInsertImage" title="Indsæt billede">＋ 📷</button>
+<button type="button" class="btn" data-rich-command="bold" title="Fed"><b>B</b></button><button type="button" class="btn" data-rich-command="italic" title="Kursiv"><i>I</i></button><button type="button" class="btn" data-rich-command="underline" title="Understregning"><u>U</u></button><button type="button" class="btn" data-rich-command="formatBlock" data-rich-value="h1" title="Overskrift 1" aria-label="Overskrift 1">H1</button><button type="button" class="btn" data-rich-command="formatBlock" data-rich-value="h2" title="Overskrift 2" aria-label="Overskrift 2">H2</button><button type="button" class="btn" data-rich-command="formatBlock" data-rich-value="h3" title="Overskrift 3" aria-label="Overskrift 3">H3</button><button type="button" class="btn" data-rich-command="formatBlock" data-rich-value="h4" title="Overskrift 4" aria-label="Overskrift 4">H4</button><button type="button" class="btn" data-rich-command="insertUnorderedList" title="Punktopstilling">• Liste</button><button type="button" class="btn" data-rich-command="insertOrderedList" title="Nummereret liste">1. Liste</button><button type="button" class="btn" data-rich-command="formatBlock" data-rich-value="p" title="Brødtekst">Tekst</button><button type="button" class="btn" id="boardInsertImage" title="Indsæt billede">＋ 📷</button>
 </div><div class="fieldInput boardRichEditor" id="boardEditBody" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Skriv og formater teksten" spellcheck="true" data-placeholder="Skriv din guide eller dit opslag her…"></div><label class="boardCheck"><input id="boardEditPinned" type="checkbox"> Fastgør øverst</label><div id="boardImageEditor" class="boardImageEditor" hidden><strong>Billeder (maks. 4)</strong><div id="boardImageRows" class="boardImageRows"></div><label class="boardFileLabel" for="boardImageInput">＋ Indsæt billeder i teksten</label><input id="boardImageInput" type="file" accept="image/*" multiple hidden><div class="boardImageHint" id="boardImageHint">Billeder komprimeres automatisk og gemmes uden for databasen.</div></div><div id="boardFileEditor" class="boardImageEditor" hidden><strong>Vedhæftede dokumenter (maks. 4)</strong><div id="boardFileRows" class="boardImageRows"></div><label class="boardFileLabel" for="boardFileInput">＋ Vedhæft filer</label><input id="boardFileInput" type="file" accept=".pdf,.docx,.xlsx,.pptx,.txt,.csv,.odt,.ods,.odp" multiple hidden><div class="boardImageHint" id="boardFileHint">PDF, Word, Excel, PowerPoint og tekstfiler · maks. 5 MB pr. fil.</div></div><label class="boardCheck" id="boardNotifyChoice" hidden><input id="boardNotifyOnSave" type="checkbox"> Sende notifikation til medlemmerne</label><button id="boardSave" type="submit" class="btn green">Gem opslag</button></form></section>
  </div></div>
 
@@ -4336,6 +4338,7 @@ function boardClose(){
 }
 // Add a new entry at the beginning of this changelog whenever a new app version is published.
 const boardAppReleases=[
+ {version:'197',title:'Fire overskriftsniveauer',items:['Rich text-editoren understøtter nu H1, H2, H3 og H4 i både redigering og visning.']},
  {version:'196',title:'Nem redigering af opslag',items:['Synes godt om, rediger, slet og notifikation er flyttet op over opslaget. Formateringslinjen bliver stående, når der scrolles i lange opslag.']},
  {version:'195',title:'Dato på opslag',items:['Nye opslag får automatisk dags dato. Admin kan ændre opslagsdatoen, og opslag sorteres efter dato frem for seneste redigering. Fastgjorte opslag beholder deres prioritet.']},
  {version:'182',title:'Fritlagt Olsen-banden-logo',items:['Rød titelskrift og de tre silhuetter er nu separate transparente PNG-billeder ved siden af hinanden i headeren.']},
@@ -4475,7 +4478,7 @@ async function boardLoad(){
 }
 function boardRichParse(body){const t=document.createElement('template');t.innerHTML=String(body||'').slice(boardRichPrefix.length);return t.content}
 function boardPlainPreview(body){return String(body||'').startsWith(boardRichPrefix)?boardRichParse(body).textContent.replace(/\s+/g,' ').trim():String(body||'')}
-const boardRichTags=new Set(['P','DIV','BR','B','STRONG','I','EM','U','H2','H3','UL','OL','LI','BLOCKQUOTE','A','SPAN']);
+const boardRichTags=new Set(['P','DIV','BR','B','STRONG','I','EM','U','H1','H2','H3','H4','UL','OL','LI','BLOCKQUOTE','A','SPAN']);
 function boardRichCopy(source,target,allowedRefs,mode,refMap=new Map(),inline=[]){
  for(const child of source.childNodes){
   if(child.nodeType===3){target.append(document.createTextNode(child.nodeValue));continue}
