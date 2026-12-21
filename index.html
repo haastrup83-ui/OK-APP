@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="oddset-app-version" content="199">
+<meta name="oddset-app-version" content="200">
 <meta name="theme-color" content="#073927">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2657,8 +2657,17 @@ background-color:#b98649;background-image:radial-gradient(ellipse at 32% 28%,#4c
 #rulesOverlay .boardEditMeta .fieldInput{font-size:16px!important;width:100%!important;min-width:0!important;max-width:100%!important;min-height:38px;padding:7px!important;box-sizing:border-box}
 #rulesOverlay #boardEditDate{-webkit-appearance:none;appearance:none}
 #rulesOverlay #boardEditDate::-webkit-date-and-time-value{text-align:left}
-#rulesOverlay #boardEditScroll{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;align-content:start;flex:1;min-height:0;min-width:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:1px 0 10px;scroll-padding-bottom:16px}
-#rulesOverlay #boardEditScroll>*{min-width:0;max-width:100%}
+#rulesOverlay #boardEditScroll{display:flex;flex-direction:column;flex:1 1 0;min-height:0;min-width:0;overflow:hidden;padding:0 1px}
+#rulesOverlay #boardEditBody{flex:1 1 0;min-height:0!important;height:100%!important;max-height:100%!important;overflow-x:hidden!important;overflow-y:scroll!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#8794a2 #f0f3f5;scrollbar-gutter:stable;scroll-padding:14px;box-sizing:border-box}
+#rulesOverlay #boardEditBody::-webkit-scrollbar{width:7px}
+#rulesOverlay #boardEditBody::-webkit-scrollbar-thumb{background:#8794a2;border-radius:8px}
+#rulesOverlay #boardEditBody::-webkit-scrollbar-track{background:#f0f3f5}
+#rulesOverlay #boardEditFooter{flex:0 0 auto;min-width:0;display:grid;gap:4px}
+#rulesOverlay #boardEditOptions{min-width:0;border:1px solid var(--line,#777);border-radius:8px}
+#rulesOverlay #boardEditOptions summary{cursor:pointer;padding:7px 9px;font-size:12px;font-weight:700}
+#rulesOverlay #boardEditOptionsBody{max-height:min(35vh,250px);overflow-y:auto;overscroll-behavior:contain;display:grid;gap:5px;padding:4px 7px 7px;min-width:0}
+#rulesOverlay #boardEditFooter #boardSave{margin:0;min-height:38px}
+#rulesOverlay #boardEditor[data-keyboard="true"] #boardEditFooter{display:none!important}
 #rulesOverlay #boardRichToolbar{position:relative;top:auto;flex-shrink:0;align-self:stretch;min-width:0;max-width:100%;z-index:2}
 #rulesOverlay #boardEditBody{font-size:16px!important;width:100%;min-width:0;max-width:100%}
 #rulesOverlay .boardRichMore select{font-size:16px!important}
@@ -3272,7 +3281,7 @@ html[data-theme="olsenbanden"].clubTheme .brand::after{
  <section id="boardDetail" hidden><div class="boardDetailActions"><button type="button" id="boardLike" class="btn"></button><button type="button" id="boardEdit" class="btn green" hidden>Rediger</button><button type="button" id="boardDelete" class="btn" hidden>Slet</button><button type="button" id="boardNotifyAgain" class="btn boardNotifyAgain" hidden>🔔 Send / gensend notifikation</button></div><article id="boardDetailPaper" class="boardDetailPaper"><div id="boardDetailCategory" class="boardDetailCategory"></div><h3 id="boardDetailTitle"></h3><div id="boardDetailBody" class="boardDetailBody"></div><div id="boardDetailImages" class="boardDetailImages"></div><div id="boardDetailFiles" class="boardDetailFiles"></div><div id="boardDetailDate" class="boardDate"></div></article></section>
  <section id="boardEditor" hidden><form id="boardForm" class="boardForm"><div class="boardEditMeta"><div><label for="boardEditTitle">Titel</label><input id="boardEditTitle" class="fieldInput" maxlength="90" required></div><div><label for="boardEditDate">Opslagsdato</label><input id="boardEditDate" class="fieldInput" type="date" required></div></div><div id="boardRichToolbar" class="boardRichToolbar" role="toolbar" aria-label="Formatering">
 <button type="button" class="btn" data-rich-command="bold" title="Fed"><b>B</b></button><button type="button" class="btn" data-rich-command="italic" title="Kursiv"><i>I</i></button><button type="button" class="btn" data-rich-command="underline" title="Understregning"><u>U</u></button><button type="button" class="btn" data-rich-command="formatBlock" data-rich-value="h1" title="Overskrift 1" aria-label="Overskrift 1">H1</button><button type="button" class="btn" data-rich-command="formatBlock" data-rich-value="h2" title="Overskrift 2" aria-label="Overskrift 2">H2</button><button type="button" class="btn" data-rich-command="formatBlock" data-rich-value="h3" title="Overskrift 3" aria-label="Overskrift 3">H3</button><button type="button" class="btn" data-rich-command="formatBlock" data-rich-value="h4" title="Overskrift 4" aria-label="Overskrift 4">H4</button><button type="button" class="btn" data-rich-command="insertUnorderedList" title="Punktopstilling">• Liste</button><button type="button" class="btn" data-rich-command="insertOrderedList" title="Nummereret liste">1. Liste</button><button type="button" class="btn" data-rich-command="formatBlock" data-rich-value="p" title="Brødtekst">Tekst</button><button type="button" class="btn" id="boardInsertImage" title="Indsæt billede">＋ 📷</button><button type="button" class="btn" id="boardRichMoreToggle" aria-expanded="false" aria-controls="boardRichMore">Aa ▾</button><div class="boardRichMore" id="boardRichMore" hidden><select data-rich-select="fontName" aria-label="Skrift"><option value="">Skrift</option><option value="Arial">Arial</option><option value="Calibri">Calibri</option><option value="Aptos">Aptos</option><option value="Times New Roman">Times New Roman</option><option value="Georgia">Georgia</option><option value="Verdana">Verdana</option><option value="Tahoma">Tahoma</option><option value="Courier New">Courier New</option></select><select data-rich-select="fontSize" aria-label="Størrelse"><option value="">Størrelse</option><option value="1">10 px</option><option value="2">13 px</option><option value="3">16 px</option><option value="4">18 px</option><option value="5">24 px</option><option value="6">32 px</option><option value="7">48 px</option></select><select data-rich-select="foreColor" aria-label="Tekstfarve"><option value="">Tekstfarve</option><option value="#18202a">Sort</option><option value="#ffffff">Hvid</option><option value="#b91c1c">Rød</option><option value="#1d4ed8">Blå</option><option value="#15803d">Grøn</option><option value="#a16207">Guld</option><option value="#64748b">Grå</option></select><select data-rich-select="hiliteColor" aria-label="Markering"><option value="">Markering</option><option value="#fff59d">Gul</option><option value="#bbf7d0">Grøn</option><option value="#bfdbfe">Blå</option><option value="#fecaca">Rød</option><option value="transparent">Ingen</option></select><select data-rich-select="align" aria-label="Justering"><option value="">Justering</option><option value="justifyLeft">Venstre</option><option value="justifyCenter">Centreret</option><option value="justifyRight">Højre</option><option value="justifyFull">Justeret</option></select><select data-rich-select="table" aria-label="Indsæt tabel"><option value="">Indsæt tabel</option><option value="2x2">2 × 2</option><option value="3x3">3 × 3</option><option value="4x4">4 × 4</option><option value="5x3">5 rækker × 3 kolonner</option></select><button type="button" class="btn" data-rich-command="undo" aria-label="Fortryd" title="Fortryd">↶</button><button type="button" class="btn" data-rich-command="redo" aria-label="Gentag" title="Gentag">↷</button><button type="button" class="btn" data-rich-command="removeFormat" title="Fjern formatering">Ryd format</button></div>
-</div><div id="boardEditScroll"><div class="fieldInput boardRichEditor" id="boardEditBody" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Skriv og formater teksten" spellcheck="true" data-placeholder="Skriv din guide eller dit opslag her…"></div><label class="boardCheck"><input id="boardEditPinned" type="checkbox"> Fastgør øverst</label><div id="boardImageEditor" class="boardImageEditor" hidden><strong>Billeder (maks. 4)</strong><div id="boardImageRows" class="boardImageRows"></div><label class="boardFileLabel" for="boardImageInput">＋ Indsæt billeder i teksten</label><input id="boardImageInput" type="file" accept="image/*" multiple hidden><div class="boardImageHint" id="boardImageHint">Billeder komprimeres automatisk og gemmes uden for databasen.</div></div><div id="boardFileEditor" class="boardImageEditor" hidden><strong>Vedhæftede dokumenter (maks. 4)</strong><div id="boardFileRows" class="boardImageRows"></div><label class="boardFileLabel" for="boardFileInput">＋ Vedhæft filer</label><input id="boardFileInput" type="file" accept=".pdf,.docx,.xlsx,.pptx,.txt,.csv,.odt,.ods,.odp" multiple hidden><div class="boardImageHint" id="boardFileHint">PDF, Word, Excel, PowerPoint og tekstfiler · maks. 5 MB pr. fil.</div></div><label class="boardCheck" id="boardNotifyChoice" hidden><input id="boardNotifyOnSave" type="checkbox"> Sende notifikation til medlemmerne</label><button id="boardSave" type="submit" class="btn green">Gem opslag</button></div></form></section>
+</div><div id="boardEditScroll"><div class="fieldInput boardRichEditor" id="boardEditBody" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Skriv og formater teksten" spellcheck="true" data-placeholder="Skriv din guide eller dit opslag her…"></div></div><div id="boardEditFooter"><details id="boardEditOptions"><summary>Vedhæftninger og indstillinger</summary><div id="boardEditOptionsBody"><label class="boardCheck"><input id="boardEditPinned" type="checkbox"> Fastgør øverst</label><div id="boardImageEditor" class="boardImageEditor" hidden><strong>Billeder (maks. 4)</strong><div id="boardImageRows" class="boardImageRows"></div><label class="boardFileLabel" for="boardImageInput">＋ Indsæt billeder i teksten</label><input id="boardImageInput" type="file" accept="image/*" multiple hidden><div class="boardImageHint" id="boardImageHint">Billeder komprimeres automatisk og gemmes uden for databasen.</div></div><div id="boardFileEditor" class="boardImageEditor" hidden><strong>Vedhæftede dokumenter (maks. 4)</strong><div id="boardFileRows" class="boardImageRows"></div><label class="boardFileLabel" for="boardFileInput">＋ Vedhæft filer</label><input id="boardFileInput" type="file" accept=".pdf,.docx,.xlsx,.pptx,.txt,.csv,.odt,.ods,.odp" multiple hidden><div class="boardImageHint" id="boardFileHint">PDF, Word, Excel, PowerPoint og tekstfiler · maks. 5 MB pr. fil.</div></div><label class="boardCheck" id="boardNotifyChoice" hidden><input id="boardNotifyOnSave" type="checkbox"> Sende notifikation til medlemmerne</label></div></details><button id="boardSave" type="submit" class="btn green">Gem opslag</button></div></form></section>
  </div></div>
 
 <dialog id="boardImageDialog" aria-labelledby="boardImageZoomTitle"><div class="boardImageDialogHead"><strong id="boardImageZoomTitle">Billede</strong><button type="button" id="boardImageZoomClose" aria-label="Luk billede">×</button></div><img id="boardImageZoom" alt="Billede fra opslag"></dialog>
@@ -4333,15 +4342,20 @@ function boardScheduleViewport(){
  if(boardViewportFrame)return;
  boardViewportFrame=requestAnimationFrame(()=>{
   boardViewportFrame=0;const overlay=boardEl('rulesOverlay'),viewport=window.visualViewport;
-  if(boardMode!=='edit'||!overlay.classList.contains('open')||!viewport||!window.matchMedia('(max-width:760px)').matches||Math.abs(viewport.scale-1)>.02){overlay.style.removeProperty('--board-vv-top');overlay.style.removeProperty('--board-vv-height');return}
+  if(boardMode!=='edit'||!overlay.classList.contains('open')||!viewport||!window.matchMedia('(max-width:760px)').matches||Math.abs(viewport.scale-1)>.02){overlay.style.removeProperty('--board-vv-top');overlay.style.removeProperty('--board-vv-height');boardEl('boardEditor').dataset.keyboard='false';return}
   const top=Math.max(0,Math.round(viewport.offsetTop)),height=Math.max(160,Math.round(viewport.height));
+  const focused=boardEl('boardEditor').contains(document.activeElement);
+  boardEl('boardEditor').dataset.keyboard=String(height<540&&(focused||Math.max(window.innerHeight,document.documentElement.clientHeight)-height>100));
   if(overlay.style.getPropertyValue('--board-vv-top')!==top+'px')overlay.style.setProperty('--board-vv-top',top+'px');
   if(overlay.style.getPropertyValue('--board-vv-height')!==height+'px')overlay.style.setProperty('--board-vv-height',height+'px');
+  boardScheduleCaret();
  });
 }
 window.visualViewport?.addEventListener('resize',boardScheduleViewport,{passive:true});
 window.visualViewport?.addEventListener('scroll',boardScheduleViewport,{passive:true});
 window.addEventListener('resize',boardScheduleViewport,{passive:true});
+boardEl('boardEditor').addEventListener('focusin',boardScheduleViewport);
+boardEl('boardEditor').addEventListener('focusout',boardScheduleViewport);
 function boardView(mode){
  boardMode=mode;boardEl('rulesOverlay').dataset.boardMode=mode;boardScheduleViewport();const panes={overview:'boardOverview',category:'boardCategoryList',detail:'boardDetail',edit:'boardEditor',updates:'boardUpdates'};
  for(const [key,id] of Object.entries(panes))boardEl(id).hidden=key!==mode;
@@ -4351,7 +4365,7 @@ function boardView(mode){
  const close=boardEl('rulesOverlay').querySelector('.closeRules');
  const closeText=mode==='overview'?'Luk opslagstavle':mode==='category'||mode==='updates'||(mode==='detail'&&boardCategory==='rules')?'Tilbage til opslagstavlen':mode==='edit'&&boardCategory==='rules'?'Tilbage til reglerne':'Tilbage til kategorien';
  close.setAttribute('aria-label',closeText);close.title=closeText;
- if(mode==='overview'){requestAnimationFrame(boardSizeArt);}else{boardEl(panes[mode]).scrollTop=0;if(mode==='edit')boardEl('boardEditScroll').scrollTop=0;}
+ if(mode==='overview'){requestAnimationFrame(boardSizeArt);}else{boardEl(panes[mode]).scrollTop=0;if(mode==='edit')boardEl('boardEditBody').scrollTop=0;}
 }
 function boardFitScale(width,height,columns,ratios,footerHeight,hGap,vGap){
  const columnWidth=Math.max(1,(width-hGap*(columns-1))/columns);
@@ -4383,6 +4397,7 @@ function boardClose(){
 }
 // Add a new entry at the beginning of this changelog whenever a new app version is published.
 const boardAppReleases=[
+ {version:'200',title:'Selvstændigt scrollbart tekstfelt',items:['Det hvide tekstfelt bruger den ledige plads og scroller selvstændigt. Markøren følges under skrivning, og vedhæftninger samt gemning holdes adskilt fra teksten.']},
  {version:'199',title:'Stabil editor på mobil',items:['Titel, dato og værktøjslinje bliver stående, mens kun tekst og vedhæftninger scroller. Redigeringsvinduet tilpasses tastaturet, og redigerbare felter bruger mindst 16 px for at undgå automatisk iPhone-zoom.']},
  {version:'198',title:'Word-formatering og tabeller',items:['Kopiér formateret tekst fra Word med tabeller, typografi, farver og justeringer. Flere værktøjer til skrifttype, størrelse, farve, justering, tabel og fortryd.']},
  {version:'197',title:'Fire overskriftsniveauer',items:['Rich text-editoren understøtter nu H1, H2, H3 og H4 i både redigering og visning.']},
@@ -4654,7 +4669,34 @@ function boardRichReset(p){
  if(String(body).startsWith(boardRichPrefix))boardRichCopy(boardRichParse(body),editor,new Set(p?.image_paths||[]),'editor');
  else for(const paragraph of String(body).split(/\n\n/)){const block=document.createElement('p');block.textContent=paragraph;editor.append(block)}
 }
-document.addEventListener('selectionchange',boardRememberRange);
+let boardCaretFrame=0;
+function boardCaretDelta(rect,box,padding=14){
+ if(rect.bottom>box.bottom-padding)return Math.ceil(rect.bottom-box.bottom+padding);
+ if(rect.top<box.top+padding)return Math.floor(rect.top-box.top-padding);
+ return 0;
+}
+function boardScheduleCaret(){
+ if(boardCaretFrame||boardMode!=='edit')return;
+ boardCaretFrame=requestAnimationFrame(()=>{
+  boardCaretFrame=0;if(boardMode!=='edit')return;
+  const editor=boardEl('boardEditBody'),sel=window.getSelection();
+  if(document.activeElement!==editor&&!editor.contains(document.activeElement))return;
+  if(!sel?.rangeCount||!sel.isCollapsed||!sel.focusNode||!editor.contains(sel.focusNode))return;
+  let rect;try{
+   const range=document.createRange();range.setStart(sel.focusNode,sel.focusOffset);range.collapse(true);
+   rect=range.getBoundingClientRect();
+   if(!rect.height&&sel.focusNode.nodeType===3&&sel.focusOffset>0){range.setStart(sel.focusNode,sel.focusOffset-1);rect=range.getBoundingClientRect()}
+   if(!rect.height&&sel.focusNode.nodeType===1&&sel.focusOffset>0){const prev=sel.focusNode.childNodes[sel.focusOffset-1];if(prev){range.selectNode(prev);const rs=range.getClientRects();rect=rs.length?rs[rs.length-1]:range.getBoundingClientRect()}}
+  }catch{return}
+  if(!rect?.height)return;
+  const box=editor.getBoundingClientRect(),delta=boardCaretDelta(rect,box);
+  if(delta)editor.scrollTop+=delta;
+ });
+}
+document.addEventListener('selectionchange',()=>{boardRememberRange();boardScheduleCaret()});
+boardEl('boardEditBody').addEventListener('input',boardScheduleCaret);
+boardEl('boardEditBody').addEventListener('keyup',boardScheduleCaret);
+boardEl('boardEditBody').addEventListener('focus',boardScheduleCaret);
 boardEl('boardRichToolbar').querySelectorAll('[data-rich-command]').forEach(btn=>{
  btn.addEventListener('mousedown',e=>e.preventDefault());
  btn.addEventListener('click',()=>{if(boardBusy)return;boardRestoreRange();document.execCommand(btn.dataset.richCommand,false,btn.dataset.richValue||null);boardRememberRange()})
@@ -4834,6 +4876,7 @@ function boardOpenDetail(id){
 function boardOpenEditor(p=null){
  if(!boardCategory||(!p&&boardCategory==='rules')||(p?!boardCanEdit(p):!currentPerson()?.admin))return;
  boardEditing=p?.id||null;boardStatus();boardView('edit');
+ boardEl('boardEditOptions').open=false;boardEl('boardEditBody').scrollTop=0;
  boardEl('boardRichMore').hidden=true;boardEl('boardRichMoreToggle').setAttribute('aria-expanded','false');boardEl('boardRichMoreToggle').textContent='Aa ▾';
  const chairOnly=!currentPerson()?.admin;
  boardEl('boardNotifyChoice').hidden=false;boardEl('boardNotifyOnSave').checked=false;boardEl('boardNotifyOnSave').disabled=false;
