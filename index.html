@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="oddset-app-version" content="200">
+<meta name="oddset-app-version" content="201">
 <meta name="theme-color" content="#073927">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2174,13 +2174,16 @@ html[data-theme="christmas"] .toolCluster{
 
 
 <style>
-/* v130: Hall of Fame skal kunne ses uden intern scrollbar på telefoner */
+/* v201: Hall of Fame skal kunne scrolle, også når sæsonhistorikken foldes ud. */
 @media(max-width:760px){
   #hallOfFameOverlay{overflow:hidden!important}
   #hallOfFameOverlay .hallModal{
-    max-height:none!important;
-    overflow:hidden!important;
-    overscroll-behavior:none!important;
+    max-height:calc(100vh - var(--sticky-h,92px) - 16px)!important;
+    max-height:calc(100dvh - var(--sticky-h,92px) - 16px)!important;
+    overflow-y:auto!important;
+    overflow-x:hidden!important;
+    overscroll-behavior-y:contain!important;
+    -webkit-overflow-scrolling:touch;
     padding:10px!important;
   }
   .hallHead{min-height:0!important}
@@ -4300,6 +4303,7 @@ async function renderHallOfFame(){
 
 document.getElementById('hallOfFameBtn')?.addEventListener('click',async()=>{
  overlays.hall.classList.add('open');
+ overlays.hall.querySelector('.hallModal').scrollTop=0;
  await renderHallOfFame();
 });
 document.querySelector('.closeHall')?.addEventListener('click',()=>overlays.hall.classList.remove('open'));
@@ -4397,6 +4401,7 @@ function boardClose(){
 }
 // Add a new entry at the beginning of this changelog whenever a new app version is published.
 const boardAppReleases=[
+ {version:'201',title:'Scroll i Hall of Fame',items:['Hele Hall of Fame kan nu scrolles på mobilen, også når sæsonfavoritter og tidligere rangeringer foldes ud.']},
  {version:'200',title:'Selvstændigt scrollbart tekstfelt',items:['Det hvide tekstfelt bruger den ledige plads og scroller selvstændigt. Markøren følges under skrivning, og vedhæftninger samt gemning holdes adskilt fra teksten.']},
  {version:'199',title:'Stabil editor på mobil',items:['Titel, dato og værktøjslinje bliver stående, mens kun tekst og vedhæftninger scroller. Redigeringsvinduet tilpasses tastaturet, og redigerbare felter bruger mindst 16 px for at undgå automatisk iPhone-zoom.']},
  {version:'198',title:'Word-formatering og tabeller',items:['Kopiér formateret tekst fra Word med tabeller, typografi, farver og justeringer. Flere værktøjer til skrifttype, størrelse, farve, justering, tabel og fortryd.']},
