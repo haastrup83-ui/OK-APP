@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="oddset-app-version" content="194">
+<meta name="oddset-app-version" content="195">
 <meta name="theme-color" content="#073927">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -3235,7 +3235,7 @@ html[data-theme="olsenbanden"].clubTheme .brand::after{
  <section id="boardUpdates" hidden aria-label="Appens versionshistorik"><div id="boardUpdatesList"></div></section>
  <section id="boardCategoryList" hidden><div id="boardCategoryItems" class="boardCategoryItems"></div></section>
  <section id="boardDetail" hidden><article id="boardDetailPaper" class="boardDetailPaper"><div id="boardDetailCategory" class="boardDetailCategory"></div><h3 id="boardDetailTitle"></h3><div id="boardDetailBody" class="boardDetailBody"></div><div id="boardDetailImages" class="boardDetailImages"></div><div id="boardDetailFiles" class="boardDetailFiles"></div><div id="boardDetailDate" class="boardDate"></div></article><div class="boardDetailActions"><button type="button" id="boardLike" class="btn"></button><button type="button" id="boardEdit" class="btn green" hidden>Rediger</button><button type="button" id="boardDelete" class="btn" hidden>Slet</button><button type="button" id="boardNotifyAgain" class="btn boardNotifyAgain" hidden>🔔 Send / gensend notifikation</button></div></section>
- <section id="boardEditor" hidden><form id="boardForm" class="boardForm"><label for="boardEditTitle">Titel</label><input id="boardEditTitle" class="fieldInput" maxlength="90" required><label for="boardEditBody">Tekst</label><div id="boardRichToolbar" class="boardRichToolbar" role="toolbar" aria-label="Formatering">
+ <section id="boardEditor" hidden><form id="boardForm" class="boardForm"><label for="boardEditTitle">Titel</label><input id="boardEditTitle" class="fieldInput" maxlength="90" required><label for="boardEditDate">Opslagsdato</label><input id="boardEditDate" class="fieldInput" type="date" required><label for="boardEditBody">Tekst</label><div id="boardRichToolbar" class="boardRichToolbar" role="toolbar" aria-label="Formatering">
 <button type="button" class="btn" data-rich-command="bold" title="Fed"><b>B</b></button><button type="button" class="btn" data-rich-command="italic" title="Kursiv"><i>I</i></button><button type="button" class="btn" data-rich-command="underline" title="Understregning"><u>U</u></button><button type="button" class="btn" data-rich-command="formatBlock" data-rich-value="h2" title="Overskrift">H2</button><button type="button" class="btn" data-rich-command="insertUnorderedList" title="Punktopstilling">• Liste</button><button type="button" class="btn" data-rich-command="insertOrderedList" title="Nummereret liste">1. Liste</button><button type="button" class="btn" data-rich-command="formatBlock" data-rich-value="p" title="Brødtekst">Tekst</button><button type="button" class="btn" id="boardInsertImage" title="Indsæt billede">＋ 📷</button>
 </div><div class="fieldInput boardRichEditor" id="boardEditBody" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Skriv og formater teksten" spellcheck="true" data-placeholder="Skriv din guide eller dit opslag her…"></div><label class="boardCheck"><input id="boardEditPinned" type="checkbox"> Fastgør øverst</label><div id="boardImageEditor" class="boardImageEditor" hidden><strong>Billeder (maks. 4)</strong><div id="boardImageRows" class="boardImageRows"></div><label class="boardFileLabel" for="boardImageInput">＋ Indsæt billeder i teksten</label><input id="boardImageInput" type="file" accept="image/*" multiple hidden><div class="boardImageHint" id="boardImageHint">Billeder komprimeres automatisk og gemmes uden for databasen.</div></div><div id="boardFileEditor" class="boardImageEditor" hidden><strong>Vedhæftede dokumenter (maks. 4)</strong><div id="boardFileRows" class="boardImageRows"></div><label class="boardFileLabel" for="boardFileInput">＋ Vedhæft filer</label><input id="boardFileInput" type="file" accept=".pdf,.docx,.xlsx,.pptx,.txt,.csv,.odt,.ods,.odp" multiple hidden><div class="boardImageHint" id="boardFileHint">PDF, Word, Excel, PowerPoint og tekstfiler · maks. 5 MB pr. fil.</div></div><label class="boardCheck" id="boardNotifyChoice" hidden><input id="boardNotifyOnSave" type="checkbox"> Sende notifikation til medlemmerne</label><button id="boardSave" type="submit" class="btn green">Gem opslag</button></form></section>
  </div></div>
@@ -4334,6 +4334,7 @@ function boardClose(){
 }
 // Add a new entry at the beginning of this changelog whenever a new app version is published.
 const boardAppReleases=[
+ {version:'195',title:'Dato på opslag',items:['Nye opslag får automatisk dags dato. Admin kan ændre opslagsdatoen, og opslag sorteres efter dato frem for seneste redigering. Fastgjorte opslag beholder deres prioritet.']},
  {version:'182',title:'Fritlagt Olsen-banden-logo',items:['Rød titelskrift og de tre silhuetter er nu separate transparente PNG-billeder ved siden af hinanden i headeren.']},
  {version:'181',title:'Olsen-bandens silhuetter',items:['Olsen-banden-temaet har fået en tydeligere, selvstændig plakatgrafik og større titellogo i headeren.']},
  {version:'180',title:'Olsen-banden',items:['Nyt filmtema med original plakatgrafik, cremefarvet papir, røde detaljer og personlige Olsen-banden-kommentarer. Vælg temaet under Min profil.']},
@@ -4414,8 +4415,15 @@ function boardRender(){
  const bottom=document.createElement('div');bottom.className='boardBottomRow';bottom.append(rofus,updates);host.append(bottom);
  boardUpdateMissingContact();boardSizeArt();requestAnimationFrame(boardSizeArt);
 }
+function boardLocalDate(value=new Date()){
+ const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Copenhagen',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(value));
+ const part=name=>parts.find(p=>p.type===name)?.value;
+ return `${part('year')}-${part('month')}-${part('day')}`;
+}
+function boardPostDate(p){return p?.published_on||boardLocalDate(p?.created_at||p?.updated_at||new Date())}
+function boardDisplayDate(p){const [y,m,d]=boardPostDate(p).split('-');return `${Number(d)}.${Number(m)}.${y}`}
 function boardCategoryRows(category){
- return boardPosts.filter(p=>p.category===category||(category==='fun'&&p.category==='news')).sort((a,b)=>Number(b.pinned)-Number(a.pinned)||String(b.updated_at).localeCompare(String(a.updated_at)));
+ return boardPosts.filter(p=>p.category===category||(category==='fun'&&p.category==='news')).sort((a,b)=>Number(b.pinned)-Number(a.pinned)||boardPostDate(b).localeCompare(boardPostDate(a))||String(b.created_at).localeCompare(String(a.created_at))||String(a.id).localeCompare(String(b.id)));
 }
 function boardRenderCategory(){
  const host=boardEl('boardCategoryItems');host.replaceChildren();host.dataset.category=boardCategory||'';
@@ -4440,7 +4448,7 @@ function boardRenderCategory(){
   const content=document.createElement('span');content.className='boardListContent';
   const title=document.createElement('span');title.className='boardListTitle';title.textContent=p.title;
   const preview=document.createElement('span');preview.className='boardListPreview';preview.textContent=boardPlainPreview(p.body)||'Ingen tekst endnu.';
-  const meta=document.createElement('span');meta.className='boardListMeta';meta.textContent=new Date(p.updated_at).toLocaleDateString('da-DK')+' · ♥ '+boardLikes.filter(l=>l.post_id===p.id).length+((p.file_attachments||[]).length?' · 📎 '+p.file_attachments.length:'');
+  const meta=document.createElement('span');meta.className='boardListMeta';meta.textContent=boardDisplayDate(p)+' · ♥ '+boardLikes.filter(l=>l.post_id===p.id).length+((p.file_attachments||[]).length?' · 📎 '+p.file_attachments.length:'');
   const arrow=document.createElement('span');arrow.className='boardListChevron';arrow.setAttribute('aria-hidden','true');arrow.textContent='›';
   content.append(title,preview,meta);btn.append(icon,content,arrow);btn.addEventListener('click',()=>boardOpenDetail(p.id));host.append(btn);
  });
@@ -4702,7 +4710,7 @@ function boardOpenDetail(id){
  const paper=boardEl('boardDetailPaper');paper.className='boardDetailPaper board-'+p.style;
  boardEl('boardDetailCategory').textContent=boardCategories[boardCategory]||'Opslag';
  boardEl('boardDetailTitle').textContent=p.title;const inline=boardSetBody(boardEl('boardDetailBody'),p.body,p);boardShowImages(p,inline);boardShowFiles(p);
- boardEl('boardDetailDate').textContent='Opdateret '+new Date(p.updated_at).toLocaleDateString('da-DK');
+ boardEl('boardDetailDate').textContent='Opslagsdato: '+boardDisplayDate(p);
  const mine=boardLikes.some(l=>l.post_id===id&&String(l.member_id)===String(currentPerson()?.id));
  const like=boardEl('boardLike');like.textContent=(mine?'♥ Synes godt om':'♡ Synes godt om')+' · '+boardLikes.filter(l=>l.post_id===id).length;like.setAttribute('aria-pressed',String(mine));
  boardEl('boardNotifyAgain').hidden=!boardCanEdit(p);boardEl('boardEdit').hidden=!boardCanEdit(p);boardEl('boardDelete').hidden=!currentPerson()?.admin||['rules','chairman'].includes(id);
@@ -4713,6 +4721,7 @@ function boardOpenEditor(p=null){
  const chairOnly=!currentPerson()?.admin;
  boardEl('boardNotifyChoice').hidden=false;boardEl('boardNotifyOnSave').checked=false;boardEl('boardNotifyOnSave').disabled=false;
  boardEl('boardEditTitle').value=p?.title||'';boardEl('boardEditTitle').disabled=chairOnly;
+ boardEl('boardEditDate').value=p?boardPostDate(p):boardLocalDate();boardEl('boardEditDate').disabled=chairOnly;
  boardEl('boardEditPinned').checked=!!p?.pinned;boardEl('boardEditPinned').disabled=chairOnly;
  boardImageDraft=(p?.image_paths||[]).map(path=>({path,ref:path}));boardEl('boardImageEditor').hidden=chairOnly;boardRichReset(p);boardRenderImageDraft();boardFileDraft=(p?.file_attachments||[]).map(file=>({...file}));boardEl('boardFileEditor').hidden=chairOnly;boardRenderFileDraft();
 }
@@ -4741,7 +4750,9 @@ boardEl('boardForm').addEventListener('submit',async e=>{
  if(!boardCategory||(!existing&&boardCategory==='rules')||(existing?!boardCanEdit(existing):!currentPerson()?.admin))return;
  const body=boardRichSerialize(),title=boardEl('boardEditTitle').value.trim();if(body.length>12000){boardStatus('Teksten er for lang – forkort opslaget.');return}
  if(!title){boardStatus('Skriv en titel.');return}
- const payload=currentPerson()?.admin?{title,body,pinned:boardEl('boardEditPinned').checked}:{body};
+ const publishedOn=boardEl('boardEditDate').value;
+ if(currentPerson()?.admin&&!/^\d{4}-\d{2}-\d{2}$/.test(publishedOn)){boardStatus('Vælg en gyldig opslagsdato.');return}
+ const payload=currentPerson()?.admin?{title,body,pinned:boardEl('boardEditPinned').checked,published_on:publishedOn}:{body};
  if(!existing){payload.category=boardCategory;payload.style=boardArtTemplates[boardCategory][1]}
  const notify=boardEl('boardNotifyOnSave').checked;boardEl('boardNotifyOnSave').disabled=true;
  boardBusy=true;boardEl('boardSave').disabled=true;boardEl('boardImageInput').disabled=true;boardEl('boardFileInput').disabled=true;boardStatus('Gemmer…');
