@@ -183,21 +183,27 @@
  }
  function renderStats(host,items,roundList=ownRounds()){
   host.replaceChildren();const t=couponTotals(items),kpis=elem('div','okCouponStatsGrid');
-  for(const [label,value] of [['Kuponer',String(t.count)],['Samlet indsats',fromCents(t.stake)],['Udbetalt',fromCents(t.paid)],['Netto afsluttet',netText(t.net)],['I gang',String(t.pending)],['Indsats i gang',fromCents(t.pendingStake)]]){
+  const short=n=>(n/100).toLocaleString('da-DK',{maximumFractionDigits:2});
+  const shortNet=n=>(n>0?'+':'')+short(n);
+  for(const [label,value] of [['Indsats',fromCents(t.stake)],['Udbetalt',fromCents(t.paid)],['Netto afsluttet',netText(t.net)]]){
    const cell=elem('div','okCouponStatsKpi');const v=elem('strong','',value);if(label==='Netto afsluttet')signed(v,t.net);cell.append(elem('span','small',label),v);kpis.append(cell)
   }
-  host.append(kpis,elem('div','okCouponStatsCounts',t.won+' vundet · '+t.lost+' tabt · '+t.cashed+' lukket med beløb'));
+  const counts=elem('div','okCouponStatsCounts');counts.append(elem('strong','',t.count+' kuponer'),elem('span','',t.won+' V · '+t.lost+' T · '+t.cashed+' L · '+t.pending+' I'),elem('span','',fromCents(t.pendingStake)+' i gang'));
+  host.append(kpis,counts);
   const table=elem('div','okCouponStatsTable'),head=elem('div','okCouponStatsRow okCouponStatsHeader');
-  for(const label of ['Runde','Kuponer','Indsats','Udbetalt','Netto'])head.append(elem('span','',label));table.append(head);
-  for(const r of roundList){const x=couponTotals(items.filter(c=>String(c.round_id)===String(r.id))),row=elem('div','okCouponStatsRow');const net=elem('strong');signed(net,x.net);
-   row.append(elem('strong','','R '+r.round_number),elem('span','',String(x.count)),elem('span','',fromCents(x.stake)),elem('span','',fromCents(x.paid)),net);
-   if(x.count)row.append(elem('span','okCouponStatsPending',x.won+' vundet · '+x.lost+' tabt'+(x.cashed?' · '+x.cashed+' lukket':'')+(x.pending?' · '+x.pending+' i gang ('+fromCents(x.pendingStake)+')':'')));table.append(row)
+  for(const label of ['Runde','Antal','Indsats','Udbetalt','Netto'])head.append(elem('span','',label));table.append(head);
+  for(const r of roundList){
+   const x=couponTotals(items.filter(c=>String(c.round_id)===String(r.id))),row=elem('div','okCouponStatsRow');const net=elem('strong','',shortNet(x.net));net.dataset.sign=x.net>0?'positive':x.net<0?'negative':'neutral';
+   const cnt=elem('span','okCouponStatsRowCount',String(x.count));if(x.count){const statuses=elem('small','',x.won+'/'+x.lost+'/'+x.cashed+'/'+x.pending);statuses.setAttribute('aria-label',x.won+' vundet, '+x.lost+' tabt, '+x.cashed+' lukket, '+x.pending+' i gang');cnt.append(statuses)}
+   row.append(elem('strong','','R '+r.round_number),cnt,elem('span','',short(x.stake)),elem('span','',short(x.paid)),net);table.append(row)
   }
-  host.append(table,elem('p','small','Netto er udbetaling minus indsats for afsluttede kuponer. Kuponer i gang og slettede kuponer tæller ikke med i netto.'));
+  const total=elem('div','okCouponStatsRow okCouponStatsTotal');const totalNet=elem('strong','',shortNet(t.net));totalNet.dataset.sign=t.net>0?'positive':t.net<0?'negative':'neutral';
+  total.append(elem('strong','','I alt'),elem('strong','',String(t.count)),elem('strong','',short(t.stake)),elem('strong','',short(t.paid)),totalNet);table.append(total);
+  host.append(table,elem('p','okCouponStatsFootnote','Beløb i kr. · V/T/L/I = vundet/tabt/lukket/i gang. Netto omfatter kun afsluttede kuponer.'));
  }
  function syncStatsVisibility(){
   const tab=$('statsCouponsTab'),pane=$('statsCouponsPane'),host=$('okCouponStatsBody');if(!tab||!pane||!host)return;
-  tab.hidden=!enabled();
+  tab.hidden=!enabled();$('formCurveCard')?.classList.toggle('hasCouponStats',enabled());
   if(!enabled()){statsSeq++;statsContext='';host.replaceChildren();if(tab.classList.contains('active'))setStatsTab('club');return}
   if(tab.classList.contains('active')&&statsContext!==key())loadStats()
  }

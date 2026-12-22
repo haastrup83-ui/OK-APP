@@ -141,3 +141,21 @@
 .okCouponStatsGrid [data-sign=negative],.okCouponStatsRow [data-sign=negative]{color:#ff9999}
 #okRoundCouponsOverlay .okCouponRoundPicker{flex-wrap:wrap}
 @media(max-width:350px){.okCouponStatsRow{font-size:10px}.okCouponStatsKpi strong{font-size:13px}}
+
+/* v204 — one-line stats tabs and compact season table */
+#formCurveCard.hasCouponStats .statsTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#formCurveCard.hasCouponStats .statsTabBtn{min-width:0;width:100%;padding:8px 4px;white-space:nowrap;font-size:clamp(10px,2.9vw,13px)}
+#formCurveCard.couponStatsMode .statsHead .sub,#formCurveCard.couponStatsMode .statsHead .statsBadge{display:none!important}
+#formCurveCard.couponStatsMode #statsCouponsPane h4{font-size:12px;margin:2px 0!important}
+#statsCouponsPane .okCouponStatsGrid,#okRoundCouponsList .okCouponStatsGrid{gap:4px;margin:4px 0}
+.okCouponStatsKpi{padding:6px;gap:2px}
+.okCouponStatsKpi strong{font-size:clamp(12px,3.8vw,17px)}
+.okCouponStatsCounts{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;font-size:10px;margin:5px 0 7px}
+.okCouponStatsRow{grid-template-columns:.55fr .68fr 1fr 1fr 1fr;gap:4px;padding:5px 3px;min-height:29px;font-size:12px;line-height:1.15}
+.okCouponStatsRow>span:nth-child(n+3),.okCouponStatsRow>strong:nth-child(n+3){text-align:right}
+.okCouponStatsHeader{font-size:10px;min-height:22px;padding:4px 3px}
+.okCouponStatsRowCount{display:flex;flex-direction:column;gap:2px;align-items:flex-start}
+.okCouponStatsRowCount small{font-size:8px;opacity:.72;white-space:nowrap}
+.okCouponStatsTotal{margin-top:3px;padding:6px 3px;border-top:1px solid currentColor}
+.okCouponStatsFootnote{font-size:9px;line-height:1.2;opacity:.8;margin:6px 0 0}
+@media(max-width:350px){.okCouponStatsRow{font-size:11px;gap:3px;min-height:27px}.okCouponStatsHeader,.okCouponStatsCounts{font-size:9px}.okCouponStatsKpi strong{font-size:12px}.okCouponStatsRowCount small{font-size:7.5px}}

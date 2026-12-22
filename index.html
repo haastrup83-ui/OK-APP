@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="oddset-app-version" content="203">
+<meta name="oddset-app-version" content="204">
 <meta name="theme-color" content="#073927">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -3106,7 +3106,7 @@ html[data-theme="olsenbanden"].clubTheme .brand::after{
  html[data-theme="olsenbanden"].clubTheme .brand::after{height:50px}
 }
 </style>
-<link rel="stylesheet" href="./ok-round-coupons.css?v=203">
+<link rel="stylesheet" href="./ok-round-coupons.css?v=204">
 </head>
 <body>
 <div class="snowfall" aria-hidden="true">
@@ -3793,6 +3793,7 @@ function setStatsTab(tab){
     btn.setAttribute('aria-selected', active ? 'true' : 'false');
   });
   document.querySelectorAll('[data-stats-pane]').forEach(pane=>pane.classList.toggle('active', pane.dataset.statsPane===currentStatsTab));
+  document.getElementById('formCurveCard').classList.toggle('couponStatsMode',currentStatsTab==='coupons');
   if(currentStatsTab==='coupons')window.okRoundCoupons?.loadStats();
 }
 document.querySelectorAll('[data-stats-tab]').forEach(btn=>btn.addEventListener('click',()=>setStatsTab(btn.dataset.statsTab)));
@@ -5973,6 +5974,6 @@ Object.values(overlays).filter(Boolean).forEach(o=>o.addEventListener('click',e=
 <script src="./ok-push-secure.js?v=173"></script>
 <script src="./ok-message-admin.js?v=180"></script>
 <script src="./coupon-ocr-parser.js?v=185"></script>
-<script src="./ok-round-coupons.js?v=203"></script>
+<script src="./ok-round-coupons.js?v=204"></script>
 </body>
 </html>
