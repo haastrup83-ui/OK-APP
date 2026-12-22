@@ -159,3 +159,19 @@
 .okCouponStatsTotal{margin-top:3px;padding:6px 3px;border-top:1px solid currentColor}
 .okCouponStatsFootnote{font-size:9px;line-height:1.2;opacity:.8;margin:6px 0 0}
 @media(max-width:350px){.okCouponStatsRow{font-size:11px;gap:3px;min-height:27px}.okCouponStatsHeader,.okCouponStatsCounts{font-size:9px}.okCouponStatsKpi strong{font-size:12px}.okCouponStatsRowCount small{font-size:7.5px}}
+
+/* v205 — round ledger with banked amount */
+#statsCouponsPane .okCouponStatsGrid,#okRoundCouponsList .okCouponStatsGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.okCouponStatsKpi{padding:7px 8px;gap:2px}
+.okCouponStatsKpi strong{font-size:clamp(14px,4.2vw,19px)}
+.okCouponStatsCounts{gap:4px;margin:6px 0 4px;flex-wrap:nowrap}
+.okCouponStatsCounts .okCouponStatsCount{font-size:12px;white-space:nowrap;font-weight:600}
+.okCouponWon{color:#8fe0a2}.okCouponLost{color:#ff9999}
+.okCouponCashed,.okCouponPending,.okCouponBanked{color:inherit}
+.okCouponBanked{color:var(--club-accent,#f1d6a5)}
+.okCouponStatsOpenStake{font-size:10px;opacity:.8;margin:2px 0 6px}
+.okCouponStatsRow{grid-template-columns:.67fr 1fr 1fr 1fr 1fr;gap:4px;padding:4px 3px;min-height:28px}
+.okCouponStatsRow>span:nth-child(n+2),.okCouponStatsRow>strong:nth-child(n+2){text-align:right}
+.okCouponStatsRowCount{font-weight:600}
+.okCouponStatsRowCount small{font-weight:400}
+@media(max-width:350px){.okCouponStatsKpi strong{font-size:13px}.okCouponStatsCounts .okCouponStatsCount{font-size:11px}}
