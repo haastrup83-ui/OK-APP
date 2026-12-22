@@ -9,9 +9,12 @@
  function elem(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
  function button(text,fn,cls='btn'){const b=elem('button',cls,text);b.type='button';b.onclick=fn;return b}
  const isAdmin=()=>!!currentPerson()?.admin;
- const active=()=>isAdmin()&&!!currentDbRound?.id&&!isSeasonReadOnly()&&currentDbRound.status==='active';
- const ownRounds=()=>isAdmin()?memberRounds(currentPerson().id):[];
- const canView=()=>isAdmin()&&ownRounds().length>0;
+ let accessFor='',accessRows=[],accessTime=0,accessPromise=null,accessSeq=0,accessSaving=false,accessError='';
+ const memberKey=()=>String(currentPerson()?.id||'');
+ const enabled=()=>!!memberKey()&&accessFor===memberKey()&&accessRows.some(r=>String(r.id)===memberKey()&&r.enabled===true);
+ const active=()=>enabled()&&!!currentDbRound?.id&&!isSeasonReadOnly()&&currentDbRound.status==='active';
+ const ownRounds=()=>enabled()?memberRounds(currentPerson().id):[];
+ const canView=()=>enabled()&&ownRounds().length>0;
  const key=()=>canView()?String(currentPerson().id)+':'+String(dbSeason?.id)+':'+String(currentDbRound?.id||'none'):'';
  let selectedRoundId='',formWasOpen=false;
  const selectedRound=()=>ownRounds().find(r=>String(r.id)===selectedRoundId);
@@ -90,8 +93,59 @@
   }
   const t=sharedText;sharedText='';fillOCR(t);
  }
- function sync(){
-  const allowed=canView();gate.hidden=!allowed;refreshCount();
+ async function refreshAccess(force=false){
+  const id=memberKey();
+  if(accessFor!==id){accessFor=id;accessRows=[];accessTime=0;accessError='';accessPromise=null;accessSaving=false;++accessSeq}
+  if(!id||accessSaving)return;
+  if(accessPromise)return accessPromise;
+  if(!force&&Date.now()-accessTime<15000)return;
+  const seq=++accessSeq;
+  accessPromise=(async()=>{
+   try{
+    const {data,error}=await deadline(supabaseClient.rpc('ok_list_coupon_access'));
+    if(seq!==accessSeq||id!==memberKey())return;
+    if(error||!Array.isArray(data))throw error||new Error('Kuponadgang kunne ikke hentes.');
+    accessRows=data;accessError='';
+   }catch(e){if(seq===accessSeq&&id===memberKey()){accessError=e.message||'Kunne ikke hente kuponadgang.';accessRows=[]}}
+   finally{if(seq===accessSeq){accessPromise=null;accessTime=Date.now();sync(false);renderAccessAdmin()}}
+  })();
+  return accessPromise;
+ }
+ function renderAccessAdmin(){
+  const host=$('okCouponAccessList'),status=$('okCouponAccessStatus');
+  if(!host||!status||!isAdmin())return;
+  host.replaceChildren();
+  status.textContent=accessError||(!accessRows.length?'Henter brugere…':'');
+  if(accessError){const retry=button('Prøv igen',()=>openAccessAdmin());host.append(retry);return}
+  for(const item of accessRows){
+   const line=elem('label','okCouponAccessRow'),name=elem('span','',item.name+(String(item.id)===memberKey()?' (dig selv)':''));
+   const check=elem('input');check.type='checkbox';check.checked=item.enabled===true;check.disabled=accessSaving;
+   check.onchange=()=>saveAccess(item.id,check.checked);
+   line.append(name,check);host.append(line);
+  }
+ }
+ async function openAccessAdmin(){
+  if(!isAdmin())return;
+  renderAccessAdmin();await refreshAccess(true);renderAccessAdmin();
+ }
+ async function saveAccess(id,on){
+  if(!isAdmin()||accessSaving)return;
+  if(accessPromise)await accessPromise;
+  if(!isAdmin()||accessSaving)return;
+  const me=memberKey(),seq=++accessSeq;accessSaving=true;renderAccessAdmin();
+  $('okCouponAccessStatus').textContent='Gemmer…';
+  let feedback='';
+  try{
+   const {data,error}=await deadline(supabaseClient.rpc('ok_set_coupon_access',{p_member_id:id,p_enabled:on}));
+   if(error||data!==on)throw error||new Error('Ændringen kunne ikke bekræftes.');
+   if(seq!==accessSeq||me!==memberKey())return;
+   accessRows=accessRows.map(r=>String(r.id)===String(id)?{...r,enabled:on}:r);feedback='Gemt.';
+  }catch(e){feedback=e.message||'Ændringen kunne ikke gemmes.'}
+  finally{if(seq===accessSeq&&me===memberKey()){accessSaving=false;accessTime=0;sync(false);await refreshAccess(true);renderAccessAdmin();$('okCouponAccessStatus').textContent=feedback}}
+ }
+ function sync(checkAccess=true){
+  if(checkAccess)refreshAccess();
+  const allowed=canView();gate.hidden=!allowed;const guide=$('okCouponProfileGuide');if(guide)guide.hidden=!enabled();refreshCount();
   const help=$('okRoundCouponsHelp');if(help)help.classList.toggle('okCouponPilot',active());
   if(!allowed||context&&context!==key()){clearConfirm();stopScan();overlay.classList.remove('open');rows=[];loaded=false;context='';draftId=null;uncertainId=null;viewEpoch++;if(!writing)busy=false}
   if(active()&&sharedText&&!busy&&!dirty()){if(isOpen()){if(loaded||!writable())consumeShare();else refresh()}else setTimeout(()=>{if(sharedText&&!isOpen())open()},0)}
@@ -235,13 +289,15 @@
  $('okRoundCouponsForm').onsubmit=submitCoupon;$('okRoundCouponsSave').onclick=submitCoupon;
  for(const name of ['okRoundCouponsStake','okRoundCouponsPayout'])$(name).addEventListener('input',()=>{if(!busy&&!uncertainId){draftId=null;clearConfirm()}});
  $('okRoundCouponsImage').onchange=e=>{const file=e.target.files?.[0];if(file){clearConfirm();$('okRoundCouponsStake').value='';$('okRoundCouponsPayout').value='';draftId=null;scan(file)}e.target.value=''};
- function onReturn(){receiveShare();if(sharedText)sync();else if(isOpen()&&!busy&&!loaded)refresh()}
+ function onReturn(){receiveShare();refreshAccess(true);if(sharedText)sync(false);else if(isOpen()&&!busy&&!loaded)refresh()}
  window.addEventListener('hashchange',onReturn);window.addEventListener('pageshow',onReturn);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')onReturn()});
  $('okRoundCouponsAdd').onclick=()=>{if(!writable())return;showForm($('okRoundCouponsForm').hidden);clearConfirm()};
  gate.onclick=()=>open();$('okRoundCouponsClose').onclick=close;
  overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
  // Stop round closure before any existing multi-write close procedure begins.
  async function canClose(){
+  await refreshAccess(true);
+  if(accessError||accessSaving){showToast('Kuponadgang kunne ikke kontrolleres. Prøv igen.');return false}
   if(!active())return true;
   if(busy||uncertainId||dirty()){showToast('Vent eller gem ændringer, før du lukker runden.');return false}
   const k=key();
@@ -252,5 +308,5 @@
   if(data?.length){showToast('Afslut dine åbne kuponer, før du lukker runden.');return false}
   return true;
  }
- window.okRoundCoupons={sync,isWriting:()=>writing,canClose:async()=>{try{return await canClose()}catch(_){showToast('Kunne ikke kontrollere kuponer. Prøv igen.');return false}}};sync();
+ window.okRoundCoupons={sync,openAccessAdmin,isWriting:()=>writing,canClose:async()=>{try{return await canClose()}catch(_){showToast('Kunne ikke kontrollere kuponer. Prøv igen.');return false}}};sync();
 })();

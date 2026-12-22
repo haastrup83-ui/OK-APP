@@ -115,3 +115,14 @@
 #okRoundCouponsOverlay .okCouponRoundSummary strong{font-size:12px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 #okRoundCouponsOverlay #okRoundCouponsNet[data-sign=positive]{color:#8fe0a2}
 #okRoundCouponsOverlay #okRoundCouponsNet[data-sign=negative]{color:#ff9999}
+
+/* v202 – per-member opt-in and shortcut setup */
+.okCouponAccessList{display:grid;gap:4px;margin:9px 0}
+.okCouponAccessRow{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid #ffffff25;background:#ffffff06;padding:7px 10px;border-radius:8px;min-height:36px;font-size:13px;cursor:pointer}
+.okCouponAccessRow input[type=checkbox]{width:19px;height:19px;flex-shrink:0;accent-color:#289765}
+.okCouponGuide{margin-top:12px;padding:9px 10px;border:1px solid #ffffff35;border-radius:9px;font-size:13px}
+.okCouponGuide summary{cursor:pointer;font-weight:700}
+.okCouponGuideBody{padding-top:10px;display:grid;gap:8px}
+.okCouponGuideBody ol{margin:0;padding-left:19px;line-height:1.55}
+.okCouponInstall{display:block;text-align:center;text-decoration:none}
+#okCouponProfileGuide[hidden]{display:none!important}
