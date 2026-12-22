@@ -146,7 +146,8 @@
  function sync(checkAccess=true){
   if(checkAccess)refreshAccess();
   const allowed=canView();gate.hidden=!allowed;const guide=$('okCouponProfileGuide');if(guide)guide.hidden=!enabled();refreshCount();
-  const help=$('okRoundCouponsHelp');if(help)help.classList.toggle('okCouponPilot',active());
+  const help=$('okRoundCouponsHelp');if(help){help.classList.remove('okCouponPilot');help.textContent=enabled()?'Kuponer opdaterer rundens saldo automatisk.':'Justér selv saldo og buffer efter vundne og tabte kuponer'}
+  syncStatsVisibility();
   if(!allowed||context&&context!==key()){clearConfirm();stopScan();overlay.classList.remove('open');rows=[];loaded=false;context='';draftId=null;uncertainId=null;viewEpoch++;if(!writing)busy=false}
   if(active()&&sharedText&&!busy&&!dirty()){if(isOpen()){if(loaded||!writable())consumeShare();else refresh()}else setTimeout(()=>{if(sharedText&&!isOpen())open()},0)}
  }
@@ -162,18 +163,63 @@
   if(active()){round.disabled=writing;$('bufferInput').disabled=writing;$('bankBtn').disabled=writing;$('closeBtn').disabled=writing;}
   overlay.querySelectorAll('[data-coupon-action]').forEach(x=>x.disabled=busy||scanning||!loaded||!writable()||x.dataset.noPayout==='true');
  }
+ const ALL='all';let statsSeq=0,statsContext='';
+ function couponTotals(items){
+  const t={count:0,stake:0,paid:0,net:0,pending:0,pendingStake:0,won:0,lost:0,cashed:0};
+  for(const c of items){if(c.status==='cancelled')continue;const st=Math.round(Number(c.stake||0)*100),pay=Math.round(Number(c.actual_return||0)*100);
+   t.count++;t.stake+=st;if(c.status==='pending'){t.pending++;t.pendingStake+=st}else{t.paid+=pay;t.net+=pay-st;if(['won','lost','cashed'].includes(c.status))t[c.status]++}}
+  return t
+ }
+ const fromCents=n=>money(n/100);
+ const netText=n=>(n>0?'+':'')+fromCents(n);
+ function signed(el,n){el.textContent=netText(n);el.dataset.sign=n>0?'positive':n<0?'negative':'neutral'}
+ async function seasonCoupons(){
+  const id=memberKey(),ids=ownRounds().map(r=>String(r.id));if(!enabled()||!ids.length)return [];
+  const result=[];for(let offset=0;;offset+=500){
+   const {data,error}=await deadline(supabaseClient.from('ok_round_coupons').select('id,round_id,status,stake,actual_return').eq('member_id',id).in('round_id',ids).neq('status','cancelled').order('id',{ascending:true}).range(offset,offset+499));
+   if(error)throw error;if(!enabled()||id!==memberKey())throw new Error('Kuponadgangen er ændret.');
+   result.push(...(data||[]));if(!data||data.length<500)return result
+  }
+ }
+ function renderStats(host,items,roundList=ownRounds()){
+  host.replaceChildren();const t=couponTotals(items),kpis=elem('div','okCouponStatsGrid');
+  for(const [label,value] of [['Kuponer',String(t.count)],['Samlet indsats',fromCents(t.stake)],['Udbetalt',fromCents(t.paid)],['Netto afsluttet',netText(t.net)],['I gang',String(t.pending)],['Indsats i gang',fromCents(t.pendingStake)]]){
+   const cell=elem('div','okCouponStatsKpi');const v=elem('strong','',value);if(label==='Netto afsluttet')signed(v,t.net);cell.append(elem('span','small',label),v);kpis.append(cell)
+  }
+  host.append(kpis,elem('div','okCouponStatsCounts',t.won+' vundet · '+t.lost+' tabt · '+t.cashed+' lukket med beløb'));
+  const table=elem('div','okCouponStatsTable'),head=elem('div','okCouponStatsRow okCouponStatsHeader');
+  for(const label of ['Runde','Kuponer','Indsats','Udbetalt','Netto'])head.append(elem('span','',label));table.append(head);
+  for(const r of roundList){const x=couponTotals(items.filter(c=>String(c.round_id)===String(r.id))),row=elem('div','okCouponStatsRow');const net=elem('strong');signed(net,x.net);
+   row.append(elem('strong','','R '+r.round_number),elem('span','',String(x.count)),elem('span','',fromCents(x.stake)),elem('span','',fromCents(x.paid)),net);
+   if(x.count)row.append(elem('span','okCouponStatsPending',x.won+' vundet · '+x.lost+' tabt'+(x.cashed?' · '+x.cashed+' lukket':'')+(x.pending?' · '+x.pending+' i gang ('+fromCents(x.pendingStake)+')':'')));table.append(row)
+  }
+  host.append(table,elem('p','small','Netto er udbetaling minus indsats for afsluttede kuponer. Kuponer i gang og slettede kuponer tæller ikke med i netto.'));
+ }
+ function syncStatsVisibility(){
+  const tab=$('statsCouponsTab'),pane=$('statsCouponsPane'),host=$('okCouponStatsBody');if(!tab||!pane||!host)return;
+  tab.hidden=!enabled();
+  if(!enabled()){statsSeq++;statsContext='';host.replaceChildren();if(tab.classList.contains('active'))setStatsTab('club');return}
+  if(tab.classList.contains('active')&&statsContext!==key())loadStats()
+ }
+ async function loadStats(){
+  const host=$('okCouponStatsBody');if(!host||!enabled())return;
+  const k=key(),seq=++statsSeq;statsContext=k;host.replaceChildren(elem('p','sub','Henter kuponstatistik…'));
+  try{const items=await seasonCoupons();if(seq===statsSeq&&enabled()&&k===key())renderStats(host,items)}
+  catch(e){if(seq===statsSeq&&enabled()&&k===key()){host.replaceChildren(elem('p','sub','Kunne ikke hente kuponstatistik.'));host.append(button('Prøv igen',loadStats));statsContext=''}}
+ }
  function renderRoundPicker(){
   const host=$('okRoundCouponsRounds');host.replaceChildren();
   for(const r of ownRounds()){
    const id=String(r.id);const b=button(String(r.round_number),()=>selectRound(id),'okCouponRoundChoice');
    b.setAttribute('aria-pressed',String(id===selectedRoundId));b.setAttribute('aria-label','Runde '+r.round_number+(r.status==='active'?' · Aktiv':r.status==='closed'?' · Afsluttet':' · Ikke startet'));b.dataset.status=r.status;host.append(b);
   }
-  const r=selectedRound();$('okRoundCouponsBalanceLabel').textContent=writable()?'Saldo i runden':'Runde '+(r?.round_number||'–');
-  $('okRoundCouponsBalance').textContent=writable()?'–':r?.status==='closed'?'Afsluttet':r?.status==='not_started'?'Ikke startet':'Kun visning';
+  const all=button('Samlet',()=>selectRound(ALL),'okCouponRoundChoice okCouponAllChoice');all.setAttribute('aria-pressed',String(selectedRoundId===ALL));host.append(all);
+  const r=selectedRound();$('okRoundCouponsBalanceLabel').textContent=selectedRoundId===ALL?'Sæson '+(dbSeason?.season_number||''):writable()?'Saldo i runden':'Runde '+(r?.round_number||'–');
+  $('okRoundCouponsBalance').textContent=selectedRoundId===ALL?'Samlet':writable()?'–':r?.status==='closed'?'Afsluttet':r?.status==='not_started'?'Ikke startet':'Kun visning';
   $('okRoundCouponsSummary').hidden=true;
  }
  async function selectRound(id){
-  if(busy||scanning||uncertainId||pendingConfirm||!ownRounds().some(r=>String(r.id)===id))return;
+  if(busy||scanning||uncertainId||pendingConfirm||(id!==ALL&&!ownRounds().some(r=>String(r.id)===id)))return;
   if(writable())formWasOpen=!$('okRoundCouponsForm').hidden;
   selectedRoundId=id;expanded.clear();rows=[];loaded=false;
   showForm(writable()&&formWasOpen);$('okRoundCouponsList').replaceChildren();renderRoundPicker();await refresh();
@@ -224,7 +270,8 @@
   controls();
  }
  async function fetchRows(){
-  const k=context,id=selectedRoundId,epoch=viewEpoch;if(!id||!canView()||!selectedRound()||k!==key())return false;
+  const k=context,id=selectedRoundId,epoch=viewEpoch;if(!id||!canView()||k!==key()||(id!==ALL&&!selectedRound()))return false;
+  if(id===ALL){const items=await seasonCoupons();if(k!==context||k!==key()||epoch!==viewEpoch||id!==selectedRoundId)return false;rows=items;loaded=true;renderStats($('okRoundCouponsList'),items);controls();return true}
   const [a,b]=await deadline(Promise.all([supabaseClient.from('ok_round_coupons').select('*').eq('round_id',id).eq('member_id',currentPerson().id).order('created_at',{ascending:false}),supabaseClient.from('member_rounds').select('balance,status').eq('id',id).maybeSingle()]));
   if(k!==context||k!==key()||epoch!==viewEpoch||id!==selectedRoundId)return false;
   if(a.error||b.error||!b.data||(writable()&&b.data.status!=='active'))throw new Error('Kuponer kunne ikke hentes. '+(a.error?.message||b.error?.message||'Runden er ikke aktiv.'));
@@ -275,7 +322,7 @@
    if(action==='create'&&(!e.code||!/^\w{5}$/.test(e.code)))uncertainId=id;
    msg(e.message||'Kunne ikke gemme kuponen.',true);
    try{if(await fetchRows()&&action==='create'&&rows.some(r=>r.id===id)){clearDraft();showForm(false);msg('Kuponen er gemt.')}else if(action==='create'&&uncertainId)msg('Gemning blev ikke bekræftet. Prøv igen med samme kupon.',true)}catch(_){loaded=false;msg('Gemning kunne ikke kontrolleres. Luk og åbn Kuponer igen.',true)}
-  }finally{busy=false;writing=false;controls();refreshCount();if(isOpen())consumeShare();else if(sharedText)sync()}
+  }finally{busy=false;writing=false;controls();refreshCount();statsContext='';if($('statsCouponsTab')?.classList.contains('active'))loadStats();if(isOpen())consumeShare();else if(sharedText)sync()}
  }
  function submitCoupon(e){
   e?.preventDefault();if(busy||scanning||!loaded||!writable()||pendingConfirm)return;
@@ -308,5 +355,5 @@
   if(data?.length){showToast('Afslut dine åbne kuponer, før du lukker runden.');return false}
   return true;
  }
- window.okRoundCoupons={sync,openAccessAdmin,isWriting:()=>writing,canClose:async()=>{try{return await canClose()}catch(_){showToast('Kunne ikke kontrollere kuponer. Prøv igen.');return false}}};sync();
+ window.okRoundCoupons={sync,openAccessAdmin,loadStats,isWriting:()=>writing,canClose:async()=>{try{return await canClose()}catch(_){showToast('Kunne ikke kontrollere kuponer. Prøv igen.');return false}}};sync();
 })();

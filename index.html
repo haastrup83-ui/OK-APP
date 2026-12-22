@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="oddset-app-version" content="202">
+<meta name="oddset-app-version" content="203">
 <meta name="theme-color" content="#073927">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -3106,7 +3106,7 @@ html[data-theme="olsenbanden"].clubTheme .brand::after{
  html[data-theme="olsenbanden"].clubTheme .brand::after{height:50px}
 }
 </style>
-<link rel="stylesheet" href="./ok-round-coupons.css?v=202">
+<link rel="stylesheet" href="./ok-round-coupons.css?v=203">
 </head>
 <body>
 <div class="snowfall" aria-hidden="true">
@@ -3190,7 +3190,7 @@ html[data-theme="olsenbanden"].clubTheme .brand::after{
 
   <div class="statsTabs" role="tablist" aria-label="Statistik visninger">
     <button class="statsTabBtn active" id="statsClubTab" type="button" data-stats-tab="club" role="tab" aria-selected="true">Klubben samlet</button>
-    <button class="statsTabBtn" id="statsIndividualTab" type="button" data-stats-tab="individual" role="tab" aria-selected="false">Individuel</button>
+    <button class="statsTabBtn" id="statsIndividualTab" type="button" data-stats-tab="individual" role="tab" aria-selected="false">Individuel</button><button class="statsTabBtn" id="statsCouponsTab" type="button" data-stats-tab="coupons" role="tab" aria-selected="false" hidden>Mine kuponer</button>
   </div>
 
   <div class="statsPane active" id="statsClubPane" data-stats-pane="club" role="tabpanel" aria-labelledby="statsClubTab">
@@ -3226,6 +3226,7 @@ html[data-theme="olsenbanden"].clubTheme .brand::after{
     </div>
     <div class="statsTableCompactNote">På små telefoner vises en kompakt version. Break-even tæller kun lukkede runder: 200 kr. × antal lukkede runder.</div>
   </div>
+  <div class="statsPane" id="statsCouponsPane" data-stats-pane="coupons" role="tabpanel" aria-labelledby="statsCouponsTab"><h4 style="margin:5px 0">Mine kuponer · valgt sæson</h4><div id="okCouponStatsBody"></div></div>
 </section>
 </main></div>
 
@@ -3785,13 +3786,14 @@ function renderRounds(){const s=document.getElementById('roundStrip');if(!s)retu
 function renderHistory(){const b=document.getElementById('historyBody');if(!b)return;const visible=rounds.filter(r=>r.status!=='–');b.innerHTML=visible.length?visible.map(r=>`<tr><td>Runde ${r.n}</td><td class="${r.status==='Lukket'?'statusDone':r.status==='Aktiv'?'statusActive':''}">${r.status}</td><td>${money2(r.start)}</td><td>${money(r.bank)}</td></tr>`).join(''):'<tr><td colspan="4" class="small">Ingen startede runder endnu.</td></tr>'}
 let currentStatsTab='club';
 function setStatsTab(tab){
-  currentStatsTab = tab==='individual' ? 'individual' : 'club';
+  currentStatsTab = tab==='coupons'&&!document.getElementById('statsCouponsTab').hidden ? 'coupons' : tab==='individual' ? 'individual' : 'club';
   document.querySelectorAll('[data-stats-tab]').forEach(btn=>{
     const active = btn.dataset.statsTab===currentStatsTab;
     btn.classList.toggle('active',active);
     btn.setAttribute('aria-selected', active ? 'true' : 'false');
   });
   document.querySelectorAll('[data-stats-pane]').forEach(pane=>pane.classList.toggle('active', pane.dataset.statsPane===currentStatsTab));
+  if(currentStatsTab==='coupons')window.okRoundCoupons?.loadStats();
 }
 document.querySelectorAll('[data-stats-tab]').forEach(btn=>btn.addEventListener('click',()=>setStatsTab(btn.dataset.statsTab)));
 
@@ -5971,6 +5973,6 @@ Object.values(overlays).filter(Boolean).forEach(o=>o.addEventListener('click',e=
 <script src="./ok-push-secure.js?v=173"></script>
 <script src="./ok-message-admin.js?v=180"></script>
 <script src="./coupon-ocr-parser.js?v=185"></script>
-<script src="./ok-round-coupons.js?v=202"></script>
+<script src="./ok-round-coupons.js?v=203"></script>
 </body>
 </html>
