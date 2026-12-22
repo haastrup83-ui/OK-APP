@@ -159,7 +159,7 @@
   $('okRoundCouponsPayout').disabled=busy||scanning||!!uncertainId;
   $('okRoundCouponsClose').disabled=false;
   $('okRoundCouponsAdd').hidden=!writable();$('okRoundCouponsAdd').disabled=busy||scanning||!loaded||!writable();
-  $('okRoundCouponsRounds').querySelectorAll('button').forEach(b=>b.disabled=busy||scanning||!!uncertainId);
+  $('okRoundCouponsRounds').querySelectorAll('button').forEach(b=>b.disabled=b.dataset.locked==='true'||busy||scanning||!!uncertainId);
   if(active()){round.disabled=writing;$('bufferInput').disabled=writing;$('bankBtn').disabled=writing;$('closeBtn').disabled=writing;}
   overlay.querySelectorAll('[data-coupon-action]').forEach(x=>x.disabled=busy||scanning||!loaded||!writable()||x.dataset.noPayout==='true');
  }
@@ -222,8 +222,9 @@
  function renderRoundPicker(){
   const host=$('okRoundCouponsRounds');host.replaceChildren();
   for(const r of ownRounds()){
-   const id=String(r.id);const b=button(String(r.round_number),()=>selectRound(id),'okCouponRoundChoice');
-   b.setAttribute('aria-pressed',String(id===selectedRoundId));b.setAttribute('aria-label','Runde '+r.round_number+(r.status==='active'?' · Aktiv':r.status==='closed'?' · Afsluttet':' · Ikke startet'));b.dataset.status=r.status;host.append(b);
+   const id=String(r.id),available=['active','closed'].includes(r.status);const b=button('',()=>selectRound(id),'okCouponRoundChoice');
+   b.append(elem('span','okCouponRoundNumber',String(r.round_number)),elem('span','okCouponRoundMark',r.status==='active'?'Aktiv':r.status==='closed'?'✓':'–'));
+   b.setAttribute('aria-pressed',String(id===selectedRoundId));b.setAttribute('aria-label','Runde '+r.round_number+(r.status==='active'?' · Aktiv':r.status==='closed'?' · Afsluttet':' · Ikke startet'));b.dataset.status=r.status;b.dataset.locked=String(!available);b.disabled=!available;host.append(b);
   }
   const all=button('Samlet',()=>selectRound(ALL),'okCouponRoundChoice okCouponAllChoice');all.setAttribute('aria-pressed',String(selectedRoundId===ALL));host.append(all);
   const r=selectedRound();$('okRoundCouponsBalanceLabel').textContent=selectedRoundId===ALL?'Sæson '+(dbSeason?.season_number||''):writable()?'Saldo i runden':'Runde '+(r?.round_number||'–');
@@ -231,7 +232,7 @@
   $('okRoundCouponsSummary').hidden=true;
  }
  async function selectRound(id){
-  if(busy||scanning||uncertainId||pendingConfirm||(id!==ALL&&!ownRounds().some(r=>String(r.id)===id)))return;
+  if(busy||scanning||uncertainId||pendingConfirm||(id!==ALL&&!ownRounds().some(r=>String(r.id)===id&&['active','closed'].includes(r.status))))return;
   if(writable())formWasOpen=!$('okRoundCouponsForm').hidden;
   selectedRoundId=id;expanded.clear();rows=[];loaded=false;
   showForm(writable()&&formWasOpen);$('okRoundCouponsList').replaceChildren();renderRoundPicker();await refresh();
@@ -282,7 +283,7 @@
   controls();
  }
  async function fetchRows(){
-  const k=context,id=selectedRoundId,epoch=viewEpoch;if(!id||!canView()||k!==key()||(id!==ALL&&!selectedRound()))return false;
+  const k=context,id=selectedRoundId,epoch=viewEpoch;if(!id||!canView()||k!==key()||(id!==ALL&&!['active','closed'].includes(selectedRound()?.status)))return false;
   if(id===ALL){const items=await seasonCoupons();if(k!==context||k!==key()||epoch!==viewEpoch||id!==selectedRoundId)return false;rows=items;loaded=true;renderStats($('okRoundCouponsList'),items);controls();return true}
   const [a,b]=await deadline(Promise.all([supabaseClient.from('ok_round_coupons').select('*').eq('round_id',id).eq('member_id',currentPerson().id).order('created_at',{ascending:false}),supabaseClient.from('member_rounds').select('balance,status').eq('id',id).maybeSingle()]));
   if(k!==context||k!==key()||epoch!==viewEpoch||id!==selectedRoundId)return false;
@@ -311,7 +312,7 @@
   if(isOpen()){if(!busy)refresh();return}
   const preserve=context===key()&&!!uncertainId;
   context=key();busy=false;loaded=false;rows=[];
-  selectedRoundId=String((active()?currentDbRound:ownRounds().filter(r=>r.status==='closed').at(-1)||ownRounds()[0])?.id||'');formWasOpen=preserve;
+  selectedRoundId=String((active()?currentDbRound:ownRounds().filter(r=>r.status==='closed').at(-1)||ownRounds().find(r=>r.status==='active'))?.id||ALL);formWasOpen=preserve;
   if(!preserve){clearDraft();expanded.clear()}showForm(preserve);renderRoundPicker();
   $('okRoundCouponsImage').value='';$('okRoundCouponsList').replaceChildren();overlay.classList.add('open');$('okRoundCouponScroll').scrollTop=0;await refresh();
  }

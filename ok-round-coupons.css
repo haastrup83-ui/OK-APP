@@ -175,3 +175,16 @@
 .okCouponStatsRowCount{font-weight:600}
 .okCouponStatsRowCount small{font-weight:400}
 @media(max-width:350px){.okCouponStatsKpi strong{font-size:13px}.okCouponStatsCounts .okCouponStatsCount{font-size:11px}}
+
+/* v206 — locked future rounds, active and completed states */
+#okRoundCouponsOverlay .okCouponRoundPicker{flex-wrap:nowrap;overflow-x:auto;gap:3px}
+#okRoundCouponsOverlay .okCouponRoundChoice{flex:1 1 0;min-width:0;min-height:39px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:4px 1px;opacity:1;line-height:1;border:1px solid #ffffff50}
+#okRoundCouponsOverlay .okCouponRoundNumber{font-size:13px;font-weight:700}
+#okRoundCouponsOverlay .okCouponRoundMark{font-size:9px;font-weight:600;line-height:10px}
+#okRoundCouponsOverlay .okCouponRoundChoice[data-status=active]{border:2px solid #83dba1;color:#b9f4cd;background:#45b47725}
+#okRoundCouponsOverlay .okCouponRoundChoice[data-status=closed]{border-color:#a1b5a3;background:#ffffff08}
+#okRoundCouponsOverlay .okCouponRoundChoice[data-status=closed] .okCouponRoundMark{color:#8fe0a2}
+#okRoundCouponsOverlay .okCouponRoundChoice[data-locked=true]{color:#a1a1a1!important;background:#80808020!important;border-color:#80808055!important;opacity:.5;cursor:default}
+#okRoundCouponsOverlay .okCouponRoundChoice[aria-pressed=true]:not([data-locked=true]){background:var(--club-primary,var(--accent,#a72d22));color:var(--club-primary-ink,white);box-shadow:inset 0 0 0 1px #ffffff90}
+#okRoundCouponsOverlay .okCouponRoundChoice[data-status=active][aria-pressed=true]{border:2px solid #83dba1}
+#okRoundCouponsOverlay .okCouponAllChoice{flex:1.55 0 0;min-width:0;font-size:10px;white-space:nowrap}
