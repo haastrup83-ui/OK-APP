@@ -188,3 +188,13 @@
 #okRoundCouponsOverlay .okCouponRoundChoice[aria-pressed=true]:not([data-locked=true]){background:var(--club-primary,var(--accent,#a72d22));color:var(--club-primary-ink,white);box-shadow:inset 0 0 0 1px #ffffff90}
 #okRoundCouponsOverlay .okCouponRoundChoice[data-status=active][aria-pressed=true]{border:2px solid #83dba1}
 #okRoundCouponsOverlay .okCouponAllChoice{flex:1.55 0 0;min-width:0;font-size:10px;white-space:nowrap}
+
+/* v209 — a dedicated creation view: keep the balance, form and feedback, not the coupon ledger. */
+#okRoundCouponsOverlay.couponCreating #okRoundCouponsRounds,
+#okRoundCouponsOverlay.couponCreating #okRoundCouponsSummary,
+#okRoundCouponsOverlay.couponCreating #okRoundCouponsAdd,
+#okRoundCouponsOverlay.couponCreating #okRoundCouponsList{display:none!important}
+#okRoundCouponsOverlay.couponCreating .okRoundCouponBalance{margin:12px 0}
+#okRoundCouponsOverlay.couponCreating #okRoundCouponsForm{margin:12px 0 0}
+#okRoundCouponsOverlay.couponCreating #okRoundCouponsSave{min-height:44px;margin-top:12px}
+#okRoundCouponsOverlay.couponCreating #okRoundCouponsClose:disabled{opacity:.5}
