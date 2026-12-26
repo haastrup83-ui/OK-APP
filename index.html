@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="oddset-app-version" content="208">
+<meta name="oddset-app-version" content="209">
 <meta name="theme-color" content="#073927">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -3106,7 +3106,7 @@ html[data-theme="olsenbanden"].clubTheme .brand::after{
  html[data-theme="olsenbanden"].clubTheme .brand::after{height:50px}
 }
 </style>
-<link rel="stylesheet" href="./ok-round-coupons.css?v=206">
+<link rel="stylesheet" href="./ok-round-coupons.css?v=209">
 <style>
 /* v207: Dortmund — Die Gelbe Wand. Theme-only visual overrides. */
 html[data-theme="dortmund"].clubTheme{
@@ -3367,7 +3367,7 @@ html[data-theme="dortmund"].clubTheme .okCouponStatsKpi{
 <dialog id="boardImageDialog" aria-labelledby="boardImageZoomTitle"><div class="boardImageDialogHead"><strong id="boardImageZoomTitle">Billede</strong><button type="button" id="boardImageZoomClose" aria-label="Luk billede">×</button></div><img id="boardImageZoom" alt="Billede fra opslag"></dialog>
 
 <div id="okRoundCouponsOverlay" class="overlay"><div class="modal">
-<div class="okRoundCouponHead okRoundCouponFixedHead"><h3 class="okCouponTitle"><span class="okOddsSlip" aria-hidden="true"><span>1 X 2</span><i></i><i></i><i></i></span><span>Mine kuponer</span></h3><button class="btn" type="button" id="okRoundCouponsClose" aria-label="Luk kuponer">✕ Luk</button></div><div class="okRoundCouponScroll" id="okRoundCouponScroll">
+<div class="okRoundCouponHead okRoundCouponFixedHead"><h3 class="okCouponTitle"><span class="okOddsSlip" aria-hidden="true"><span>1 X 2</span><i></i><i></i><i></i></span><span id="okRoundCouponsTitle">Mine kuponer</span></h3><button class="btn" type="button" id="okRoundCouponsClose" aria-label="Luk kuponer">✕ Luk</button></div><div class="okRoundCouponScroll" id="okRoundCouponScroll">
 <div id="okRoundCouponsRounds" class="okCouponRoundPicker" aria-label="Vælg runde"></div><div class="okRoundCouponBalance"><span id="okRoundCouponsBalanceLabel">Saldo i runden</span><strong id="okRoundCouponsBalance">–</strong></div>
 <div id="okRoundCouponsSummary" class="okCouponRoundSummary" hidden><span>Kuponer <strong id="okRoundCouponsTotal">0</strong></span><span>Indsats <strong id="okRoundCouponsTotalStake">–</strong></span><span>Netto afsluttet <strong id="okRoundCouponsNet">–</strong></span></div><button class="btn okRoundCouponAdd" type="button" id="okRoundCouponsAdd" aria-expanded="false" aria-controls="okRoundCouponsForm">+ Tilføj kupon</button><form id="okRoundCouponsForm" hidden><div class="okRoundCouponImport"><strong>📷 Upload screenshot af kupon</strong><input id="okRoundCouponsImage" type="file" accept="image/*" aria-label="Vælg kuponbillede"><span class="small">Beløbene aflæses automatisk. Billedet gemmes ikke.</span></div><div class="okRoundCouponAmounts">
 <label><span class="small">Indsats (kr.)</span><input id="okRoundCouponsStake" class="fieldInput" inputmode="decimal" autocomplete="off" placeholder="0,00" required></label>
@@ -4482,6 +4482,7 @@ function boardClose(){
 }
 // Add a new entry at the beginning of this changelog whenever a new app version is published.
 const boardAppReleases=[
+ {version:'209',title:'Fokuseret kuponoprettelse',items:['Når du tilføjer eller deler en kupon, vises oprettelsen for sig selv. Saldoen bevares, og du kommer tilbage til kuponlisten efter gemning.']},
  {version:'208',title:'Aflæsning af Bet365-kuponer',items:['Samlet gevinst aflæses nu som mulig udbetaling, også når kuponen viser et kombi-boost.']},
  {version:'201',title:'Scroll i Hall of Fame',items:['Hele Hall of Fame kan nu scrolles på mobilen, også når sæsonfavoritter og tidligere rangeringer foldes ud.']},
  {version:'200',title:'Selvstændigt scrollbart tekstfelt',items:['Det hvide tekstfelt bruger den ledige plads og scroller selvstændigt. Markøren følges under skrivning, og vedhæftninger samt gemning holdes adskilt fra teksten.']},
@@ -6051,6 +6052,6 @@ Object.values(overlays).filter(Boolean).forEach(o=>o.addEventListener('click',e=
 <script src="./ok-push-secure.js?v=173"></script>
 <script src="./ok-message-admin.js?v=180"></script>
 <script src="./coupon-ocr-parser.js?v=208"></script>
-<script src="./ok-round-coupons.js?v=206"></script>
+<script src="./ok-round-coupons.js?v=209"></script>
 </body>
 </html>
