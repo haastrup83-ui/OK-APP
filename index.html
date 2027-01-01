@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="oddset-app-version" content="209">
+<meta name="oddset-app-version" content="210">
 <meta name="theme-color" content="#073927">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -3183,6 +3183,33 @@ html[data-theme="dortmund"].clubTheme .okCouponStatsKpi{
  background:#1b1c1d!important;border-color:#615b32!important;
 }
 </style>
+<style>
+#rulesOverlay .boardTile.board-photo-art[data-art="calendar"]{display:grid!important;place-items:center!important;background:transparent!important;box-shadow:none!important;border:0!important;padding:0!important;transform:rotate(-3deg);cursor:pointer}
+#rulesOverlay .boardTile.board-wallcalendar:before{display:none!important}
+#rulesOverlay .boardCalendarPaper{width:76%;height:90%;position:relative;display:grid;grid-template-rows:24% 1fr 15%;background:#fffaf0;color:#2d3025;box-shadow:3px 4px 0 #d9c9ae,5px 7px 7px #3e210e80;border-radius:4px;box-sizing:border-box;overflow:visible}
+#rulesOverlay .boardCalendarPaper:before{content:'';position:absolute;top:-4%;left:17%;width:7%;height:14%;border-radius:8px;background:linear-gradient(90deg,#777,#ccc,#3e403d);box-shadow:19px 0 0 #555,38px 0 0 #555;z-index:2}
+#rulesOverlay .boardWallHeader{display:grid;place-items:center;background:#9e302b;color:#fff4df;font-weight:900;font-size:clamp(10px,3vw,16px);border-radius:4px 4px 0 0;line-height:1}
+#rulesOverlay .boardWallDays{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(4,1fr);gap:6%;padding:8% 10% 3%;min-height:0}
+#rulesOverlay .boardWallDays i{background:#d9d6cc;border-radius:1px;display:block}
+#rulesOverlay .boardWallDays i:nth-child(8),#rulesOverlay .boardWallDays i:nth-child(19){background:#b4453d}
+#rulesOverlay .boardWallTitle{align-self:center;text-align:center;font-size:clamp(9px,2.4vw,14px);font-weight:900;letter-spacing:.03em;color:#3c352b;line-height:1}
+#rulesOverlay #boardCalendar{flex:1;min-height:0;overflow-y:auto!important;overscroll-behavior:contain;padding:7px 2px 15px}
+#rulesOverlay #boardCalendar[hidden]{display:none!important}
+#rulesOverlay .boardCalendarYear{display:flex;align-items:center;justify-content:space-between;margin:0 0 13px;gap:12px}
+#rulesOverlay .boardCalendarYear strong{font-size:20px;color:var(--club-text,#fff)}
+#rulesOverlay .boardCalendarYear button{min-width:42px;min-height:42px;font-size:22px;line-height:1}
+#rulesOverlay .boardCalendarEvents{display:flex;flex-direction:column;gap:12px}
+#rulesOverlay .boardCalendarEvent{display:grid;grid-template-columns:62px minmax(0,1fr);gap:12px;align-items:center;background:#203d30;color:#fff4df;border:1px solid #41634b;border-radius:13px;padding:12px;box-sizing:border-box}
+#rulesOverlay .boardCalendarDate{height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:#d4bd85;color:#183025;border-radius:9px;line-height:1}
+#rulesOverlay .boardCalendarDate small{font-weight:800;font-size:12px;letter-spacing:.05em}
+#rulesOverlay .boardCalendarDate strong{font-size:32px;font-weight:900}
+#rulesOverlay .boardCalendarInfo{min-width:0;display:grid;gap:4px}
+#rulesOverlay .boardCalendarInfo h4{font-size:17px;margin:0!important;color:#fff4df!important}
+#rulesOverlay .boardCalendarInfo span{font-size:13px;line-height:1.35}
+#rulesOverlay .boardCalendarInfo .boardCalendarDeadline{font-size:12px;color:#e3d3a9}
+#rulesOverlay .boardCalendarEvent .boardCalendarAdd{grid-column:2;justify-self:start;min-height:41px;border-radius:7px!important;background:#d4bd85!important;color:#183025!important;border:0!important;font-size:12px!important;font-weight:800;padding:7px 12px!important}
+#rulesOverlay .boardCalendarEvent[data-past="true"]{opacity:.72}
+</style>
 </head>
 <body>
 <div class="snowfall" aria-hidden="true">
@@ -3356,6 +3383,7 @@ html[data-theme="dortmund"].clubTheme .okCouponStatsKpi{
  <div class="boardHead"><div><h3 id="boardTitle">Opslagstavle</h3><div class="sub" id="rulesSeasonInfo">Klubben</div></div><div class="boardHeadActions"><button id="boardAdd" type="button" class="btn green" hidden aria-label="Opret opslag">＋</button><button type="button" class="btn closeRules" aria-label="Luk opslagstavle">×</button></div></div>
  <div id="boardStatus" class="boardStatus" role="status" aria-live="polite"></div>
  <div id="boardOverview"><div id="boardGrid" class="boardGrid" data-layout="classic"></div></div>
+ <section id="boardCalendar" hidden aria-label="Klubbens kalender"></section>
  <section id="boardUpdates" hidden aria-label="Appens versionshistorik"><div id="boardUpdatesList"></div></section>
  <section id="boardCategoryList" hidden><div id="boardCategoryItems" class="boardCategoryItems"></div></section>
  <section id="boardDetail" hidden><div class="boardDetailActions"><button type="button" id="boardLike" class="btn"></button><button type="button" id="boardEdit" class="btn green" hidden>Rediger</button><button type="button" id="boardDelete" class="btn" hidden>Slet</button><button type="button" id="boardNotifyAgain" class="btn boardNotifyAgain" hidden>🔔 Send / gensend notifikation</button></div><article id="boardDetailPaper" class="boardDetailPaper"><div id="boardDetailCategory" class="boardDetailCategory"></div><h3 id="boardDetailTitle"></h3><div id="boardDetailBody" class="boardDetailBody"></div><div id="boardDetailImages" class="boardDetailImages"></div><div id="boardDetailFiles" class="boardDetailFiles"></div><div id="boardDetailDate" class="boardDate"></div></article></section>
@@ -4410,9 +4438,9 @@ memberPhotoDialog.addEventListener('click',e=>{if(e.target===memberPhotoDialog)m
 memberPhotoDialog.addEventListener('close',()=>{document.getElementById('memberPhotoLarge').removeAttribute('src');if(overlays.member.classList.contains('open'))memberPhotoButton.focus()});
 document.querySelector('.closeMember').onclick=()=>overlays.member.classList.remove('open');document.querySelector('.closeMemberX').onclick=()=>overlays.member.classList.remove('open');const boardEl=id=>document.getElementById(id);
 const boardChairId='14688114-a8b6-4647-8fbe-540901c4290f';
-const boardCategories={rules:'Klubbens regler',chairman:'Nyt fra formanden',minutes:'Referater',guides:'Guides',contacts:'Klubbens kontaktkort',fun:'Sjov',news:'Sjov'};
-const boardArtTemplates={rules:['Klubbens regler','book','⚽'],chairman:['Nyt fra formanden','sticky','✎'],minutes:['Referater','paper','☑'],guides:['Guides','folder','📱'],contacts:['Klubbens kontaktkort','card','⚽'],fun:['Husk det gode humør!','sticky','✎']};
-const boardArtRatios={rules:575/465,chairman:366/389,minutes:1.22,guides:510/396,contacts:296/445,fun:238/434};
+const boardCategories={rules:'Klubbens regler',chairman:'Nyt fra formanden',minutes:'Referater',guides:'Guides',calendar:'Klubbens kalender',fun:'Sjov',news:'Sjov'};
+const boardArtTemplates={rules:['Klubbens regler','book','⚽'],chairman:['Nyt fra formanden','sticky','✎'],minutes:['Referater','paper','☑'],guides:['Guides','folder','📱'],calendar:['Klubbens kalender','wallcalendar','📅'],fun:['Husk det gode humør!','sticky','✎']};
+const boardArtRatios={rules:575/465,chairman:366/389,minutes:1.22,guides:510/396,calendar:.84,fun:238/434};
 let boardPosts=[],boardLikes=[],boardCategory=null,boardSelected=null,boardEditing=null,boardBusy=false,boardLoadSerial=0,boardMode='overview',boardDataReady=false;
 const boardImageBucket='ok-board-images',boardImageMax=4;let boardImageDraft=[],boardImageSerial=0,boardRichRange=null,boardRichPreviewUrls=[];
 const boardFileBucket='ok-board-files',boardFileMax=4,boardFileBytes=5000000;
@@ -4442,13 +4470,13 @@ window.addEventListener('resize',boardScheduleViewport,{passive:true});
 boardEl('boardEditor').addEventListener('focusin',boardScheduleViewport);
 boardEl('boardEditor').addEventListener('focusout',boardScheduleViewport);
 function boardView(mode){
- boardMode=mode;boardEl('rulesOverlay').dataset.boardMode=mode;boardScheduleViewport();const panes={overview:'boardOverview',category:'boardCategoryList',detail:'boardDetail',edit:'boardEditor',updates:'boardUpdates'};
+ boardMode=mode;boardEl('rulesOverlay').dataset.boardMode=mode;boardScheduleViewport();const panes={overview:'boardOverview',category:'boardCategoryList',detail:'boardDetail',edit:'boardEditor',updates:'boardUpdates',calendar:'boardCalendar'};
  for(const [key,id] of Object.entries(panes))boardEl(id).hidden=key!==mode;
- boardEl('boardTitle').textContent=mode==='overview'?'Opslagstavle':mode==='updates'?'App-opdateringer':(boardCategories[boardCategory]||'Opslag');
+ boardEl('boardTitle').textContent=mode==='overview'?'Opslagstavle':mode==='updates'?'App-opdateringer':mode==='calendar'?'Klubbens kalender':(boardCategories[boardCategory]||'Opslag');
  boardEl('rulesSeasonInfo').hidden=mode!=='overview';
  boardEl('boardAdd').hidden=mode!=='category'||boardCategory==='rules'||!currentPerson()?.admin;
  const close=boardEl('rulesOverlay').querySelector('.closeRules');
- const closeText=mode==='overview'?'Luk opslagstavle':mode==='category'||mode==='updates'||(mode==='detail'&&boardCategory==='rules')?'Tilbage til opslagstavlen':mode==='edit'&&boardCategory==='rules'?'Tilbage til reglerne':'Tilbage til kategorien';
+ const closeText=mode==='overview'?'Luk opslagstavle':mode==='category'||mode==='updates'||mode==='calendar'||(mode==='detail'&&boardCategory==='rules')?'Tilbage til opslagstavlen':mode==='edit'&&boardCategory==='rules'?'Tilbage til reglerne':'Tilbage til kategorien';
  close.setAttribute('aria-label',closeText);close.title=closeText;
  if(mode==='overview'){requestAnimationFrame(boardSizeArt);}else{boardEl(panes[mode]).scrollTop=0;if(mode==='edit')boardEl('boardEditBody').scrollTop=0;}
 }
@@ -4477,11 +4505,12 @@ if(typeof ResizeObserver==='function'){const boardResizeObserver=new ResizeObser
 function boardClose(){
  if(boardBusy)return;
  if(boardMode==='edit'||(boardMode==='detail'&&boardCategory!=='rules')){boardOpenCategory(boardCategory);return}
- if(boardMode==='category'||boardMode==='updates'||(boardMode==='detail'&&boardCategory==='rules')){boardSelected=null;boardCategory=null;boardStatus();boardView('overview');return}
+ if(boardMode==='category'||boardMode==='updates'||boardMode==='calendar'||(boardMode==='detail'&&boardCategory==='rules')){boardSelected=null;boardCategory=null;boardStatus();boardView('overview');return}
  overlays.rules.classList.remove('open');
 }
 // Add a new entry at the beginning of this changelog whenever a new app version is published.
 const boardAppReleases=[
+ {version:'210',title:'Klubbens kalender',items:['Vægkalenderen på opslagstavlen viser weekendtur, julefrokost og tilmeldingsfrister. Datoerne beregnes automatisk for hvert år.','Arrangementerne kan gemmes i din egen kalender. Klubbens regler er opdateret.']},
  {version:'209',title:'Fokuseret kuponoprettelse',items:['Når du tilføjer eller deler en kupon, vises oprettelsen for sig selv. Saldoen bevares, og du kommer tilbage til kuponlisten efter gemning.']},
  {version:'208',title:'Aflæsning af Bet365-kuponer',items:['Samlet gevinst aflæses nu som mulig udbetaling, også når kuponen viser et kombi-boost.']},
  {version:'201',title:'Scroll i Hall of Fame',items:['Hele Hall of Fame kan nu scrolles på mobilen, også når sæsonfavoritter og tidligere rangeringer foldes ud.']},
@@ -4555,7 +4584,12 @@ function boardRender(){
  updates.title='App-opdateringer';updates.addEventListener('click',boardOpenUpdates);
  for(const [category,[name,style,icon]] of Object.entries(boardArtTemplates)){
   const staticCard=['contacts','fun','minutes'].includes(category),tile=document.createElement(staticCard?'div':'button');if(!staticCard)tile.type='button';tile.className='boardTile board-'+style+' board-photo-art'+(staticCard?' boardStaticCard':'');tile.dataset.boardCategory=category;tile.dataset.art=category;tile.title=category==='minutes'?'Efterlysning: Djonni':name;tile.setAttribute('aria-label',category==='contacts'?'OK Klubben – klubbens kontaktkort':category==='fun'?'Husk det gode humør!':category==='minutes'?'Efterlysning af Djonni. Har ikke set ham i træningscentret længe. Er lidt bekymret. Er han mon stadig i restitutionsfasen? Dusør: en proteinshake. Kontaktoplysninger vises for medlemmer.':'Åbn '+boardCategories[category]);if(staticCard)tile.setAttribute('role','img');
-  if(category==='minutes'){
+  if(category==='calendar'){
+    const artwork=document.createElement('span');artwork.className='boardCalendarPaper';artwork.setAttribute('aria-hidden','true');
+    const year=Number(boardLocalDate().slice(0,4));artwork.innerHTML='<span class="boardWallHeader">'+year+'</span><span class="boardWallDays">'+Array.from({length:20},()=>'<i></i>').join('')+'</span><span class="boardWallTitle">KALENDER</span>';
+    tile.append(artwork);tile.addEventListener('click',boardOpenCalendar);host.append(tile);continue;
+   }
+   if(category==='minutes'){
    tile.classList.add('boardMissingPoster');
    const paper=document.createElement('span');paper.className='boardMissingPaper';paper.setAttribute('aria-hidden','true');
    paper.innerHTML='<span class="boardMissingWriting"><strong>Efterlysning!</strong><span>Jeg leder efter <b>Djonni.</b><br>Har ikke set ham i træningscentret længe. Er lidt bekymret…<br>Er han mon stadig i restitution?</span><em>Dusør: en proteinshake!</em></span><span class="boardTearOffs">'+Array.from({length:6},(_,i)=>i===1||i===4?'<span class="boardTearGone"></span>':'<span><span><span class="boardTearName">Kontakt</span><br><span class="boardTearNumber">·· ·· ·· ··</span></span></span>').join('')+'</span>';
@@ -4571,6 +4605,53 @@ function boardRender(){
  const bottom=document.createElement('div');bottom.className='boardBottomRow';bottom.append(rofus,updates);host.append(bottom);
  boardUpdateMissingContact();boardSizeArt();requestAnimationFrame(boardSizeArt);
 }
+
+let boardCalendarYear=0;
+function boardCalendarISO(date){return date.toISOString().slice(0,10)}
+function boardCalendarShift(date,days){const d=new Date(date);d.setUTCDate(d.getUTCDate()+days);return d}
+function boardCalendarEaster(year){
+ const a=year%19,b=Math.floor(year/100),c=year%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),month=Math.floor((h+l-7*m+114)/31),day=(h+l-7*m+114)%31+1;
+ return new Date(Date.UTC(year,month-1,day));
+}
+function boardCalendarEvents(year){
+ const ascension=boardCalendarShift(boardCalendarEaster(year),39), friday=boardCalendarShift(ascension,-6),sunday=boardCalendarShift(ascension,-4);
+ const november=new Date(Date.UTC(year,10,1)),thirdSaturday=new Date(Date.UTC(year,10,1+(6-november.getUTCDay()+7)%7+14));
+ return [{id:'weekendtur',name:'Weekendtur',start:friday,end:sunday,deadline:new Date(Date.UTC(year,1,1)),note:'Weekenden før Kristi himmelfart'},{id:'julefrokost',name:'Julefrokost',start:thirdSaturday,end:thirdSaturday,deadline:new Date(Date.UTC(year,8,1)),note:'Tredje lørdag i november'}];
+}
+function boardCalendarFormat(date,options){return new Intl.DateTimeFormat('da-DK',{timeZone:'UTC',...options}).format(date)}
+function boardCalendarRange(event){
+ const opt={day:'numeric',month:'long'};return boardCalendarISO(event.start)===boardCalendarISO(event.end)?boardCalendarFormat(event.start,{...opt,year:'numeric'}):boardCalendarFormat(event.start,opt)+' – '+boardCalendarFormat(event.end,{...opt,year:'numeric'});
+}
+function boardCalendarICS(event){const date=d=>boardCalendarISO(d).replace(/-/g,'');const stamp=new Date().toISOString().replace(/[-:]|\.\d{3}/g,'');
+ return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//OK Klubben//Kalender//DA','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:'+event.id+'-'+date(event.start)+'@ok-klubben','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+date(event.start),'DTEND;VALUE=DATE:'+date(boardCalendarShift(event.end,1)),'SUMMARY:OK Klubben – '+event.name,'DESCRIPTION:'+event.note,'END:VEVENT','END:VCALENDAR',''].join('\r\n');
+}
+function boardCalendarDownload(event){
+ const blob=new Blob([boardCalendarICS(event)],{type:'text/calendar;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');
+ link.href=url;link.download='OK-Klubben-'+event.id+'-'+event.start.getUTCFullYear()+'.ics';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+function boardOpenCalendar(){
+ boardCategory='calendar';boardSelected=null;boardEditing=null;boardStatus();const today=boardLocalDate();
+ boardCalendarYear=Number(today.slice(0,4));if(boardCalendarEvents(boardCalendarYear).every(event=>boardCalendarISO(event.end)<today))boardCalendarYear++;
+ boardView('calendar');boardRenderCalendar();
+}
+function boardRenderCalendar(){
+ const host=boardEl('boardCalendar');host.replaceChildren();
+ const yearRow=document.createElement('div');yearRow.className='boardCalendarYear';
+ const prev=document.createElement('button');prev.type='button';prev.className='btn';prev.textContent='‹';prev.setAttribute('aria-label','Forrige år');prev.onclick=()=>{boardCalendarYear--;boardRenderCalendar()};prev.disabled=boardCalendarYear<=1900;
+ const year=document.createElement('strong');year.textContent=boardCalendarYear;
+ const next=document.createElement('button');next.type='button';next.className='btn';next.textContent='›';next.setAttribute('aria-label','Næste år');next.onclick=()=>{boardCalendarYear++;boardRenderCalendar()};next.disabled=boardCalendarYear>=2200;yearRow.append(prev,year,next);
+ const events=document.createElement('div');events.className='boardCalendarEvents';
+ const today=boardLocalDate();
+ for(const event of boardCalendarEvents(boardCalendarYear)){
+  const past=boardCalendarISO(event.end)<today,days=Math.round((event.start-new Date(today+'T00:00:00Z'))/86400000);
+  const card=document.createElement('article');card.className='boardCalendarEvent';card.dataset.past=String(past);
+  const date=document.createElement('div');date.className='boardCalendarDate';const month=document.createElement('small');month.textContent=boardCalendarFormat(event.start,{month:'short'}).replace(/\./g,'').toUpperCase();const day=document.createElement('strong');day.textContent=event.start.getUTCDate();date.append(month,day);
+  const info=document.createElement('div');info.className='boardCalendarInfo';const title=document.createElement('h4');title.textContent=event.name;const range=document.createElement('span');range.textContent=boardCalendarRange(event);const deadline=document.createElement('span');deadline.className='boardCalendarDeadline';deadline.textContent='Tilmeldingsfrist: '+boardCalendarFormat(event.deadline,{day:'numeric',month:'long'});const status=document.createElement('span');status.textContent=past?'Dato passeret':days<=0?'I gang':days+' dage tilbage';info.append(title,range,deadline,status);
+  const add=document.createElement('button');add.type='button';add.className='btn boardCalendarAdd';add.textContent='＋ Tilføj til kalender';add.onclick=()=>boardCalendarDownload(event);card.append(date,info,add);events.append(card);
+ }
+ host.append(yearRow,events);
+}
+
 function boardLocalDate(value=new Date()){
  const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Copenhagen',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(value));
  const part=name=>parts.find(p=>p.type===name)?.value;
@@ -4610,6 +4691,7 @@ function boardRenderCategory(){
  });
 }
 function boardOpenCategory(category){
+ if(category==='calendar'){boardOpenCalendar();return}
  if(['contacts','fun','minutes'].includes(category)||!Object.prototype.hasOwnProperty.call(boardArtTemplates,category))return;
  boardCategory=category;boardSelected=null;boardEditing=null;boardStatus();boardView('category');boardRenderCategory();
 }
