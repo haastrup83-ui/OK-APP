@@ -1,6 +1,6 @@
 (() => {
  const $=id=>document.getElementById(id);
- const types={bank:'Bankninger',leader:'Overhalinger og ny fører',round:'Afsluttede runder',winner:'Rundevindere',season:'Sæsonstart og -afslutning',poll:'Afstemningsresultater',board:'Opslagstavlen'};
+ const types={bank:'Bankninger',leader:'Overhalinger og ny fører',round:'Afsluttede runder',winner:'Rundevindere',season:'Sæsonstart og -afslutning',poll:'Afstemningsresultater',board:'Opslagstavlen',calendar:'Arrangementer'};
  const defaultSettings=()=>Object.fromEntries(Object.keys(types).map(k=>[k,true]));
  let state={settings:defaultSettings(),enabled:true,subscribed:false,events:[],unread:0}, busy=false, loading=false, registration=null, activeMember='', syncedEndpoint='', syncing=null, loggingOut=false;
  const tokenKey=id=>'oddset_push_token:'+id;
@@ -8,6 +8,7 @@
  const readPrefs=id=>{try{return JSON.parse(localStorage.getItem(prefsKey(id))||'null')}catch{return null}};
  const rememberPrefs=(id,value)=>{if(id)try{localStorage.setItem(prefsKey(id),JSON.stringify({enabled:value.enabled!==false,settings:{...defaultSettings(),...value.settings}}))}catch{}};
  const who=()=>String(currentPerson()?.id||'');
+ const validCalendarEvent=id=>typeof id==='string'&&/^\d{4}-(weekendtur|julefrokost)$/.test(id);
  const validBoardPost=id=>typeof id==='string'&&/^[a-zA-Z0-9_-]{1,160}$/.test(id);
  const validView=view=>view==='ranking'||view==='standings';
  const validSeason=id=>typeof id==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
@@ -48,11 +49,11 @@
   else for(const event of state.events){
    const item=document.createElement('article'),title=document.createElement('strong'),body=document.createElement('p'),time=document.createElement('time');
    title.textContent=event.title||'Klubbesked';body.textContent=event.body||'';const date=new Date(event.created_at);time.textContent=Number.isNaN(date.getTime())?'':date.toLocaleString('da-DK',{dateStyle:'short',timeStyle:'short'});
-   const board=event.kind==='board'&&validBoardPost(event.post_id),view=event.kind==='poll'?'ranking':event.kind==='leader'?'standings':null;
-   if(board||view){
-    const link=document.createElement('button');link.type='button';link.className='okPushPostLink';link.setAttribute('aria-label',(event.title||'Klubbesked')+' – '+(board?'åbn opslag':view==='ranking'?'åbn rangering':'se stillingen'));
+   const calendar=event.kind==='calendar'&&validCalendarEvent(event.calendar_event_id),board=event.kind==='board'&&validBoardPost(event.post_id),view=event.kind==='poll'?'ranking':event.kind==='leader'?'standings':null;
+   if(calendar||board||view){
+    const link=document.createElement('button');link.type='button';link.className='okPushPostLink';link.setAttribute('aria-label',(event.title||'Klubbesked')+' – '+(calendar?'åbn arrangement':board?'åbn opslag':view==='ranking'?'åbn rangering':'se stillingen'));
     const arrow=document.createElement('span');arrow.className='okPushPostArrow';arrow.textContent='›';arrow.setAttribute('aria-hidden','true');
-    link.append(title,body,time,arrow);link.addEventListener('click',()=>board?requestBoardPost(event.post_id):requestSeasonView(view,event.season_id));item.append(link);
+    link.append(title,body,time,arrow);link.addEventListener('click',()=>calendar?requestCalendarEvent(event.calendar_event_id):board?requestBoardPost(event.post_id):requestSeasonView(view,event.season_id));item.append(link);
    }else item.append(title,body,time);
    feed.append(item);
   }
@@ -182,31 +183,39 @@
  $('okPushEnabled').addEventListener('change',e=>save({enabled:e.target.checked}));
  $('okPushRead').addEventListener('click',read);
  $('profileTheme')?.addEventListener('change',()=>{if(getToken())api('settings',{theme:theme()}).catch(()=>{})});
+ function requestCalendarEvent(eventId){
+  if(!validCalendarEvent(eventId)){show();return}
+  const url=new URL(location.href);for(const key of ['ok_board_post','ok_view','ok_season'])url.searchParams.delete(key);url.searchParams.set('ok_calendar_event',eventId);url.searchParams.set('ok_messages','1');history.replaceState(null,'',url);
+  if(!who()){overlays.login.classList.add('open');return}
+  tryOpen();
+ }
  function requestBoardPost(postId){
   if(!validBoardPost(postId)){show();return}
-  const url=new URL(location.href);url.searchParams.delete('ok_view');url.searchParams.delete('ok_season');url.searchParams.set('ok_board_post',postId);url.searchParams.set('ok_messages','1');history.replaceState(null,'',url);
+  const url=new URL(location.href);url.searchParams.delete('ok_calendar_event');url.searchParams.delete('ok_view');url.searchParams.delete('ok_season');url.searchParams.set('ok_board_post',postId);url.searchParams.set('ok_messages','1');history.replaceState(null,'',url);
   if(!who()){overlays.login.classList.add('open');return}
   tryOpen();
  }
  function requestSeasonView(view,seasonId){
   if(!validView(view)){show();return}
-  const url=new URL(location.href);url.searchParams.delete('ok_board_post');url.searchParams.set('ok_view',view);url.searchParams.delete('ok_season');if(validSeason(seasonId))url.searchParams.set('ok_season',seasonId);url.searchParams.set('ok_messages','1');history.replaceState(null,'',url);
+  const url=new URL(location.href);url.searchParams.delete('ok_calendar_event');url.searchParams.delete('ok_board_post');url.searchParams.set('ok_view',view);url.searchParams.delete('ok_season');if(validSeason(seasonId))url.searchParams.set('ok_season',seasonId);url.searchParams.set('ok_messages','1');history.replaceState(null,'',url);
   if(!who()){overlays.login.classList.add('open');return}
   tryOpen();
  }
  function tryOpen(){
   if(!who()||!dbReady)return;
-  const url=new URL(location.href),postId=url.searchParams.get('ok_board_post'),view=url.searchParams.get('ok_view'),seasonId=url.searchParams.get('ok_season');
-  const clear=()=>{for(const key of ['ok_board_post','ok_messages','ok_view','ok_season'])url.searchParams.delete(key);history.replaceState(null,'',url)};
-  if(validBoardPost(postId)&&typeof window.openBoardPostFromNotification==='function'){
+  const url=new URL(location.href),calendarEvent=url.searchParams.get('ok_calendar_event'),postId=url.searchParams.get('ok_board_post'),view=url.searchParams.get('ok_view'),seasonId=url.searchParams.get('ok_season');
+  const clear=()=>{for(const key of ['ok_calendar_event','ok_board_post','ok_messages','ok_view','ok_season'])url.searchParams.delete(key);history.replaceState(null,'',url)};
+  if(validCalendarEvent(calendarEvent)&&typeof window.openCalendarEventFromNotification==='function'){
+   clear();window.openCalendarEventFromNotification(calendarEvent);
+  }else if(validBoardPost(postId)&&typeof window.openBoardPostFromNotification==='function'){
    clear();window.openBoardPostFromNotification(postId);
   }else if(validView(view)&&typeof window.openSeasonNotification==='function'){
    clear();window.openSeasonNotification(view,validSeason(seasonId)?seasonId:null);
-  }else if(url.searchParams.has('ok_messages')||url.searchParams.has('ok_board_post')||url.searchParams.has('ok_view')){
+  }else if(url.searchParams.has('ok_messages')||url.searchParams.has('ok_board_post')||url.searchParams.has('ok_view')||url.searchParams.has('ok_calendar_event')){
    clear();show();
   }
  }
- if(supports()){worker().catch(()=>{});navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.type==='OK_PUSH_OPEN'){if(validBoardPost(e.data.post_id))requestBoardPost(e.data.post_id);else if(validView(e.data.view))requestSeasonView(e.data.view,e.data.season_id);else show()}else if(e.data?.type==='OK_PUSH_RECEIVED')refresh()})}
+ if(supports()){worker().catch(()=>{});navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.type==='OK_PUSH_OPEN'){if(validCalendarEvent(e.data.calendar_event_id))requestCalendarEvent(e.data.calendar_event_id);else if(validBoardPost(e.data.post_id))requestBoardPost(e.data.post_id);else if(validView(e.data.view))requestSeasonView(e.data.view,e.data.season_id);else show()}else if(e.data?.type==='OK_PUSH_RECEIVED')refresh()})}
  window.okPush={register,logout,refresh:()=>{refresh();tryOpen()}};
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refresh()});
  window.addEventListener('focus',refresh);
